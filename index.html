@@ -18,7 +18,7 @@
       margin: 0; padding: 0; position: fixed; inset: 0; width: 100%; height: 100dvh; overflow: hidden;
       overscroll-behavior: none;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0f172a; color: #f8fafc;
+      background: #eef2f7; color: #0f172a;
       -webkit-user-select: none; user-select: none;
     }
     input, textarea, select, .selectable { -webkit-user-select: text; user-select: text; }
@@ -76,8 +76,316 @@
     .floating-img.selected .resize-handle, .floating-img:hover .resize-handle { display: block; }
     .katex { font-size: 1.08em; }
     .cursor-hand-pen { cursor: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAAF40lEQVR42u2WW2xcRxnH/zNn9uzNe/Gub7G9TVxn60vc1LkV6jgipCpNUJVwUSBp+pAq0NIHJBBVxQNICKSqD7zxBAh4Q9wq0UIESYAKRbQx0EscO3Udm43rOL7spuv1nnNmz5y58ODYJJabixSEEHzS6Gg0c+an76/vm/kD/4//piCE/OegjLG7+o/eLciiFJZFQQgBIQTGGDQ1NSdOHD9+clN7W9M9V2AFtDZSqVTo6NFj57vym002ncou771NtpTcGZBZ1up84KGe+k8O7mpva8qysG2TY8ee+uW2bdtNOll3+FaHUkJg0X8JzG4nq9IaUinkWhpD3/7y8ecPDe56EQQoFAoLP/3r5Pgbw+ODi/Mzw8yyXgYArc0qCASAAbQx0MYAZnltS0dbnK2f5XKmSmtkkgn6zGf3f/zEp/f/sDWd6JgvlaWq1fTFmcWm8ZlrTcNvDcnPDTy4qTffcfLi+/M/Pjc68fvJmYWqLwRgVs6jyDVnQnv7u/qeGNj6fFeu4clbiv2ZR3dv+tazR3+Vb9uwY/ZyAXNTMyKgxJ4oVnDqiqfP/PGMzkUMO/TIVvR2b0Y6EYdUCoue/3pp0TkrlKqkoqHG5vpk1/255r3ZdCLmeh4qS65m67VGIhYh3/3KiRcOf+zhlzzHwdjIxdq754ftubmibSjAO3dioVigceHS3Vu6sHtnPzKZlFRKSlHj9n0bsgMh2x7gjgMLGsn6NCQszJUqNe5Vmc/9m5vPogRSaRzcs2vrFw49/tJfTp12CoXLsZpB5M2RcZhAwO7cgqGz56Dnp7Cvsx3duTbUJ+NIxMKMhZLM5x4CKeXiB65erFYRYhZIRFKjBQ04j3DPR+laeW1xXc84mairVMpCK8mGLozTYsVFqVxGtvMBKCuOwuifsSMdRktdBtsf3oENGzdCLC1CiACcC9R8waRSAADfF7j6/lV4rgsSYihWHEgp14KXqyEdj6VpIG2lVc3XGl7NR1N7O0hHD07/7iQ6LYX7GrN47FMH0NPfB+FxVHmAYnEegdbwpYIygOM4EErB53y5YhmDLySy6eT67RRjJCl5DZOT06g4HMlUAnZ3P06+9hp2tGXxtc8/gXxfDxLxGD64OgPX9VBZqqJYrsDlNYSjEdhhGzURQBqDgLLl+tFAMh4DAbkZfL3NYAERUAYDAil8qPY8pq/M4oXDn8BTB/aCKIWyx1G4+C6WHAeOCMCrDvyaD0kprDDgVjn8QMO2GWxQKBHIANBVrTStrZX6enMVq3y+JhSk58GJ16OjvRVf/UgfHuzNY252GrP/KGBmZg6ReFTKUEhzl1OqDbXsCMKRCFUWg9QS1CZacK61MdSilFkAlJbQhKwv9ZWyOxk4ZbhSYveBgzi4czNa0i145603oatFVJY8wGIoVTx24b0JqCBAXV0c9Zl62OGwNASglNCQ0dQiFuVSYXKu9OviUnXI88XVWqDKbJ3aAueuNzU+Ajvfj+b2BpkIOJseG0WlVIEKBHxQDF+67J0dufT9QGnSlKl7oEGrh4qLlbawRRkhQDQaQSwWXZqv8p//abTwjUKxvHAj6iaw0hqUUpx+4+/T27u7vpkf6P/OO384BReubshm6MTUnCwtVakIOISQ16q+/MlosXzBzF5DmFk0zFgoGrKilBArUEpwqbjrB/LGh2L1zljv5spkm8NHvvjcjybHRudZuXS+NZHovDT2nrgwUQgF3DfRkCU4F9n9PZ3PtTakvLevLLyutDG+VMoVQc3xA+4FUgRK6xvPNTcMuhZsjMEzT+57emZsaOPPXn518Hu/PfNYrLnx7b78/XYklX5lz55BeuTxfREaiZ6b8tVvHE1GVrIhqw/M9bHaLebWTyAAfOnpQ4/87RdfN925dHZlrSWdDG3b2NoIAD251syz+waONCbioXvgLpa/iUQd+cGLJ159dHvuo6tZ3MZOkHth2DLpBM2mYmxtIRBCVucrTuJugXdkBu/IE90ltLe3N2xZ1ofL9u/yyB8K/Z+JfwLi+LqeRA3vngAAAABJRU5ErkJggg==") 4 24, crosshair; }
-    #board-toolbar .tool-btn { padding: 0.32rem 0.38rem; }
+    #board-toolbar .tool-btn { padding: 0.28rem 0.32rem; border-radius: 8px; }
+    #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { flex-shrink: 0; }
     #board-toolbar .color-dot { width: 18px; height: 18px; }
+
+    /* ==================== MODERN BRIGHT DAYLIGHT THEME ==================== */
+    :root {
+      --ui-bg: #eef2f7;
+      --ui-surface: rgba(255, 255, 255, 0.94);
+      --ui-surface-solid: #ffffff;
+      --ui-pill: #f1f5f9;
+      --ui-pill-hover: #e2e8f0;
+      --ui-border: #e2e8f0;
+      --ui-border-strong: #cbd5e1;
+      --ui-text: #0f172a;
+      --ui-text-muted: #475569;
+      --ui-text-soft: #64748b;
+      --ui-accent: #0284c7;
+      --ui-accent-2: #0d9488;
+      --ui-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+      --ui-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    body {
+      background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+      color: var(--ui-text);
+    }
+
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.28); }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(71, 85, 105, 0.45); }
+
+    /* Top Header */
+    header {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-bottom: 1px solid var(--ui-border) !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03) !important;
+    }
+    header .text-white { color: #0f172a !important; }
+    header .text-slate-400, header .text-slate-300 { color: #475569 !important; }
+    header nav {
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 14px !important;
+      padding: 3px !important;
+    }
+    .tab-btn {
+      color: #475569 !important;
+      border-radius: 10px !important;
+      border: 1px solid transparent !important;
+    }
+    .tab-btn:hover {
+      color: #0f172a !important;
+      background: rgba(255, 255, 255, 0.72) !important;
+    }
+    .tab-btn.active {
+      background: #ffffff !important;
+      color: #0284c7 !important;
+      border: 1px solid rgba(14, 165, 233, 0.28) !important;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.14) !important;
+    }
+    .tab-btn .text-sky-400 { color: #0284c7 !important; }
+    .tab-btn .text-emerald-400 { color: #059669 !important; }
+
+    /* Header Quick Widgets */
+    header .tool-btn {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #334155 !important;
+      border-radius: 10px !important;
+    }
+    header .tool-btn:hover {
+      background: #eff6ff !important;
+      border-color: #bae6fd !important;
+      color: #0369a1 !important;
+    }
+    header .text-amber-300 { color: #d97706 !important; }
+    header .text-emerald-300 { color: #059669 !important; }
+    header .text-sky-300 { color: #0284c7 !important; }
+
+    /* Brand logo badge stays crisp white text on gradient */
+    header .bg-gradient-to-br { color: #ffffff !important; }
+
+    /* Single-Row Modern Toolbar */
+    #board-toolbar {
+      background: rgba(255, 255, 255, 0.96) !important;
+      border-bottom: 1px solid var(--ui-border) !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    }
+    #board-toolbar > div {
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 12px !important;
+    }
+    #board-toolbar .tool-btn {
+      color: #334155 !important;
+      border-radius: 8px !important;
+    }
+    #board-toolbar .tool-btn:hover {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    #board-toolbar .tool-btn.active {
+      background: linear-gradient(135deg, #0284c7, #0d9488) !important;
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.30) !important;
+    }
+    #board-toolbar .tool-btn.active i,
+    #board-toolbar .tool-btn.active svg,
+    #board-toolbar .tool-btn.active span {
+      color: #ffffff !important;
+    }
+
+    /* Crisp High-Contrast Icon Accents on Light Toolbar */
+    #board-toolbar .text-sky-300, #board-toolbar .text-sky-400 { color: #0284c7 !important; }
+    #board-toolbar .text-teal-300, #board-toolbar .text-teal-400 { color: #0d9488 !important; }
+    #board-toolbar .text-emerald-300, #board-toolbar .text-emerald-400 { color: #059669 !important; }
+    #board-toolbar .text-amber-300, #board-toolbar .text-amber-400 { color: #d97706 !important; }
+    #board-toolbar .text-yellow-300 { color: #ca8a04 !important; }
+    #board-toolbar .text-rose-300, #board-toolbar .text-rose-400 { color: #e11d48 !important; }
+    #board-toolbar .text-fuchsia-400 { color: #c026d3 !important; }
+    #board-toolbar .text-violet-300 { color: #7c3aed !important; }
+    #board-toolbar .text-indigo-300 { color: #4f46e5 !important; }
+    #board-toolbar .text-cyan-300 { color: #0891b2 !important; }
+    #board-toolbar .text-slate-300, #board-toolbar .text-slate-400 { color: #475569 !important; }
+
+    /* Ink Popover Pill & File Menu Button */
+    #btn-ink-popover {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    #ink-current-dot { border-color: rgba(15, 23, 42, 0.25) !important; }
+    #ink-current-size { color: #0284c7 !important; font-weight: 700 !important; }
+    .quick-color-dot { border-color: rgba(15, 23, 42, 0.22) !important; }
+    #btn-file-menu {
+      background: linear-gradient(135deg, #e0f2fe, #ccfbf1) !important;
+      border: 1px solid #7dd3fc !important;
+      color: #0369a1 !important;
+    }
+    #btn-file-menu:hover {
+      background: linear-gradient(135deg, #bae6fd, #99f6e4) !important;
+    }
+    #btn-file-menu i, #btn-file-menu span { color: #0369a1 !important; }
+
+    /* All Floating Popovers & Dropdown Menus */
+    #board-bg-menu,
+    #pen-styles-menu,
+    #ink-popover-menu,
+    #eraser-menu,
+    #more-shapes-menu,
+    #math-stamps-menu,
+    #instruments-popover-menu,
+    #vertex-label-menu,
+    #board-file-menu {
+      background: rgba(255, 255, 255, 0.98) !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: var(--ui-shadow-lg) !important;
+      color: #0f172a !important;
+    }
+    #more-shapes-menu .shape-pick-btn,
+    #math-stamps-menu .stamp-icon-btn,
+    #eraser-menu .eraser-mode-btn:not(.active),
+    #eraser-menu .eraser-size-btn:not(.active),
+    #vertex-label-menu .vtx-chip,
+    #board-bg-menu .bg-pat-btn:not(.active) {
+      background: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+      color: #1e293b !important;
+    }
+    #more-shapes-menu .shape-pick-btn:hover,
+    #math-stamps-menu .stamp-icon-btn:hover,
+    #vertex-label-menu .vtx-chip:hover {
+      background: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+      color: #0369a1 !important;
+    }
+    #more-shapes-menu .text-sky-300\/90, #more-shapes-menu .text-sky-300 { color: #0284c7 !important; }
+    #more-shapes-menu .text-teal-300 { color: #0d9488 !important; }
+    #more-shapes-menu .text-cyan-300 { color: #0891b2 !important; }
+    #more-shapes-menu .text-violet-300\/90, #more-shapes-menu .text-violet-300 { color: #7c3aed !important; }
+    #more-shapes-menu .text-amber-300\/90, #more-shapes-menu .text-amber-300 { color: #d97706 !important; }
+    #more-shapes-menu .text-rose-300 { color: #e11d48 !important; }
+    #more-shapes-menu .text-emerald-300 { color: #059669 !important; }
+    #more-shapes-menu .text-slate-200 { color: #334155 !important; }
+    #board-file-menu button { color: #0f172a !important; }
+    #board-file-menu button:hover { background: #f1f5f9 !important; }
+    #board-file-menu .h-px { background: #e2e8f0 !important; }
+    #vertex-label-menu .text-white { color: #0f172a !important; }
+    #ink-popover-menu .color-dot { border-color: rgba(15, 23, 42, 0.22); }
+    #ink-popover-menu .color-dot.active { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.28); }
+    #ink-popover-menu .size-preset { background: #f1f5f9; }
+    #ink-popover-menu .size-preset span { background: #334155 !important; }
+    #ink-popover-menu .size-preset.active { background: #e0f2fe; border-color: #0284c7; }
+    #ink-popover-menu #board-size-label { color: #0f172a !important; }
+
+    /* Main Stage Surround (Light Airy Backdrop Around PDF / Board) */
+    #board-stage-wrapper {
+      background: #e8eef5 !important;
+    }
+
+    /* Bottom Floating Page & Zoom Pill */
+    #board-stage-wrapper > div.bottom-3 {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12) !important;
+      color: #0f172a !important;
+    }
+    #board-stage-wrapper > div.bottom-3 #board-page-indicator { color: #0f172a !important; }
+    #board-stage-wrapper > div.bottom-3 .tool-btn { color: #334155 !important; }
+    #board-stage-wrapper > div.bottom-3 .tool-btn:hover { background: #f1f5f9 !important; color: #0f172a !important; }
+    #board-stage-wrapper > div.bottom-3 #board-zoom-reset { color: #0284c7 !important; font-weight: 600; }
+    #board-stage-wrapper > div.bottom-3 #board-fit-width {
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+      border: 1px solid #7dd3fc !important;
+    }
+    #board-stage-wrapper > div.bottom-3 .bg-slate-700 { background: #cbd5e1 !important; }
+
+    /* Bright Modern Surfaces for Other Views (PDF Drop, Kho lớp, Lab 2D/3D, Sửa bài, Modals) */
+    #view-doc, #view-vault, #view-stage, #view-lab {
+      background: #f4f7fb !important;
+      color: #0f172a !important;
+    }
+    #view-vault .bg-slate-900, #view-vault .bg-slate-950, #view-vault .bg-slate-900\/80, #view-vault .bg-slate-900\/90, #view-vault .bg-slate-950\/70, #view-vault .bg-slate-950\/60, #view-vault .bg-slate-800, #view-vault .bg-slate-800\/80,
+    #view-doc .bg-slate-900, #view-doc .bg-slate-950, #view-doc .bg-slate-900\/80, #view-doc .bg-slate-900\/90,
+    #view-stage .bg-slate-900, #view-stage .bg-slate-950, #view-stage .bg-slate-900\/90,
+    #view-lab .bg-slate-900, #view-lab .bg-slate-950, #view-lab aside {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+    #view-vault .text-white, #view-vault .text-slate-100, #view-vault .text-slate-200,
+    #view-doc .text-white, #view-doc .text-slate-100, #view-doc .text-slate-200,
+    #view-stage .text-white, #view-stage .text-slate-100, #view-stage .text-slate-200,
+    #view-lab .text-white, #view-lab .text-slate-100, #view-lab .text-slate-200 {
+      color: #0f172a !important;
+    }
+    #view-vault .text-slate-300, #view-vault .text-slate-400,
+    #view-doc .text-slate-300, #view-doc .text-slate-400,
+    #view-stage .text-slate-300, #view-stage .text-slate-400,
+    #view-lab .text-slate-300, #view-lab .text-slate-400 {
+      color: #475569 !important;
+    }
+    #view-vault .border-slate-800, #view-vault .border-slate-700,
+    #view-doc .border-slate-800, #view-doc .border-slate-700,
+    #view-stage .border-slate-800, #view-stage .border-slate-700,
+    #view-lab .border-slate-800, #view-lab .border-slate-700 {
+      border-color: #e2e8f0 !important;
+    }
+    #view-vault input, #view-vault select, #view-vault textarea,
+    #view-lab input, #view-lab select,
+    #view-stage input, #view-stage textarea {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    /* Modals (Cloud Sync, Save As, BBT, Calc, Timer, Picker, Glossary, Quiz Stamp) */
+    #cloud-sync-modal > div,
+    #save-as-modal > div,
+    #modal-timer > div,
+    #modal-picker > div,
+    #modal-glossary > div,
+    #bbt-modal > div,
+    #calc-panel,
+    #quiz-stamp-modal > div {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: var(--ui-shadow-lg) !important;
+    }
+    #cloud-sync-modal .text-white, #save-as-modal .text-white, #modal-timer .text-white,
+    #modal-picker .text-white, #modal-glossary .text-white, #bbt-modal .text-white,
+    #calc-panel .text-white, #quiz-stamp-modal .text-white {
+      color: #0f172a !important;
+    }
+    #cloud-sync-modal .bg-slate-950, #cloud-sync-modal .bg-slate-800,
+    #save-as-modal .bg-slate-950, #save-as-modal .bg-slate-800,
+    #modal-timer .bg-slate-950, #modal-picker .bg-slate-950, #modal-glossary .bg-slate-950,
+    #bbt-modal .bg-slate-950, #quiz-stamp-modal .bg-slate-950 {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    #cloud-sync-modal input, #save-as-modal input, #save-as-modal select,
+    #modal-picker textarea, #modal-glossary input {
+      background-color: #f8fafc !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+    /* Keep gradient primary buttons text crisp white */
+    button[class*="bg-sky-500"], button[class*="bg-sky-600"],
+    button[class*="bg-emerald-500"], button[class*="bg-emerald-600"],
+    button[class*="bg-teal-500"], button[class*="bg-teal-600"],
+    button[class*="bg-indigo-600"], button[class*="bg-rose-500"],
+    button[class*="from-sky-500"], button[class*="from-teal-500"],
+    button[class*="from-emerald-500"], button[class*="bg-amber-500"] {
+      color: #ffffff !important;
+    }
+    #cloud-rules-preview {
+      background: #0f172a !important;
+      color: #a7f3d0 !important;
+    }
+    /* Modern subtle toast */
+    #app-toast {
+      background: rgba(15, 23, 42, 0.92) !important;
+      color: #ffffff !important;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22) !important;
+    }
+
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden">
@@ -124,16 +432,16 @@
       <!-- Compact Board Color & Ô Li Popover (Moved to Top Header) -->
       <div class="relative">
         <button id="btn-board-bg-menu" type="button" class="tool-btn bg-slate-800/80 border-slate-700 px-2 gap-1.5" title="Chọn màu bảng & kiểu ô li">
-          <span id="header-bg-preview" class="w-4 h-4 rounded-sm border border-slate-400/70 inline-flex items-center justify-center shrink-0" style="background:#0f172a">
-            <svg id="header-pat-indicator" class="w-3 h-3 text-sky-300 opacity-0 transition-opacity" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5.5h12M2 10.5h12M5.5 2v12M10.5 2v12"/></svg>
+          <span id="header-bg-preview" class="w-4 h-4 rounded-sm border border-slate-400/70 inline-flex items-center justify-center shrink-0" style="background:#143b2c">
+            <svg id="header-pat-indicator" class="w-3 h-3 text-emerald-200 opacity-100 transition-opacity" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5.5h12M2 10.5h12M5.5 2v12M10.5 2v12"/></svg>
           </span>
           <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
         </button>
         <div id="board-bg-menu" class="hidden absolute right-0 top-11 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2.5 shadow-2xl z-50 w-56 space-y-2.5">
           <!-- 8 Multi-Color Board Swatches + Custom Color Picker -->
           <div class="grid grid-cols-5 gap-1.5">
-            <button type="button" class="bg-color-swatch h-7 rounded-lg border-2 border-sky-400 cursor-pointer" data-bgc="#0f172a" data-light="0" style="background:#0f172a" title="Bảng đen chống chói"></button>
-            <button type="button" class="bg-color-swatch h-7 rounded-lg border border-slate-600 cursor-pointer" data-bgc="#143b2c" data-light="0" style="background:#143b2c" title="Bảng xanh phấn trắng"></button>
+            <button type="button" class="bg-color-swatch h-7 rounded-lg border border-slate-600 cursor-pointer" data-bgc="#0f172a" data-light="0" style="background:#0f172a" title="Bảng đen chống chói"></button>
+            <button type="button" class="bg-color-swatch h-7 rounded-lg border-2 border-sky-400 cursor-pointer" data-bgc="#143b2c" data-light="0" style="background:#143b2c" title="Bảng xanh phấn trắng"></button>
             <button type="button" class="bg-color-swatch h-7 rounded-lg border border-slate-600 cursor-pointer" data-bgc="#0c2340" data-light="0" style="background:#0c2340" title="Bảng xanh Navy"></button>
             <button type="button" class="bg-color-swatch h-7 rounded-lg border border-slate-600 cursor-pointer" data-bgc="#2c1e16" data-light="0" style="background:#2c1e16" title="Bảng nâu gỗ"></button>
             <button type="button" class="bg-color-swatch h-7 rounded-lg border border-slate-600 cursor-pointer" data-bgc="#f8fafc" data-light="1" style="background:#f8fafc" title="Giấy trắng"></button>
@@ -146,10 +454,10 @@
           </div>
           <!-- 4 Ô Li / Pattern Buttons (Combinable with ANY Board Color) -->
           <div class="grid grid-cols-4 gap-1.5 pt-2 border-t border-slate-800">
-            <button type="button" class="bg-pat-btn active h-8 rounded-xl bg-sky-500/25 border border-sky-400 flex items-center justify-center text-sky-200 cursor-pointer" data-pat="none" title="Bảng trơn (không kẻ)">
+            <button type="button" class="bg-pat-btn h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 cursor-pointer" data-pat="none" title="Bảng trơn (không kẻ)">
               <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="1.5"/></svg>
             </button>
-            <button type="button" class="bg-pat-btn h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 cursor-pointer" data-pat="oli" title="Kẻ ô li Toán học (ô vuông đậm–nhạt)">
+            <button type="button" class="bg-pat-btn active h-8 rounded-xl bg-sky-500/25 border border-sky-400 flex items-center justify-center text-sky-200 cursor-pointer" data-pat="oli" title="Kẻ ô li Toán học (ô vuông đậm–nhạt)">
               <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M2 5.5h12M2 10.5h12M5.5 2v12M10.5 2v12"/><rect x="2" y="2" width="12" height="12" stroke-width="1.6"/></svg>
             </button>
             <button type="button" class="bg-pat-btn h-8 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 cursor-pointer" data-pat="lines" title="Kẻ dòng ngang (viết chữ thẳng hàng)">
@@ -185,29 +493,34 @@
     <!-- ==================== VIEW 1: MATHBOARD STUDIO (WHITEBOARD & PDF) ==================== -->
     <section id="view-board" class="w-full h-full flex flex-col">
       <!-- Board Toolbar (Icon-Only, Compact & Fixed) -->
-      <div id="board-toolbar" class="sticky top-0 bg-slate-900/98 backdrop-blur-md border-b border-slate-800 px-2.5 py-1.5 flex flex-col gap-1.5 shrink-0 z-30 shadow-sm">
-        <!-- Row 1: Pen, Eraser, Shapes, Backgrounds & Actions -->
-        <div class="flex flex-nowrap items-center gap-1 w-full">
-        <!-- Pen & Writing Tools (All Icons) -->
-        <div class="flex items-center gap-0.5 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
-          <button class="tool-btn board-tool active" data-tool="pen" title="Bút bi mượt"><i data-lucide="pen" class="w-4 h-4"></i></button>
-          <button class="tool-btn board-tool" data-tool="brush" title="Bút nét đậm nhạt"><i data-lucide="feather" class="w-4 h-4 text-teal-300"></i></button>
-          <button class="tool-btn board-tool" data-tool="fountain" title="Bút máy thanh đậm"><i data-lucide="pen-tool" class="w-4 h-4 text-sky-300"></i></button>
-          <button class="tool-btn board-tool" data-tool="chalk" title="Phấn / Bút chì"><i data-lucide="pencil" class="w-4 h-4 text-slate-300"></i></button>
-          <button class="tool-btn board-tool" data-tool="dashed-pen" title="Bút nét đứt tự do">
-            <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.5 3.5"><path d="M3 17c4-8 6 4 10-4s4 2 8-6"/></svg>
-          </button>
-          <button class="tool-btn board-tool" data-tool="glow" title="Bút Neon phát sáng"><i data-lucide="zap" class="w-4 h-4 text-fuchsia-400"></i></button>
+      <div id="board-toolbar" class="sticky top-0 bg-slate-900/98 backdrop-blur-md border-b border-slate-800 px-2 py-1 flex flex-nowrap items-center gap-1 shrink-0 z-30 shadow-sm w-full">
+        <!-- Group 1: Pens & Core Writing -->
+        <div class="flex items-center gap-0.5 bg-slate-950/60 p-0.5 rounded-xl border border-slate-800 shrink-0">
+          <button class="tool-btn board-tool active" data-tool="pen" title="Bút bi mượt (phím P)"><i data-lucide="pen" class="w-4 h-4"></i></button>
+          <div class="relative">
+            <button id="btn-pen-styles" type="button" class="tool-btn text-teal-300 px-1" title="Chọn thêm kiểu bút (Đậm nhạt, Bút máy, Phấn, Nét đứt, Neon)">
+              <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
+              <i data-lucide="chevron-down" class="w-2.5 h-2.5 opacity-70 -ml-0.5"></i>
+            </button>
+            <div id="pen-styles-menu" class="hidden absolute left-0 top-9 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-1.5 shadow-2xl z-50 flex items-center gap-1">
+              <button class="tool-btn board-tool" data-tool="brush" title="Bút nét đậm nhạt"><i data-lucide="feather" class="w-4 h-4 text-teal-300"></i></button>
+              <button class="tool-btn board-tool" data-tool="fountain" title="Bút máy thanh đậm"><i data-lucide="pen-tool" class="w-4 h-4 text-sky-300"></i></button>
+              <button class="tool-btn board-tool" data-tool="chalk" title="Phấn / Bút chì"><i data-lucide="pencil" class="w-4 h-4 text-slate-300"></i></button>
+              <button class="tool-btn board-tool" data-tool="dashed-pen" title="Bút nét đứt tự do">
+                <svg class="w-4 h-4 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.5 3.5"><path d="M3 17c4-8 6 4 10-4s4 2 8-6"/></svg>
+              </button>
+              <button class="tool-btn board-tool" data-tool="glow" title="Bút Neon phát sáng"><i data-lucide="zap" class="w-4 h-4 text-fuchsia-400"></i></button>
+            </div>
+          </div>
           <button class="tool-btn board-tool" data-tool="highlighter" title="Bút dạ quang"><i data-lucide="highlighter" class="w-4 h-4 text-yellow-300"></i></button>
-          <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-          <button class="tool-btn board-tool" data-tool="laser" title="Con trỏ Laser"><i data-lucide="sparkles" class="w-4 h-4 text-rose-400"></i></button>
-          <button class="tool-btn board-tool" data-tool="text" title="Gõ ghi chú chữ"><i data-lucide="type" class="w-4 h-4 text-amber-300"></i></button>
-          <button class="tool-btn board-tool" data-tool="pan" title="Bàn tay kéo / cuộn trang"><i data-lucide="hand" class="w-4 h-4 text-sky-300"></i></button>
-          <button class="tool-btn board-tool" data-tool="select-move" title="Chọn vùng nét để di chuyển / nhân bản / xóa (kiểu Scrble Ink)"><svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M14 14l7 3-3 1.5L16.5 21 14 14z" stroke-dasharray="none" fill="currentColor"/></svg></button>
-          <button class="tool-btn board-tool" data-tool="space-insert" title="Chèn thêm / thu gọn khoảng trắng dọc giữa bài làm (kiểu Scrble Ink)"><i data-lucide="unfold-vertical" class="w-4 h-4 text-emerald-300"></i></button>
+          <button class="tool-btn board-tool" data-tool="laser" title="Con trỏ Laser (phím L)"><i data-lucide="sparkles" class="w-4 h-4 text-rose-400"></i></button>
+          <button class="tool-btn board-tool" data-tool="text" title="Gõ ghi chú chữ (phím T)"><i data-lucide="type" class="w-4 h-4 text-amber-300"></i></button>
+          <button class="tool-btn board-tool" data-tool="pan" title="Bàn tay kéo / cuộn trang (phím H)"><i data-lucide="hand" class="w-4 h-4 text-sky-300"></i></button>
+          <button class="tool-btn board-tool" data-tool="select-move" title="Chọn vùng nét để di chuyển / nhân bản / xóa (phím V)"><svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"><rect x="3" y="3" width="18" height="18" rx="3"/></svg></button>
+          <button class="tool-btn board-tool" data-tool="space-insert" title="Chèn thêm / thu gọn khoảng trắng dọc giữa bài làm"><i data-lucide="unfold-vertical" class="w-4 h-4 text-emerald-300"></i></button>
           <div class="relative">
             <button id="btn-eraser-tool" class="tool-btn board-tool" data-tool="eraser" title="Tẩy bảng (bấm lần nữa để chọn loại tẩy & kích cỡ)"><i data-lucide="eraser" class="w-4 h-4 text-rose-300"></i></button>
-            <div id="eraser-menu" class="hidden absolute right-0 top-10 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2.5 shadow-2xl z-50 w-56 space-y-2.5">
+            <div id="eraser-menu" class="hidden absolute left-0 top-9 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2.5 shadow-2xl z-50 w-56 space-y-2.5">
               <!-- 4 Eraser Modes (Icons Only) -->
               <div class="grid grid-cols-4 gap-1.5">
                 <button type="button" class="eraser-mode-btn active p-2 rounded-xl bg-sky-500/25 border border-sky-400 flex items-center justify-center text-white" data-emode="eraser" title="Tẩy từng phần (mềm)">
@@ -238,19 +551,54 @@
           </div>
         </div>
 
-        <!-- Geometric Shapes (Icons) -->
-        <div class="flex items-center gap-0.5 bg-slate-950/60 p-1 rounded-xl border border-slate-800">
+        <!-- Group 2: Quick Ink Colors & Size Popover -->
+        <div class="flex items-center gap-1 bg-slate-950/60 px-1.5 py-0.5 rounded-xl border border-slate-800 shrink-0">
+          <button type="button" class="quick-color-dot color-dot-quick w-[15px] h-[15px] rounded-full border-2 border-white ring-1 ring-sky-400 cursor-pointer shrink-0 transition-transform hover:scale-110" data-color="#ffffff" style="background:#ffffff" title="Trắng (phím 1)"></button>
+          <button type="button" class="quick-color-dot color-dot-quick w-[15px] h-[15px] rounded-full border border-white/30 cursor-pointer shrink-0 transition-transform hover:scale-110" data-color="#fde047" style="background:#fde047" title="Vàng phấn (phím 2)"></button>
+          <button type="button" class="quick-color-dot color-dot-quick w-[15px] h-[15px] rounded-full border border-white/30 cursor-pointer shrink-0 transition-transform hover:scale-110" data-color="#fb7185" style="background:#fb7185" title="Đỏ hồng (phím 4)"></button>
+          <div class="relative">
+            <button id="btn-ink-popover" type="button" class="tool-btn px-1.5 gap-1 border border-slate-700/80 bg-slate-900/80 hover:bg-slate-800 text-slate-200" title="Chọn bảng màu đầy đủ & cỡ nét bút">
+              <span id="ink-current-dot" class="w-3 h-3 rounded-full border border-white/60 shrink-0" style="background:#ffffff"></span>
+              <span id="ink-current-size" class="text-[10px] font-mono text-sky-300 leading-none">4</span>
+            </button>
+            <div id="ink-popover-menu" class="hidden absolute left-0 top-9 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2.5 shadow-2xl z-50 w-60 space-y-2.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button class="color-dot active" data-color="#ffffff" style="background:#ffffff" title="Trắng"></button>
+                <button class="color-dot" data-color="#fde047" style="background:#fde047" title="Vàng phấn"></button>
+                <button class="color-dot" data-color="#38bdf8" style="background:#38bdf8" title="Xanh dương"></button>
+                <button class="color-dot" data-color="#fb7185" style="background:#fb7185" title="Đỏ hồng"></button>
+                <button class="color-dot" data-color="#34d399" style="background:#34d399" title="Xanh lá"></button>
+                <button class="color-dot" data-color="#fb923c" style="background:#fb923c" title="Cam"></button>
+                <button class="color-dot" data-color="#c084fc" style="background:#c084fc" title="Tím"></button>
+                <button class="color-dot" data-color="#0f172a" style="background:#0f172a" title="Đen"></button>
+                <label class="w-5 h-5 rounded-full overflow-hidden border border-slate-500 cursor-pointer shrink-0 flex items-center justify-center" title="Màu tự do">
+                  <input id="board-custom-color" type="color" value="#38bdf8" class="w-7 h-7 cursor-pointer border-0 p-0 bg-transparent" />
+                </label>
+              </div>
+              <div class="flex items-center gap-1.5 pt-2 border-t border-slate-800">
+                <button class="size-preset" data-size="2" title="2px"><span class="w-1.5 h-1.5 rounded-full bg-slate-200"></span></button>
+                <button class="size-preset active" data-size="4" title="4px"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span></button>
+                <button class="size-preset" data-size="8" title="8px"><span class="w-3.5 h-3.5 rounded-full bg-slate-200"></span></button>
+                <button class="size-preset" data-size="14" title="14px"><span class="w-4 h-4 rounded-full bg-slate-200"></span></button>
+                <input id="board-size" type="range" min="1" max="28" value="4" class="flex-1 min-w-[60px] accent-sky-400 cursor-pointer" title="Cỡ nét (1–28px)" />
+                <span id="board-size-label" class="text-[11px] font-mono text-slate-300 w-5 text-right">4</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group 3: Shapes & Math Stamps -->
+        <div class="flex items-center gap-0.5 bg-slate-950/60 p-0.5 rounded-xl border border-slate-800 shrink-0">
           <button class="tool-btn board-tool" data-tool="line" title="Đoạn thẳng"><i data-lucide="minus" class="w-4 h-4"></i></button>
           <button class="tool-btn board-tool" data-tool="dashed" title="Nét đứt thẳng (Hình không gian)"><i data-lucide="more-horizontal" class="w-4 h-4"></i></button>
           <button class="tool-btn board-tool" data-tool="arrow" title="Vectơ / Mũi tên"><i data-lucide="move-up-right" class="w-4 h-4"></i></button>
           <button class="tool-btn board-tool" data-tool="rect" title="Hình chữ nhật"><i data-lucide="square" class="w-4 h-4"></i></button>
           <button class="tool-btn board-tool" data-tool="circle" title="Đường tròn"><i data-lucide="circle" class="w-4 h-4"></i></button>
-          <!-- More 2D & 3D Drag-to-Draw Geometry Tools Popover -->
           <div class="relative">
-            <button id="btn-more-shapes" type="button" class="tool-btn text-amber-300" title="Thêm công cụ vẽ hình 2D & 3D (Tam giác, Elip, Parabol, Hình hộp, Trụ, Nón, Cầu, Chóp...)">
+            <button id="btn-more-shapes" type="button" class="tool-btn text-amber-300" title="Thêm 63 hình vẽ 2D & 3D (Tam giác, Elip, Parabol, Chóp, Lăng trụ, Nón, Trụ, Cầu...)">
               <i data-lucide="shapes" class="w-4 h-4"></i>
             </button>
-            <div id="more-shapes-menu" class="hidden absolute left-0 top-10 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2.5 shadow-2xl z-50 w-[356px] max-h-[72vh] overflow-y-auto custom-scroll space-y-2">
+            <div id="more-shapes-menu" class="hidden absolute left-0 top-9 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2.5 shadow-2xl z-50 w-[356px] max-h-[72vh] overflow-y-auto custom-scroll space-y-2">
               <!-- Group 1: 21 2D Plane Geometry Shapes -->
               <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300/90 px-1">Hình phẳng 2D (21)</div>
               <div class="grid grid-cols-7 gap-1.5">
@@ -456,13 +804,11 @@
               </div>
             </div>
           </div>
-          <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-          <!-- Visual Math Stamps Popover Trigger -->
           <div class="relative">
             <button id="btn-math-stamps" type="button" class="tool-btn text-sky-300" title="Chèn nhanh hình Toán học (Oxy, Oxyz, Chóp, Lăng trụ, Lượng giác, BBT)">
               <i data-lucide="axis-3d" class="w-4 h-4"></i>
             </button>
-            <div id="math-stamps-menu" class="hidden absolute left-0 top-10 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2 shadow-2xl grid grid-cols-3 gap-1.5 z-50 w-44">
+            <div id="math-stamps-menu" class="hidden absolute left-0 top-9 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2 shadow-2xl grid grid-cols-3 gap-1.5 z-50 w-44">
               <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex items-center justify-center text-sky-300" data-stamp="oxy" title="Hệ trục Oxy">
                 <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 14h22M14 25V3M22 11l3 3-3 3M11 6l3-3 3 3"/></svg>
               </button>
@@ -485,99 +831,41 @@
           </div>
         </div>
 
-        <!-- Image / Undo / Redo / Clear / Export (All Icons) -->
-        <div class="flex items-center gap-0.5 ml-auto bg-slate-950/60 p-1 rounded-xl border border-slate-800">
-          <input id="pdf-upload-input" type="file" accept=".pdf,application/pdf" class="hidden" />
-          <label class="tool-btn text-teal-300 cursor-pointer" title="Chèn ảnh đề bài">
-            <i data-lucide="image-plus" class="w-4 h-4"></i>
-            <input id="img-upload-input" type="file" accept="image/*" class="hidden" />
-          </label>
-          <button id="board-undo" class="tool-btn text-slate-300" title="Hoàn tác (Ctrl+Z)"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
-          <button id="board-redo" class="tool-btn text-slate-300" title="Làm lại (Ctrl+Y)"><i data-lucide="redo-2" class="w-4 h-4"></i></button>
-          <button id="board-clear" class="tool-btn text-rose-400" title="Xóa nét trang này"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-          <!-- Unified File Menu (Lưu / Save As / Mở bài theo lớp / Xuất PDF / Bảng mới) -->
+        <!-- Group 4: Geometry Instruments Popover & Smart Teaching Aids -->
+        <div class="flex items-center gap-0.5 bg-slate-950/60 p-0.5 rounded-xl border border-slate-800 shrink-0">
           <div class="relative">
-            <button id="btn-file-menu" type="button" class="tool-btn bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 px-2.5 gap-1.5 font-semibold text-xs" title="Lưu, Save As, Mở bài theo lớp & Xuất PDF">
-              <i data-lucide="file-text" class="w-4 h-4 text-sky-300"></i>
-              <span>Tệp</span>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-sky-300/80"></i>
+            <button id="btn-instruments-menu" type="button" class="tool-btn text-amber-300 px-1" title="Dụng cụ hình học (Thước thẳng, Thước đo độ, Compa, Ê-ke)">
+              <i data-lucide="ruler" class="w-4 h-4"></i>
+              <i data-lucide="chevron-down" class="w-2.5 h-2.5 opacity-70 -ml-0.5"></i>
             </button>
-            <div id="board-file-menu" class="hidden absolute right-0 top-10 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-1.5 shadow-2xl z-50 w-60 space-y-0.5">
-              <button id="btn-quick-save" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-sky-500/20 text-slate-100 text-xs font-semibold cursor-pointer transition">
-                <span class="flex items-center gap-2"><i data-lucide="save" class="w-4 h-4 text-sky-400"></i> Lưu bài đang viết</span>
-                <span class="text-[10px] font-mono text-slate-400">⌘S</span>
+            <div id="instruments-popover-menu" class="hidden absolute left-0 top-9 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-1.5 shadow-2xl z-50 flex items-center gap-1">
+              <button id="btn-toggle-ruler" type="button" class="tool-btn text-amber-300" title="Thước thẳng (kéo, xoay, bấm Kẻ để vẽ thẳng theo mép thước)">
+                <i data-lucide="ruler" class="w-4 h-4"></i>
               </button>
-              <button id="btn-save-as" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/20 text-slate-100 text-xs font-semibold cursor-pointer transition">
-                <span class="flex items-center gap-2"><i data-lucide="file-plus-2" class="w-4 h-4 text-teal-400"></i> Save As (Lưu tên/lớp mới)</span>
+              <button id="btn-toggle-protractor" type="button" class="tool-btn text-sky-300" title="Thước đo độ 180° (kéo, xoay & vẽ góc chính xác theo số đo)">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18a9 9 0 0 1 18 0Z"/><path d="M12 18v-3M7.5 18l1.2-2M16.5 18l-1.2-2"/></svg>
               </button>
-              <button id="btn-menu-open-vault" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-amber-500/20 text-slate-100 text-xs font-semibold cursor-pointer transition">
-                <span class="flex items-center gap-2"><i data-lucide="folder-open" class="w-4 h-4 text-amber-400"></i> Mở bài đã lưu theo lớp</span>
+              <button id="btn-toggle-compass" type="button" class="tool-btn text-rose-300" title="Compa vẽ đường tròn & cung tròn chuẩn xác">
+                <i data-lucide="compass" class="w-4 h-4"></i>
               </button>
-              <div class="h-px bg-slate-800 my-1"></div>
-              <button id="board-export-pdf" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-emerald-500/20 text-slate-100 text-xs font-semibold cursor-pointer transition">
-                <span class="flex items-center gap-2"><i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Xuất ra file PDF</span>
-              </button>
-              <button id="btn-new-blank-board" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer transition">
-                <span class="flex items-center gap-2"><i data-lucide="file-plus" class="w-4 h-4 text-slate-400"></i> Tạo bảng trắng mới</span>
+              <button id="btn-toggle-setsquare" type="button" class="tool-btn text-emerald-300" title="Thước Ê-ke vuông góc 30°–60°–90° / 45°–45°–90°">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="4,20 4,4 20,20"/><polygon points="8,16 8,11 13,16" stroke-width="1.4"/></svg>
               </button>
             </div>
           </div>
-        </div>
-        </div>
-        <!-- Row 2: Colors, Stroke Size, Instruments & 5 Pro Utilities (Strictly 1 Line) -->
-        <div class="flex flex-nowrap items-center gap-1 w-full">
-          <!-- Colors & Size Dots (Icons Only) -->
-        <div class="flex items-center gap-1 bg-slate-950/60 px-1.5 py-1 rounded-xl border border-slate-800 shrink-0">
-          <button class="color-dot active" data-color="#ffffff" style="background:#ffffff" title="Trắng"></button>
-          <button class="color-dot" data-color="#fde047" style="background:#fde047" title="Vàng phấn"></button>
-          <button class="color-dot" data-color="#38bdf8" style="background:#38bdf8" title="Xanh dương"></button>
-          <button class="color-dot" data-color="#fb7185" style="background:#fb7185" title="Đỏ hồng"></button>
-          <button class="color-dot" data-color="#34d399" style="background:#34d399" title="Xanh lá"></button>
-          <button class="color-dot" data-color="#fb923c" style="background:#fb923c" title="Cam"></button>
-          <button class="color-dot" data-color="#c084fc" style="background:#c084fc" title="Tím"></button>
-          <button class="color-dot" data-color="#0f172a" style="background:#0f172a" title="Đen"></button>
-          <label class="w-5 h-5 rounded-full overflow-hidden border border-slate-500 cursor-pointer shrink-0 flex items-center justify-center" title="Màu tự do">
-            <input id="board-custom-color" type="color" value="#38bdf8" class="w-7 h-7 cursor-pointer border-0 p-0 bg-transparent" />
-          </label>
-          <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-          <button class="size-preset" data-size="2" title="2px"><span class="w-1.5 h-1.5 rounded-full bg-slate-200"></span></button>
-          <button class="size-preset active" data-size="4" title="4px"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span></button>
-          <button class="size-preset" data-size="8" title="8px"><span class="w-3.5 h-3.5 rounded-full bg-slate-200"></span></button>
-          <button class="size-preset" data-size="14" title="14px"><span class="w-4 h-4 rounded-full bg-slate-200"></span></button>
-          <input id="board-size" type="range" min="1" max="28" value="4" class="w-12 accent-sky-400 cursor-pointer ml-0.5" title="Cỡ nét (1–28px)" />
-          <span id="board-size-label" class="text-[11px] font-mono text-slate-300 w-4 text-right">4</span>
-        </div>
-        <!-- Virtual Geometry Instruments (Scrble Ink Math Suite: Ruler, Protractor, Compass, Set Square, Auto-Shape) -->
-        <div class="flex items-center gap-0.5 bg-slate-950/60 px-1 py-1 rounded-xl border border-slate-800 shrink-0">
-          <button id="btn-toggle-ruler" type="button" class="tool-btn text-amber-300" title="Thước thẳng (kéo, xoay, bấm Kẻ để vẽ thẳng theo mép thước)">
-            <i data-lucide="ruler" class="w-4 h-4"></i>
-          </button>
-          <button id="btn-toggle-protractor" type="button" class="tool-btn text-sky-300" title="Thước đo độ 180° (kéo, xoay & vẽ góc chính xác theo số đo)">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18a9 9 0 0 1 18 0Z"/><path d="M12 18v-3M7.5 18l1.2-2M16.5 18l-1.2-2"/></svg>
-          </button>
-          <button id="btn-toggle-compass" type="button" class="tool-btn text-rose-300" title="Compa vẽ đường tròn & cung tròn chuẩn xác (kiểu Scrble Ink)">
-            <i data-lucide="compass" class="w-4 h-4"></i>
-          </button>
-          <button id="btn-toggle-setsquare" type="button" class="tool-btn text-emerald-300" title="Thước Ê-ke vuông góc 30°–60°–90° / 45°–45°–90° (kéo, xoay & kẻ góc vuông)">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="4,20 4,4 20,20"/><polygon points="8,16 8,11 13,16" stroke-width="1.4"/></svg>
-          </button>
-          <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
           <button id="btn-toggle-autoshape" type="button" class="tool-btn text-violet-300" title="Tự động chuẩn hóa hình vẽ tay (Ink-to-Shape)">
             <i data-lucide="wand-sparkles" class="w-4 h-4"></i>
           </button>
           <button id="btn-toggle-smooth" type="button" class="tool-btn text-cyan-300" title="Làm mượt nét viết tay (chống rung tay khi dùng bút Gaomon)">
             <i data-lucide="spline" class="w-4 h-4"></i>
           </button>
-          <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-          <!-- Auto Vertex Label Tool (A → B → C → D → S → O → H...) -->
           <div class="relative flex items-center">
-            <button id="btn-vertex-label" type="button" class="tool-btn text-emerald-300 font-bold text-[11px] flex items-center gap-0.5 px-1.5" title="Gắn nhãn đỉnh tự động (phím A): chạm lần lượt các đỉnh để tự điền A, B, C, D, S, O, H...">
+            <button id="btn-vertex-label" type="button" class="tool-btn text-emerald-300 font-bold text-[11px] flex items-center gap-0.5 px-1" title="Gắn nhãn đỉnh tự động (phím A): A → B → C → D → S → O → H...">
               <i data-lucide="tag" class="w-3.5 h-3.5"></i>
               <span id="vertex-next-badge" class="font-mono text-[10px]">A</span>
             </button>
-            <button id="btn-vertex-menu" type="button" class="px-1 py-1 text-[10px] text-slate-400 hover:text-emerald-300 cursor-pointer" title="Chọn ký hiệu toán nhanh hoặc đặt lại nhãn đỉnh">▾</button>
-            <div id="vertex-label-menu" class="hidden absolute right-0 top-10 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2 shadow-2xl z-50 w-52 space-y-1.5">
+            <button id="btn-vertex-menu" type="button" class="px-0.5 py-1 text-[10px] text-slate-400 hover:text-emerald-300 cursor-pointer" title="Chọn ký hiệu toán nhanh hoặc đặt lại nhãn đỉnh">▾</button>
+            <div id="vertex-label-menu" class="hidden absolute right-0 top-9 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2 shadow-2xl z-50 w-52 space-y-1.5">
               <div class="flex items-center justify-between px-0.5">
                 <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Nhãn đỉnh & Ký hiệu</span>
                 <button id="vertex-reset-btn" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer">↺ về A</button>
@@ -606,18 +894,19 @@
               </div>
             </div>
           </div>
-          <!-- Answer Curtain Toggle -->
-          <button id="btn-toggle-curtain" type="button" class="tool-btn text-amber-300" title="Rèm che đáp án (phím R): kéo lên/xuống để hé dần lời giải từng bước">
+          <button id="btn-toggle-curtain" type="button" class="tool-btn text-amber-300" title="Rèm che đáp án (phím R)">
             <i data-lucide="panel-bottom-close" class="w-4 h-4"></i>
           </button>
-          <button id="btn-toggle-spotlight" type="button" class="tool-btn text-yellow-300" title="Đèn rọi tập trung (Spotlight, phím S): làm tối màn hình, soi rõ 1 vùng bài học">
+          <button id="btn-toggle-spotlight" type="button" class="tool-btn text-yellow-300" title="Đèn rọi tập trung (phím S)">
             <i data-lucide="flashlight" class="w-4 h-4"></i>
           </button>
-          <button id="btn-replay-strokes" type="button" class="tool-btn text-indigo-300" title="Tua lại lời giải (Replay nét bút): phát lại các bước thầy vừa viết trên trang này">
+          <button id="btn-replay-strokes" type="button" class="tool-btn text-indigo-300" title="Tua lại lời giải (Replay nét bút)">
             <i data-lucide="play-circle" class="w-4 h-4"></i>
           </button>
-          <div class="w-px h-5 bg-slate-700 mx-0.5"></div>
-          <!-- 5 Pro Classroom Utility Icons (Inline on Row 2) -->
+        </div>
+
+        <!-- Group 5: 5 Pro Classroom Utility Icons -->
+        <div class="flex items-center gap-0.5 bg-slate-950/60 p-0.5 rounded-xl border border-slate-800 shrink-0">
           <button id="btn-open-bbt" type="button" class="tool-btn text-sky-400 hover:bg-sky-500/20" title="Bảng biến thiên / Bảng xét dấu">
             <i data-lucide="table-2" class="w-4 h-4"></i>
           </button>
@@ -634,9 +923,45 @@
             <i data-lucide="columns-2" class="w-4 h-4"></i>
           </button>
         </div>
+
+        <!-- Group 6: Image / Undo / Redo / Clear / File Menu -->
+        <div class="flex items-center gap-0.5 ml-auto bg-slate-950/60 p-0.5 rounded-xl border border-slate-800 shrink-0">
+          <input id="pdf-upload-input" type="file" accept=".pdf,application/pdf" class="hidden" />
+          <label class="tool-btn text-teal-300 cursor-pointer" title="Chèn ảnh đề bài">
+            <i data-lucide="image-plus" class="w-4 h-4"></i>
+            <input id="img-upload-input" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="board-undo" class="tool-btn text-slate-300" title="Hoàn tác (Ctrl+Z)"><i data-lucide="undo-2" class="w-4 h-4"></i></button>
+          <button id="board-redo" class="tool-btn text-slate-300" title="Làm lại (Ctrl+Y)"><i data-lucide="redo-2" class="w-4 h-4"></i></button>
+          <button id="board-clear" class="tool-btn text-rose-400" title="Xóa nét trang này"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          <div class="relative">
+            <button id="btn-file-menu" type="button" class="tool-btn bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-400/40 px-2 gap-1 font-semibold text-xs" title="Lưu, Save As, Mở bài theo lớp & Xuất PDF">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-300"></i>
+              <span>Tệp</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-sky-300/80"></i>
+            </button>
+            <div id="board-file-menu" class="hidden absolute right-0 top-9 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-1.5 shadow-2xl z-50 w-60 space-y-0.5">
+              <button id="btn-quick-save" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-sky-500/20 text-slate-100 text-xs font-semibold cursor-pointer transition">
+                <span class="flex items-center gap-2"><i data-lucide="save" class="w-4 h-4 text-sky-400"></i> Lưu bài đang viết</span>
+                <span class="text-[10px] font-mono text-slate-400">⌘S</span>
+              </button>
+              <button id="btn-save-as" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-teal-500/20 text-slate-100 text-xs font-semibold cursor-pointer transition">
+                <span class="flex items-center gap-2"><i data-lucide="file-plus-2" class="w-4 h-4 text-teal-400"></i> Save As (Lưu tên/lớp mới)</span>
+              </button>
+              <button id="btn-menu-open-vault" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-amber-500/20 text-slate-100 text-xs font-semibold cursor-pointer transition">
+                <span class="flex items-center gap-2"><i data-lucide="folder-open" class="w-4 h-4 text-amber-400"></i> Mở bài đã lưu theo lớp</span>
+              </button>
+              <div class="h-px bg-slate-800 my-1"></div>
+              <button id="board-export-pdf" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-emerald-500/20 text-slate-100 text-xs font-semibold cursor-pointer transition">
+                <span class="flex items-center gap-2"><i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Xuất ra file PDF</span>
+              </button>
+              <button id="btn-new-blank-board" type="button" class="w-full flex items-center justify-between px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-300 text-xs font-semibold cursor-pointer transition">
+                <span class="flex items-center gap-2"><i data-lucide="file-plus" class="w-4 h-4 text-slate-400"></i> Tạo bảng trắng mới</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
-
       <!-- Split Container (Main Board / PDF left + Optional Scratchpad right) -->
       <div id="board-split-container" class="flex-1 flex min-h-0 overflow-hidden relative">
       <!-- Canvas Stage Area -->
@@ -819,7 +1144,7 @@
         </div>
 
         <!-- Document Status Badge (Top Left) -->
-        <div id="board-doc-badge" class="hidden absolute top-3 left-3 bg-slate-900/90 backdrop-blur-md text-sky-200 text-xs px-3 py-1.5 rounded-xl border border-sky-500/35 flex items-center gap-2 z-20 shadow-lg">
+        <div id="board-doc-badge" style="display:none !important" class="hidden absolute top-3 left-3 bg-slate-900/90 backdrop-blur-md text-sky-200 text-xs px-3 py-1.5 rounded-xl border border-sky-500/35 items-center gap-2 z-20 shadow-lg">
           <i data-lucide="file-text" class="w-3.5 h-3.5 text-sky-400"></i>
           <span id="board-doc-name" class="font-semibold max-w-[200px] truncate"></span>
         </div>
@@ -827,13 +1152,13 @@
         <!-- Bottom Floating Page & Zoom Controls -->
         <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-slate-900/92 backdrop-blur-md border border-slate-700/80 px-2.5 py-1.5 rounded-2xl shadow-xl z-20 max-w-[96vw] overflow-x-auto custom-scroll">
           <button id="board-prev-page" class="tool-btn p-1 text-slate-300" title="Trang trước"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-          <span id="board-page-indicator" class="text-xs font-semibold text-slate-200 px-1 font-mono whitespace-nowrap">Trang 1 / 1</span>
+          <span id="board-page-indicator" class="text-xs font-semibold text-slate-200 px-1 font-mono whitespace-nowrap">Trang 1 / 10</span>
           <button id="board-next-page" class="tool-btn p-1 text-slate-300" title="Trang sau"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
           <div class="w-px h-4 bg-slate-700"></div>
           <button id="board-zoom-out" class="tool-btn p-1 text-slate-300" title="Thu nhỏ"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
           <button id="board-zoom-reset" class="tool-btn py-1 px-1.5 text-xs font-mono text-sky-300" title="Vừa khung trang (100%)">100%</button>
           <button id="board-zoom-in" class="tool-btn p-1 text-slate-300" title="Phóng to đọc rõ đề"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
-          <button id="board-fit-width" class="tool-btn py-1 px-2 text-xs text-amber-300 bg-amber-500/15" title="Bật/tắt chế độ cuộn liên tiếp full màn hình">Cuộn liên tiếp</button>
+          <button id="board-fit-width" class="tool-btn active py-1 px-2 text-xs text-amber-300 bg-amber-500/15" title="Bật/tắt chế độ cuộn liên tiếp full màn hình">Cuộn liên tiếp</button>
           <div class="w-px h-4 bg-slate-700"></div>
           <button id="board-add-page" class="tool-btn bg-sky-500/20 text-sky-300 text-xs py-1 px-2" title="Chèn thêm 1 trang bảng nháp ngay sau trang này">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Trang nháp
@@ -1626,12 +1951,12 @@
     selDragging: false,
     selDragLast: null,
     eraserSize: 26,
-    bgColor: '#0f172a',
+    bgColor: '#143b2c',
     bgIsLight: false,
-    bgPattern: 'none',
-    pages: [{ strokes: [], redo: [], pdfImage: null, images: [] }],
+    bgPattern: 'oli',
+    pages: Array.from({ length: 10 }, () => ({ strokes: [], redo: [], pdfImage: null, images: [] })),
     currentPage: 0,
-    continuousMode: false,
+    continuousMode: true,
     activeStrokePage: 0,
     zoom: 1,
     panX: 0,
@@ -1689,6 +2014,15 @@
     const minPanY = Math.min(12, viewH - totalHeight * boardState.zoom - 24);
     if (boardState.panY > 12) boardState.panY = 12;
     if (boardState.panY < minPanY) boardState.panY = minPanY;
+    // Auto-append a fresh blank page when scrolling to the bottom of a written last page
+    const lastPage = boardState.pages[boardState.pages.length - 1];
+    if (lastPage && boardState.pages.length < 40 && boardState.panY <= minPanY + 80) {
+      const hasContent = (lastPage.strokes && lastPage.strokes.length > 0) || (lastPage.images && lastPage.images.length > 0);
+      if (hasContent) {
+        boardState.pages.push({ strokes: [], redo: [], pdfImage: null, images: [] });
+        $('board-page-indicator').textContent = `Trang ${boardState.currentPage + 1} / ${boardState.pages.length}`;
+      }
+    }
     updateVScrollThumb(totalHeight, viewH);
     // Sync currentPage indicator to whichever page is near the upper-middle viewport
     const midWorldY = (viewH * 0.35 - boardState.panY) / boardState.zoom;
@@ -1768,7 +2102,7 @@
     bgCtx.clearRect(0, 0, w, h);
 
     if (boardState.continuousMode) {
-      bgCtx.fillStyle = '#0f172a';
+      bgCtx.fillStyle = '#e8eef5';
       bgCtx.fillRect(0, 0, w, h);
       const { rects, totalHeight } = getContinuousLayout();
       updateVScrollThumb(totalHeight, h);
@@ -1784,8 +2118,8 @@
         if (r.y + r.h < visTop || r.y > visBot) return;
         const p = boardState.pages[idx];
         bgCtx.save();
-        bgCtx.shadowColor = 'rgba(0,0,0,0.45)';
-        bgCtx.shadowBlur = 18;
+        bgCtx.shadowColor = 'rgba(15,23,42,0.12)';
+        bgCtx.shadowBlur = 16;
         if (p.pdfImage) {
           bgCtx.fillStyle = '#ffffff';
           bgCtx.fillRect(r.x, r.y, r.w, r.h);
@@ -1797,12 +2131,17 @@
           bgCtx.shadowBlur = 0;
           drawBoardPattern(bgCtx, r.x, r.y, r.w, r.h);
         }
-        // Subtle page number tag at top-right of each page
-        bgCtx.fillStyle = 'rgba(15,23,42,0.72)';
-        bgCtx.fillRect(r.x + r.w - 72, r.y + 8, 64, 22);
-        bgCtx.fillStyle = '#e2e8f0';
+        // Subtle light-glass page number tag at top-right of each page
+        bgCtx.fillStyle = 'rgba(255,255,255,0.88)';
+        bgCtx.strokeStyle = 'rgba(148,163,184,0.45)';
+        bgCtx.lineWidth = 1;
+        bgCtx.beginPath();
+        bgCtx.roundRect(r.x + r.w - 72, r.y + 8, 64, 22, 6);
+        bgCtx.fill();
+        bgCtx.stroke();
+        bgCtx.fillStyle = '#334155';
         bgCtx.font = '600 11px Inter, sans-serif';
-        bgCtx.fillText(`Trang ${idx + 1}`, r.x + r.w - 62, r.y + 23);
+        bgCtx.fillText(`Trang ${idx + 1}`, r.x + r.w - 61, r.y + 23);
         bgCtx.restore();
       });
       bgCtx.restore();
@@ -5619,10 +5958,10 @@
   $('btn-menu-open-vault').addEventListener('click', () => { fileMenu.classList.add('hidden'); switchTab('vault'); });
   $('btn-new-blank-board').addEventListener('click', () => {
     fileMenu.classList.add('hidden');
-    boardState.pages = [{ strokes: [], redo: [], pdfImage: null, images: [] }];
+    boardState.pages = Array.from({ length: 10 }, () => ({ strokes: [], redo: [], pdfImage: null, images: [] }));
     boardState.currentPage = 0;
-    boardState.continuousMode = false;
-    $('board-fit-width').classList.remove('active');
+    boardState.continuousMode = true;
+    $('board-fit-width').classList.add('active');
     boardState.zoom = 1; boardState.panX = 0; boardState.panY = 0;
     $('board-zoom-reset').textContent = '100%';
     vaultState.activeLessonId = null;
@@ -6723,6 +7062,102 @@
       startCloudStream();
     }
   }, 800);
+
+  // --- Single-Row Toolbar Popovers (Pen Styles, Ink Color/Size, Geometry Instruments) ---
+  (() => {
+    const bindPop = (btnId, menuId) => {
+      const btn = $(btnId);
+      const menu = $(menuId);
+      if (!btn || !menu) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = menu.classList.contains('hidden');
+        ['pen-styles-menu', 'ink-popover-menu', 'instruments-popover-menu', 'eraser-menu', 'more-shapes-menu', 'math-stamps-menu', 'vertex-label-menu', 'board-file-menu'].forEach((id) => {
+          if (id !== menuId && $(id)) $(id).classList.add('hidden');
+        });
+        menu.classList.toggle('hidden', !willOpen);
+      });
+      menu.addEventListener('click', (e) => e.stopPropagation());
+    };
+    bindPop('btn-pen-styles', 'pen-styles-menu');
+    bindPop('btn-ink-popover', 'ink-popover-menu');
+    bindPop('btn-instruments-menu', 'instruments-popover-menu');
+
+    // Close popovers when clicking a tool inside pen-styles or instruments (keeps ink popover open while adjusting slider)
+    const penMenu = $('pen-styles-menu');
+    if (penMenu) {
+      penMenu.querySelectorAll('.board-tool').forEach((b) => {
+        b.addEventListener('click', () => {
+          penMenu.classList.add('hidden');
+          const psBtn = $('btn-pen-styles');
+          if (psBtn) psBtn.classList.add('active');
+        });
+      });
+    }
+    const instMenu = $('instruments-popover-menu');
+    if (instMenu) {
+      instMenu.querySelectorAll('button').forEach((b) => {
+        b.addEventListener('click', () => instMenu.classList.add('hidden'));
+      });
+    }
+
+    // Sync live color dot & stroke width on #btn-ink-popover and quick favorite dots
+    const syncInkUI = (col, sz) => {
+      const curDot = $('ink-current-dot');
+      const curSize = $('ink-current-size');
+      if (curDot && col) curDot.style.background = col;
+      if (curSize && sz !== undefined) curSize.textContent = String(sz);
+      if (col) {
+        document.querySelectorAll('.quick-color-dot').forEach((qd) => {
+          const match = (qd.dataset.color || '').toLowerCase() === col.toLowerCase();
+          qd.classList.toggle('border-white', match);
+          qd.classList.toggle('border-2', match);
+          qd.classList.toggle('ring-1', match);
+          qd.classList.toggle('ring-sky-400', match);
+          qd.classList.toggle('border-white/30', !match);
+        });
+      }
+    };
+
+    document.querySelectorAll('.quick-color-dot').forEach((qd) => {
+      qd.addEventListener('click', () => {
+        const c = qd.dataset.color;
+        boardState.color = c;
+        document.querySelectorAll('#view-board .color-dot').forEach((d) => {
+          d.classList.toggle('active', (d.dataset.color || '').toLowerCase() === c.toLowerCase());
+        });
+        syncInkUI(c, undefined);
+      });
+    });
+
+    document.querySelectorAll('#ink-popover-menu .color-dot').forEach((d) => {
+      d.addEventListener('click', () => syncInkUI(d.dataset.color, undefined));
+    });
+    const customCol = $('board-custom-color');
+    if (customCol) customCol.addEventListener('input', (e) => syncInkUI(e.target.value, undefined));
+    const sizeSlider = $('board-size');
+    if (sizeSlider) sizeSlider.addEventListener('input', (e) => syncInkUI(undefined, e.target.value));
+    document.querySelectorAll('#ink-popover-menu .size-preset').forEach((b) => {
+      b.addEventListener('click', () => syncInkUI(undefined, b.dataset.size));
+    });
+
+    document.addEventListener('click', () => {
+      ['pen-styles-menu', 'ink-popover-menu', 'instruments-popover-menu'].forEach((id) => {
+        if ($(id)) $(id).classList.add('hidden');
+      });
+    });
+
+    // Clear active highlight on #btn-pen-styles when another main tool is chosen
+    document.querySelectorAll('#board-toolbar .board-tool').forEach((b) => {
+      if (!penMenu || !penMenu.contains(b)) {
+        b.addEventListener('click', () => {
+          const psBtn = $('btn-pen-styles');
+          if (psBtn) psBtn.classList.remove('active');
+        });
+      }
+    });
+  })();
+
 })();
 </script>
 </body>
