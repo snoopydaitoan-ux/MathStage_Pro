@@ -1507,8 +1507,12 @@
         <button id="cloud-push-btn" type="button" class="py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-semibold cursor-pointer">Đẩy lên</button>
         <button id="cloud-pull-btn" type="button" class="py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-semibold cursor-pointer">Kéo về</button>
       </div>
-      <div class="text-[10px] text-slate-500 leading-relaxed">
-        Mẹo: Để bảo mật lâu dài sau 30 ngày, vào tab <strong>Rules</strong> trên Firebase và giới hạn theo đúng mã phòng của thầy.
+      <div class="pt-2 border-t border-slate-800 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] text-slate-400">Quy tắc bảo mật <strong>Rules</strong> theo mã phòng đang nhập:</span>
+          <button id="cloud-copy-rules-btn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-semibold text-sky-300 cursor-pointer shrink-0">Copy Rules</button>
+        </div>
+        <pre id="cloud-rules-preview" class="bg-slate-950 border border-slate-800 rounded-xl p-2 text-[10px] font-mono text-emerald-300 overflow-x-auto leading-snug"></pre>
       </div>
     </div>
   </div>
@@ -6663,10 +6667,23 @@
     } catch {}
   }
 
+  function updateCloudRulesPreview() {
+    const pre = $('cloud-rules-preview');
+    if (!pre) return;
+    const room = sanitizeRoom($('cloud-room-code') ? $('cloud-room-code').value : cloudCfg.room);
+    pre.textContent = JSON.stringify({
+      rules: {
+        mathstage_sync: {
+          [room]: { '.read': true, '.write': true }
+        }
+      }
+    }, null, 2);
+  }
   function syncCloudUIInputs() {
     if ($('cloud-db-url')) $('cloud-db-url').value = cloudCfg.url || DEFAULT_FB_URL;
     if ($('cloud-room-code')) $('cloud-room-code').value = cloudCfg.room || 'vts-toan-2026';
     if ($('cloud-auto-toggle')) $('cloud-auto-toggle').checked = !!cloudCfg.auto;
+    updateCloudRulesPreview();
   }
   function saveCloudInputs() {
     cloudCfg.url = ($('cloud-db-url').value || DEFAULT_FB_URL).trim().replace(/\/+$/, '');
@@ -6691,6 +6708,13 @@
   });
   if ($('cloud-push-btn')) $('cloud-push-btn').addEventListener('click', async () => { saveCloudInputs(); await pushAllToCloud(true); });
   if ($('cloud-pull-btn')) $('cloud-pull-btn').addEventListener('click', async () => { saveCloudInputs(); await pullAllFromCloud(true); });
+  if ($('cloud-room-code')) $('cloud-room-code').addEventListener('input', updateCloudRulesPreview);
+  if ($('cloud-copy-rules-btn')) $('cloud-copy-rules-btn').addEventListener('click', async () => {
+    updateCloudRulesPreview();
+    const txt = $('cloud-rules-preview') ? $('cloud-rules-preview').textContent : '';
+    try { await navigator.clipboard.writeText(txt); showToast('Đã copy mã Rules! Dán vào tab Rules trên Firebase rồi bấm Publish.'); }
+    catch { showToast('Không tự copy được — thầy bôi đen đoạn JSON để copy nhé.'); }
+  });
 
   // Auto-connect on load when auto sync is enabled
   setTimeout(() => {
