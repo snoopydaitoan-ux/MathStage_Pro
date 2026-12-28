@@ -944,8 +944,15 @@
 
         <div id="vault-classes-list" class="space-y-1 flex-1"></div>
 
+        <!-- Firebase Realtime Cloud Sync Button -->
+        <div class="pt-2 border-t border-slate-800 space-y-1.5">
+          <button id="vault-cloud-sync-btn" type="button" class="w-full px-2.5 py-1.5 rounded-lg bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-[11px] font-semibold flex items-center justify-between gap-1.5 cursor-pointer" title="Cài đặt đồng bộ thời gian thực qua Firebase giữa các máy">
+            <span class="flex items-center gap-1.5"><i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-300"></i> Đồng bộ Firebase</span>
+            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          </button>
+        </div>
         <!-- Subtle Backup / Restore Footer -->
-        <div class="pt-2 border-t border-slate-800 grid grid-cols-2 gap-1.5">
+        <div class="grid grid-cols-2 gap-1.5">
           <button id="vault-export-all-btn" type="button" class="px-2 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-[11px] font-medium flex items-center justify-center gap-1 cursor-pointer" title="Sao lưu toàn bộ các lớp thành 1 file">
             <i data-lucide="hard-drive-download" class="w-3 h-3 text-amber-300"></i> Sao lưu
           </button>
@@ -1461,6 +1468,48 @@
       <button id="qs-insert-btn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer">
         <i data-lucide="plus-circle" class="w-4 h-4"></i> Dán phiếu đáp án lên Bảng
       </button>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE REALTIME CLOUD SYNC MODAL ==================== -->
+  <div id="cloud-sync-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white leading-tight">Đồng bộ thời gian thực (Firebase)</h3>
+            <p id="cloud-status-text" class="text-[11px] text-slate-400">Chưa kết nối — dùng chung trên nhiều máy</p>
+          </div>
+        </div>
+        <button id="cloud-close-btn" type="button" class="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="space-y-1">
+          <label class="text-[11px] font-semibold text-slate-300">Đường link Firebase Realtime Database</label>
+          <input id="cloud-db-url" type="text" value="https://mathstage-pro-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3 py-2 text-[11px] font-mono text-sky-200 outline-none" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-[11px] font-semibold text-slate-300">Mã phòng đồng bộ riêng (nhập giống nhau trên mọi máy)</label>
+          <input id="cloud-room-code" type="text" placeholder="VD: vts-toan-2026" value="vts-toan-2026" class="w-full bg-slate-950 border border-emerald-500/50 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs font-mono text-emerald-200 outline-none" />
+        </div>
+        <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+          <input id="cloud-auto-toggle" type="checkbox" checked class="accent-emerald-400" />
+          <span>Tự động đẩy & nhận bài theo thời gian thực khi lưu</span>
+        </label>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 pt-1 text-xs">
+        <button id="cloud-connect-btn" type="button" class="py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:opacity-95 text-slate-950 font-bold cursor-pointer">Kết nối</button>
+        <button id="cloud-push-btn" type="button" class="py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 font-semibold cursor-pointer">Đẩy lên</button>
+        <button id="cloud-pull-btn" type="button" class="py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 font-semibold cursor-pointer">Kéo về</button>
+      </div>
+      <div class="text-[10px] text-slate-500 leading-relaxed">
+        Mẹo: Để bảo mật lâu dài sau 30 ngày, vào tab <strong>Rules</strong> trên Firebase và giới hạn theo đúng mã phòng của thầy.
+      </div>
     </div>
   </div>
 
@@ -5055,7 +5104,7 @@
       try {
         const tx = vaultState.db.transaction(storeName, 'readwrite');
         tx.objectStore(storeName).put(item);
-        tx.oncomplete = () => resolve(true);
+        tx.oncomplete = () => { if (typeof onLocalVaultPut === 'function') onLocalVaultPut(storeName, item); resolve(true); };
         tx.onerror = () => resolve(false);
       } catch (_) { resolve(false); }
     });
@@ -5067,7 +5116,7 @@
       try {
         const tx = vaultState.db.transaction(storeName, 'readwrite');
         tx.objectStore(storeName).delete(id);
-        tx.oncomplete = () => resolve(true);
+        tx.oncomplete = () => { if (typeof onLocalVaultDelete === 'function') onLocalVaultDelete(storeName, id); resolve(true); };
         tx.onerror = () => resolve(false);
       } catch (_) { resolve(false); }
     });
@@ -6446,6 +6495,210 @@
     scratchCanvas.addEventListener('pointerup', () => { scratchDrawing = false; lastPt = null; });
   }
   window.addEventListener('resize', resizeScratchCanvas);
+
+  // ==================== FIREBASE REALTIME DATABASE SYNC (REST + SSE STREAM) ====================
+  const CLOUD_PREF_KEY = 'mathstage_firebase_sync_cfg';
+  const DEFAULT_FB_URL = 'https://mathstage-pro-default-rtdb.asia-southeast1.firebasedatabase.app';
+  const cloudCfg = Object.assign(
+    { url: DEFAULT_FB_URL, room: 'vts-toan-2026', auto: true },
+    storage.get(CLOUD_PREF_KEY, {})
+  );
+  let cloudES = null;
+  let isApplyingRemote = false;
+
+  function sanitizeRoom(r) {
+    return (r || '').trim().replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 64) || 'vts-toan-2026';
+  }
+  function getCloudBase() {
+    const cleanUrl = (cloudCfg.url || DEFAULT_FB_URL).trim().replace(/\/+$/, '');
+    return `${cleanUrl}/mathstage_sync/${encodeURIComponent(sanitizeRoom(cloudCfg.room))}`;
+  }
+  function setCloudStatus(state, text) {
+    const dot = $('cloud-status-dot');
+    const txt = $('cloud-status-text');
+    if (dot) {
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        state === 'online' ? 'bg-emerald-400 shadow-sm shadow-emerald-400' :
+        state === 'syncing' ? 'bg-amber-400 animate-pulse' :
+        state === 'error' ? 'bg-rose-400' : 'bg-slate-500'
+      );
+    }
+    if (txt && text) txt.textContent = text;
+  }
+
+  async function cloudPutItem(storeName, item) {
+    if (!cloudCfg.url || !cloudCfg.room || !item || !item.id) return;
+    try {
+      setCloudStatus('syncing', 'Đang đẩy dữ liệu lên Firebase...');
+      const res = await fetch(`${getCloudBase()}/${storeName}/${encodeURIComponent(item.id)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setCloudStatus('online', `Đã đồng bộ phòng "${sanitizeRoom(cloudCfg.room)}"`);
+    } catch (err) {
+      setCloudStatus('error', 'Không kết nối được Firebase (' + (err.message || 'lỗi mạng') + ')');
+    }
+  }
+
+  async function cloudDeleteItem(storeName, id) {
+    if (!cloudCfg.url || !cloudCfg.room || !id) return;
+    try {
+      setCloudStatus('syncing', 'Đang xóa trên Firebase...');
+      const res = await fetch(`${getCloudBase()}/${storeName}/${encodeURIComponent(id)}.json`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setCloudStatus('online', `Đã đồng bộ phòng "${sanitizeRoom(cloudCfg.room)}"`);
+    } catch (err) {
+      setCloudStatus('error', 'Lỗi xóa trên Firebase');
+    }
+  }
+
+  function onLocalVaultPut(storeName, item) {
+    if (isApplyingRemote || !cloudCfg.auto) return;
+    cloudPutItem(storeName, item);
+  }
+  function onLocalVaultDelete(storeName, id) {
+    if (isApplyingRemote || !cloudCfg.auto) return;
+    cloudDeleteItem(storeName, id);
+  }
+
+  async function applyRemoteSnapshot(data) {
+    if (!data || typeof data !== 'object') return;
+    isApplyingRemote = true;
+    try {
+      if (data.classes && typeof data.classes === 'object') {
+        const remoteClasses = Object.values(data.classes).filter((x) => x && x.id);
+        for (const rc of remoteClasses) {
+          await idbPut('classes', rc);
+          const idx = vaultState.classes.findIndex((c) => c.id === rc.id);
+          if (idx >= 0) vaultState.classes[idx] = rc;
+          else vaultState.classes.push(rc);
+        }
+      }
+      if (data.lessons && typeof data.lessons === 'object') {
+        const remoteLessons = Object.values(data.lessons).filter((x) => x && x.id);
+        for (const rl of remoteLessons) {
+          const local = vaultState.lessons.find((l) => l.id === rl.id);
+          if (!local || (rl.updatedAt || 0) >= (local.updatedAt || 0)) {
+            await idbPut('lessons', rl);
+            const idx = vaultState.lessons.findIndex((l) => l.id === rl.id);
+            if (idx >= 0) vaultState.lessons[idx] = rl;
+            else vaultState.lessons.unshift(rl);
+          }
+        }
+      }
+      if (activeTab === 'vault') renderVaultUI();
+    } finally {
+      isApplyingRemote = false;
+    }
+  }
+
+  async function pullAllFromCloud(showMsg) {
+    try {
+      setCloudStatus('syncing', 'Đang tải dữ liệu từ Firebase...');
+      const res = await fetch(`${getCloudBase()}.json`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      await applyRemoteSnapshot(data);
+      const cCount = data && data.classes ? Object.keys(data.classes).length : 0;
+      const lCount = data && data.lessons ? Object.keys(data.lessons).length : 0;
+      setCloudStatus('online', `Trực tuyến — ${cCount} lớp, ${lCount} bài`);
+      if (showMsg) showToast(`Đã kéo dữ liệu từ Cloud (${cCount} lớp, ${lCount} bài).`);
+    } catch (err) {
+      setCloudStatus('error', 'Lỗi kéo dữ liệu: kiểm tra Rules hoặc mạng');
+      if (showMsg) showToast('Không kéo được dữ liệu từ Firebase. Kiểm tra lại Rules hoặc kết nối.');
+    }
+  }
+
+  async function pushAllToCloud(showMsg) {
+    try {
+      setCloudStatus('syncing', 'Đang đẩy toàn bộ Kho lớp lên Firebase...');
+      const classesMap = {};
+      vaultState.classes.forEach((c) => { if (c && c.id) classesMap[c.id] = c; });
+      const lessonsMap = {};
+      vaultState.lessons.forEach((l) => { if (l && l.id) lessonsMap[l.id] = l; });
+      const res = await fetch(`${getCloudBase()}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classes: classesMap, lessons: lessonsMap, updatedAt: Date.now() })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      setCloudStatus('online', `Đã đẩy ${vaultState.classes.length} lớp, ${vaultState.lessons.length} bài`);
+      if (showMsg) showToast(`Đã đẩy toàn bộ ${vaultState.lessons.length} bài lên Firebase!`);
+    } catch (err) {
+      setCloudStatus('error', 'Lỗi đẩy dữ liệu lên Firebase');
+      if (showMsg) showToast('Không đẩy được dữ liệu (có thể bài PDF quá lớn hoặc Rules đang chặn).');
+    }
+  }
+
+  function startCloudStream() {
+    if (cloudES) { try { cloudES.close(); } catch {} cloudES = null; }
+    if (!cloudCfg.auto || !cloudCfg.url || !cloudCfg.room) { setCloudStatus('off', 'Đã tắt tự động đồng bộ'); return; }
+    try {
+      cloudES = new EventSource(`${getCloudBase()}.json`);
+      cloudES.addEventListener('put', async (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (!msg || !msg.data) return;
+          if (msg.path === '/') {
+            await applyRemoteSnapshot(msg.data);
+          } else {
+            const parts = msg.path.split('/').filter(Boolean);
+            if (parts.length === 2 && (parts[0] === 'classes' || parts[0] === 'lessons')) {
+              const obj = msg.data;
+              isApplyingRemote = true;
+              await idbPut(parts[0], obj);
+              const arr = parts[0] === 'classes' ? vaultState.classes : vaultState.lessons;
+              const idx = arr.findIndex((x) => x.id === obj.id);
+              if (idx >= 0) arr[idx] = obj; else arr.unshift(obj);
+              isApplyingRemote = false;
+              if (activeTab === 'vault') renderVaultUI();
+            }
+          }
+          setCloudStatus('online', `Đang đồng bộ trực tiếp • phòng "${sanitizeRoom(cloudCfg.room)}"`);
+        } catch {}
+      });
+      cloudES.onerror = () => setCloudStatus('error', 'Mất kết nối tạm thời với Firebase...');
+    } catch {}
+  }
+
+  function syncCloudUIInputs() {
+    if ($('cloud-db-url')) $('cloud-db-url').value = cloudCfg.url || DEFAULT_FB_URL;
+    if ($('cloud-room-code')) $('cloud-room-code').value = cloudCfg.room || 'vts-toan-2026';
+    if ($('cloud-auto-toggle')) $('cloud-auto-toggle').checked = !!cloudCfg.auto;
+  }
+  function saveCloudInputs() {
+    cloudCfg.url = ($('cloud-db-url').value || DEFAULT_FB_URL).trim().replace(/\/+$/, '');
+    cloudCfg.room = sanitizeRoom($('cloud-room-code').value);
+    cloudCfg.auto = $('cloud-auto-toggle').checked;
+    storage.set(CLOUD_PREF_KEY, cloudCfg);
+  }
+
+  if ($('vault-cloud-sync-btn')) {
+    $('vault-cloud-sync-btn').addEventListener('click', () => {
+      syncCloudUIInputs();
+      $('cloud-sync-modal').classList.remove('hidden');
+    });
+  }
+  if ($('cloud-close-btn')) $('cloud-close-btn').addEventListener('click', () => $('cloud-sync-modal').classList.add('hidden'));
+  if ($('cloud-sync-modal')) $('cloud-sync-modal').addEventListener('click', (e) => { if (e.target === $('cloud-sync-modal')) $('cloud-sync-modal').classList.add('hidden'); });
+  if ($('cloud-connect-btn')) $('cloud-connect-btn').addEventListener('click', async () => {
+    saveCloudInputs();
+    await pullAllFromCloud(true);
+    startCloudStream();
+    showToast(`Đã kết nối phòng đồng bộ "${cloudCfg.room}"`);
+  });
+  if ($('cloud-push-btn')) $('cloud-push-btn').addEventListener('click', async () => { saveCloudInputs(); await pushAllToCloud(true); });
+  if ($('cloud-pull-btn')) $('cloud-pull-btn').addEventListener('click', async () => { saveCloudInputs(); await pullAllFromCloud(true); });
+
+  // Auto-connect on load when auto sync is enabled
+  setTimeout(() => {
+    syncCloudUIInputs();
+    if (cloudCfg.auto && cloudCfg.url && cloudCfg.room) {
+      startCloudStream();
+    }
+  }, 800);
 })();
 </script>
 </body>
