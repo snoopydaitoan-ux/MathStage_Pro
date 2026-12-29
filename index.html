@@ -99,7 +99,7 @@
     .katex { font-size: 1.08em; }
     .cursor-hand-pen { cursor: var(--active-pen-cursor, url("data:image/png;base64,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") 4 24, crosshair); }
     #board-toolbar { padding-left: 6px !important; padding-right: 6px !important; }
-    #board-toolbar > div { gap: 3px !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+    #board-toolbar > div { gap: 3px !important; flex-wrap: nowrap !important; overflow: visible !important; }
     #board-toolbar > div::-webkit-scrollbar { display: none; }
     #board-toolbar > div > div { gap: 2px !important; padding: 2px 3px !important; }
     #board-toolbar .tool-btn { min-width: 25px; min-height: 26px; padding: 0.18rem 0.22rem; border-radius: 8px; }
@@ -1004,10 +1004,10 @@
             <button class="color-dot active" data-color="#ffffff" style="background:#ffffff" title="Trắng"></button>
             <button class="color-dot" data-color="#fde047" style="background:#fde047" title="Vàng phấn"></button>
             <button class="color-dot" data-color="#38bdf8" style="background:#38bdf8" title="Xanh dương"></button>
-            <button class="color-dot" data-color="#fb7185" style="background:#fb7185" title="Đỏ hồng"></button>
-            <button class="color-dot" data-color="#34d399" style="background:#34d399" title="Xanh lá"></button>
-            <button class="color-dot" data-color="#fb923c" style="background:#fb923c" title="Cam"></button>
-            <button class="color-dot" data-color="#c084fc" style="background:#c084fc" title="Tím"></button>
+            <button class="color-dot" data-color="#b91c1c" style="background:#b91c1c" title="Đỏ đậm"></button>
+            <button class="color-dot" data-color="#1d4ed8" style="background:#1d4ed8" title="Xanh dương đậm"></button>
+            <button class="color-dot" data-color="#c2410c" style="background:#c2410c" title="Cam đậm"></button>
+            <button class="color-dot" data-color="#15803d" style="background:#15803d" title="Xanh lá cây đậm"></button>
             <button class="color-dot" data-color="#0f172a" style="background:#0f172a" title="Đen"></button>
             <label class="w-5 h-5 rounded-full overflow-hidden border border-slate-400 cursor-pointer shrink-0 flex items-center justify-center" title="Chọn màu tự do">
               <input id="board-custom-color" type="color" value="#38bdf8" class="w-7 h-7 cursor-pointer border-0 p-0 bg-transparent" />
@@ -1046,9 +1046,7 @@
             <button id="btn-toggle-autoshape" type="button" class="tool-btn text-violet-300" title="Tự động chuẩn hóa hình vẽ tay (Ink-to-Shape)">
               <i data-lucide="wand-sparkles" class="w-[18px] h-[18px]"></i>
             </button>
-            <button id="btn-toggle-smooth" type="button" class="tool-btn active text-cyan-300" title="Làm mượt nét viết tay kiểu Apple Notes (chống rung Gaomon — đang bật mặc định)">
-              <i data-lucide="spline" class="w-[18px] h-[18px]"></i>
-            </button>
+
             <div class="relative flex items-center">
               <button id="btn-vertex-label" type="button" class="tool-btn text-emerald-300 font-bold text-xs flex items-center gap-0.5 px-1.5" title="Gắn nhãn đỉnh tự động (phím A): A → B → C → D → S → O → H...">
                 <i data-lucide="tag" class="w-[16px] h-[16px]"></i>
@@ -1097,7 +1095,7 @@
               <button id="btn-cursor-picker" type="button" class="tool-btn text-sky-300" title="Đổi biểu tượng con trỏ khi viết bảng (Bàn tay, Bút bi, Bút máy, Phấn, Dạ quang, Laser, Tâm ngắm, Đũa phép)">
                 <i data-lucide="mouse-pointer-2" class="w-[18px] h-[18px]"></i>
               </button>
-              <div id="cursor-picker-menu" class="hidden absolute right-0 top-11 bg-white/98 backdrop-blur-xl border border-slate-300 rounded-2xl p-2.5 shadow-2xl z-50 w-[380px] max-h-[78vh] flex flex-col gap-2">
+              <div id="cursor-picker-menu" class="hidden fixed bg-white/98 backdrop-blur-xl border border-slate-300 rounded-2xl p-2.5 shadow-2xl z-[9999] w-[380px] max-h-[78vh] flex flex-col gap-2">
                 <div class="flex items-center justify-between px-1 shrink-0">
                   <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">48 Biểu tượng con trỏ giảng dạy</span>
                   <span class="text-[10px] text-slate-400">Tự lưu</span>
@@ -4342,7 +4340,7 @@
     }
     if (boardState.currentStroke) {
       if (boardState.smoothPen && boardState.currentStroke.points && boardState.currentStroke.points.length >= 3 && !['eraser', 'area-eraser', 'stroke-eraser'].includes(boardState.currentStroke.tool)) {
-        boardState.currentStroke.points = appleSmoothPoints(boardState.currentStroke.points);
+        // Post-stroke smoothing disabled per user preference
       }
       if (boardState.currentStroke.points.length > 1) {
         let finalStroke = boardState.currentStroke;
@@ -5320,9 +5318,9 @@
     boardState.panY = 12;
     $('board-zoom-reset').textContent = '100%';
     setBoardBgType('white');
-    boardState.color = '#fb7185';
+    boardState.color = '#b91c1c';
     document.querySelectorAll('#view-board .color-dot').forEach((d) => {
-      d.classList.toggle('active', d.dataset.color === '#fb7185');
+      d.classList.toggle('active', d.dataset.color === '#b91c1c');
     });
     $('board-doc-name').textContent = docName;
     $('board-doc-badge').classList.remove('hidden');
@@ -11784,8 +11782,8 @@
 
   // --- Customizable & Persistent 8-Slot Ink Color Palette ---
   (() => {
-    const STORAGE_KEY = 'mathstage_custom_palette_v1';
-    const DEFAULT_COLORS = ['#ffffff', '#fde047', '#38bdf8', '#fb7185', '#34d399', '#fb923c', '#c084fc', '#0f172a'];
+    const STORAGE_KEY = 'mathstage_custom_palette_v2';
+    const DEFAULT_COLORS = ['#ffffff', '#fde047', '#38bdf8', '#b91c1c', '#1d4ed8', '#c2410c', '#15803d', '#0f172a'];
     const dots = Array.from(document.querySelectorAll('#board-toolbar .color-dot'));
     if (!dots.length) return;
 
@@ -12083,6 +12081,14 @@
       ['eraser-menu', 'more-shapes-menu', 'math-stamps-menu', 'vertex-label-menu', 'board-file-menu'].forEach((id) => {
         if ($(id)) $(id).classList.add('hidden');
       });
+      const willOpen = menu.classList.contains('hidden');
+      if (willOpen) {
+        const rect = btn.getBoundingClientRect();
+        const menuW = 380;
+        const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, rect.right - menuW));
+        menu.style.left = left + 'px';
+        menu.style.top = Math.round(rect.bottom + 8) + 'px';
+      }
       menu.classList.toggle('hidden');
     });
     menu.addEventListener('click', (e) => e.stopPropagation());
