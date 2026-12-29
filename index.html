@@ -1055,9 +1055,18 @@
               <button id="btn-cursor-picker" type="button" class="tool-btn text-sky-300" title="Đổi biểu tượng con trỏ khi viết bảng (Bàn tay, Bút bi, Bút máy, Phấn, Dạ quang, Laser, Tâm ngắm, Đũa phép)">
                 <i data-lucide="mouse-pointer-2" class="w-[18px] h-[18px]"></i>
               </button>
-              <div id="cursor-picker-menu" class="hidden absolute right-0 top-11 bg-white/98 backdrop-blur-xl border border-slate-300 rounded-2xl p-2 shadow-2xl z-50 w-56 space-y-1.5">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700 px-1">Biểu tượng khi viết bảng</div>
-                <div id="cursor-picker-grid" class="grid grid-cols-2 gap-1"></div>
+              <div id="cursor-picker-menu" class="hidden absolute right-0 top-11 bg-white/98 backdrop-blur-xl border border-slate-300 rounded-2xl p-2.5 shadow-2xl z-50 w-[380px] max-h-[78vh] flex flex-col gap-2">
+                <div class="flex items-center justify-between px-1 shrink-0">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700">48 Biểu tượng con trỏ giảng dạy</span>
+                  <span class="text-[10px] text-slate-400">Tự lưu</span>
+                </div>
+                <div id="cursor-cat-tabs" class="grid grid-cols-4 gap-1 shrink-0">
+                  <button type="button" class="cur-cat-btn active px-1.5 py-1 rounded-lg text-[10px] font-bold bg-sky-100 text-sky-700 cursor-pointer" data-cat="all">Tất cả</button>
+                  <button type="button" class="cur-cat-btn px-1.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer" data-cat="pen">✍️ Bút</button>
+                  <button type="button" class="cur-cat-btn px-1.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer" data-cat="math">📐 Toán</button>
+                  <button type="button" class="cur-cat-btn px-1.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer" data-cat="fun">🎉 Vui</button>
+                </div>
+                <div id="cursor-picker-grid" class="grid grid-cols-3 gap-1 overflow-y-auto pr-0.5 max-h-[56vh]"></div>
               </div>
             </div>
           </div>
@@ -1464,175 +1473,246 @@
     </section>
 
     <!-- ==================== VIEW 2: MATHLAB LIVE (2D GRAPH + 3D OXYZ) ==================== -->
-    <section id="view-lab" class="w-full h-full hidden flex-col lg:flex-row">
-      <!-- Left Control Sidebar -->
-      <aside class="w-full lg:w-80 bg-slate-900 border-b lg:border-b-0 lg:border-r border-slate-800 p-3 flex flex-col gap-3 overflow-y-auto custom-scroll shrink-0 max-h-[42vh] lg:max-h-full">
-        <!-- Mode Switcher -->
-        <div class="grid grid-cols-2 gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button id="lab-mode-2d" class="tab-btn active justify-center text-xs" data-lab="2d">
-            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Đồ thị 2D & m
+    <section id="view-lab" class="w-full h-full hidden flex-col lg:flex-row overflow-hidden bg-slate-100">
+      <!-- Left Full-Height Simulation Catalog (Prioritized & Always Visible) -->
+      <aside class="w-full lg:w-[285px] bg-white/95 border-b lg:border-b-0 lg:border-r border-slate-200 p-2.5 flex flex-col gap-2 shrink-0 max-h-[38vh] lg:max-h-full min-h-0 shadow-sm">
+        <!-- 2D / 3D Mode Switcher -->
+        <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+          <button id="lab-mode-2d" class="tab-btn active justify-center text-xs py-1.5" data-lab="2d">
+            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i> Lab 2D
           </button>
-          <button id="lab-mode-3d" class="tab-btn justify-center text-xs" data-lab="3d">
-            <i data-lucide="cuboid" class="w-3.5 h-3.5"></i> Không gian Oxyz
+          <button id="lab-mode-3d" class="tab-btn justify-center text-xs py-1.5" data-lab="3d">
+            <i data-lucide="cuboid" class="w-3.5 h-3.5"></i> Không gian 3D
           </button>
         </div>
 
-        <!-- 2D Controls -->
-        <div id="lab-controls-2d" class="flex flex-col gap-3">
-          <div>
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Chọn hàm số mẫu (THPT)</label>
-            <select id="lab-2d-preset" class="w-full bg-slate-800 text-white text-xs rounded-xl px-2.5 py-2 border border-slate-700 outline-none">
-              <optgroup label="— SGK Toán 10 KNTT (Đủ 9 Chương & Trải nghiệm) —">
-                <option value="g10_venn">Ch.I · Bài 2 • Biểu đồ Ven: Phép toán Tập hợp (A∪B, A∩B, A\B)</option>
-                <option value="g10_intervals">Ch.I · Bài 2 • Trục số: Giao, Hợp, Hiệu Khoảng & Đoạn</option>
-                <option value="g10_single_ineq">Ch.II · Bài 3 • BPT bậc nhất hai ẩn ax + by ≤ c & Điểm thử</option>
-                <option value="g10_ineq">Ch.II · Bài 4 • Miền nghiệm Hệ BPT & Tối ưu F(x; y)</option>
-                <option value="g10_trig_semi">Ch.III · Bài 5 • Nửa đường tròn lượng giác 0°–180°</option>
-                <option value="g10_triangle_law">Ch.III · Bài 6 • Định lí Côsin, Sin, Diện tích & Đường tròn ngoại tiếp</option>
-                <option value="g10_vec_centroid">Ch.IV · Bài 8–10 • Trung điểm I, Trọng tâm G & Nhân vectơ k·u</option>
-                <option value="g10_vectors">Ch.IV · Bài 10–11 • Vectơ Oxy, Tổng & Tích vô hướng u·v</option>
-                <option value="g10_stats_box">Ch.V · Bài 13–14 • Biểu đồ hộp, Tứ phân vị Q₁–Q₃ & Giá trị bất thường</option>
-                <option value="g10_quadratic">Ch.VI · Bài 16–17 • Hàm số bậc hai & Dấu tam thức bậc hai</option>
-                <option value="g10_sqrt_eq">Ch.VI · Bài 18 • PT chứa căn √(ax²+bx+c) = mx + 1 (Nghiệm ngoại lai)</option>
-                <option value="g10_two_lines">Ch.VII · Bài 20 • Vị trí tương đối & Góc giữa hai đường thẳng Δ₁, Δ₂</option>
-                <option value="g10_line_dist">Ch.VII · Bài 19–20 • Đường thẳng Δ, VTPT & Khoảng cách d(M, Δ)</option>
-                <option value="g10_circle">Ch.VII · Bài 21 • Đường tròn (x−a)² + (y−b)² = R² & Tiếp tuyến</option>
-                <option value="g10_ellipse">Ch.VII · Bài 22 • Đường Elip chính tắc: x²/a² + y²/b² = 1</option>
-                <option value="g10_hyperbola">Ch.VII · Bài 22 • Đường Hypebol chính tắc: x²/a² − y²/b² = 1</option>
-                <option value="g10_parabola_conic">Ch.VII · Bài 22 • Parabol chính tắc: y² = 2px (Tiêu điểm & Đường chuẩn)</option>
-                <option value="g10_combinatorics">Ch.VIII · Bài 23–24 • Hoán vị Pₙ, Chỉnh hợp Aₙᵏ & Tổ hợp Cₙᵏ</option>
-                <option value="g10_pascal_binom">Ch.VIII · Bài 25 • Tam giác Pascal & Nhị thức Newton (a + b)ⁿ</option>
-                <option value="g10_prob_dice">Ch.IX · Bài 26–27 • Không gian mẫu Ω (36) & Xác suất cổ điển P(E)</option>
-                <option value="g10_compound_interest">Trải nghiệm · Tài chính • Lãi kép T = A(1+r%)ⁿ so với Lãi đơn</option>
-              </optgroup>
-              <optgroup label="— Hàm số THPT (Lớp 11–12) —">
-                <option value="cubic" selected>Hàm bậc 3: y = a·x³ + b·x² + c·x + m</option>
-                <option value="quartic">Hàm trùng phương: y = a·x⁴ + b·x² + m</option>
-                <option value="rational">Hàm nhất biến: y = (a·x + b) / (x + c)</option>
-                <option value="parabola_line">Parabol & Đường thẳng: y = a·x² + c và y = m·x + b</option>
-                <option value="trig">Hàm lượng giác: y = a·sin(b·x + c) + m</option>
-              </optgroup>
-            </select>
+        <!-- 2D Full-Height Simulation List -->
+        <div id="lab-controls-2d" class="flex-1 min-h-0 flex flex-col gap-2">
+          <!-- Instant Search -->
+          <div class="relative flex items-center shrink-0">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none"></i>
+            <input id="lab-2d-search" type="text" placeholder="Tìm nhanh (elip, côsin, bậc 2...)" class="w-full bg-slate-50 border border-slate-300 focus:border-sky-500 rounded-xl pl-8 pr-7 py-1.5 text-xs text-slate-800 outline-none" />
+            <button id="lab-2d-search-clear" type="button" class="hidden absolute right-2 text-slate-400 hover:text-slate-700 text-xs font-bold cursor-pointer">✕</button>
           </div>
-
-          <!-- Formula Readout -->
-          <div id="lab-2d-formula" class="bg-slate-950/90 border border-slate-800 rounded-xl p-2.5 text-center text-sky-300 text-sm"></div>
-
-          <!-- Parameter Sliders & Direct Numeric Inputs -->
-          <div class="space-y-2 bg-slate-950/50 p-2.5 rounded-xl border border-slate-800">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-300">Chỉnh dữ liệu / Tham số</span>
-              <button id="lab-2d-animate" class="text-xs px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 hover:bg-sky-500/30 flex items-center gap-1 cursor-pointer">
-                <i data-lucide="play" class="w-3 h-3"></i> Chạy m
-              </button>
-            </div>
-            <div id="row-param-a">
-              <div class="flex justify-between items-center text-xs mb-0.5 gap-2">
-                <span id="lbl-a" class="text-slate-400 truncate">a</span>
-                <input id="val-a" type="number" step="any" value="1" class="w-16 bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-sky-300 outline-none" />
-              </div>
-              <input id="param-a" type="range" min="-4" max="4" step="0.25" value="1" class="w-full accent-sky-400" />
-            </div>
-            <div id="row-param-b">
-              <div class="flex justify-between items-center text-xs mb-0.5 gap-2">
-                <span id="lbl-b" class="text-slate-400 truncate">b</span>
-                <input id="val-b" type="number" step="any" value="-3" class="w-16 bg-slate-900 border border-slate-700 focus:border-teal-400 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-teal-300 outline-none" />
-              </div>
-              <input id="param-b" type="range" min="-6" max="6" step="0.25" value="-3" class="w-full accent-teal-400" />
-            </div>
-            <div id="row-param-c">
-              <div class="flex justify-between items-center text-xs mb-0.5 gap-2">
-                <span id="lbl-c" class="text-slate-400 truncate">c</span>
-                <input id="val-c" type="number" step="any" value="0" class="w-16 bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-amber-300 outline-none" />
-              </div>
-              <input id="param-c" type="range" min="-6" max="6" step="0.25" value="0" class="w-full accent-amber-400" />
-            </div>
-            <div id="row-param-m">
-              <div class="flex justify-between items-center text-xs mb-0.5 gap-2">
-                <span id="lbl-m" class="text-slate-400 truncate">Tham số m</span>
-                <input id="val-m" type="number" step="any" value="1" class="w-16 bg-slate-900 border border-slate-700 focus:border-rose-400 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-rose-300 outline-none" />
-              </div>
-              <input id="param-m" type="range" min="-6" max="6" step="0.1" value="1" class="w-full accent-rose-400" />
-            </div>
-            <!-- Custom Sample Data Input (for Statistics Boxplot) -->
-            <div id="lab-2d-stats-input-wrap" class="hidden pt-1 border-t border-slate-800 space-y-1">
-              <label class="text-[11px] font-semibold text-sky-300 block">Nhập dãy số liệu (cách nhau bằng dấu phẩy hoặc khoảng trắng):</label>
-              <textarea id="lab-2d-stats-input" rows="2" class="w-full bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg p-1.5 text-xs font-mono text-white outline-none resize-none">2, 4, 5, 6, 7, 8, 9, 10, 22</textarea>
-            </div>
+          <!-- Grade / Book Filter Pills -->
+          <div id="lab-2d-filter-bar" class="grid grid-cols-4 gap-1 shrink-0">
+            <button type="button" class="lab-flt-btn active py-1 px-1 rounded-lg text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-300 cursor-pointer transition" data-flt="g10">Lớp 10</button>
+            <button type="button" class="lab-flt-btn py-1 px-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 cursor-pointer transition" data-flt="g11">Lớp 11</button>
+            <button type="button" class="lab-flt-btn py-1 px-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 cursor-pointer transition" data-flt="g12">Lớp 12</button>
+            <button type="button" class="lab-flt-btn py-1 px-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 cursor-pointer transition" data-flt="fun">Giải trí</button>
           </div>
-
-          <!-- Tangent & Analysis -->
-          <div class="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800 space-y-2">
-            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-              <input id="lab-2d-tangent" type="checkbox" checked class="accent-amber-400 rounded" />
-              <span>Hiện tiếp tuyến tại x₀</span>
-            </label>
-            <div class="flex items-center gap-2">
-              <span id="lbl-x0" class="text-xs text-slate-400 shrink-0">x₀ =</span>
-              <input id="param-x0" type="range" min="-5" max="5" step="0.1" value="1" class="flex-1 accent-amber-400" />
-              <input id="val-x0" type="number" step="any" value="1.0" class="w-16 bg-slate-900 border border-slate-700 focus:border-amber-400 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-amber-300 outline-none" />
-            </div>
-            <div id="lab-2d-info" class="text-[11px] text-slate-300 bg-slate-900 rounded-lg p-2 leading-relaxed font-mono"></div>
-          </div>
+          <!-- Full-Height Scrollable Simulation Cards (12–15 visible at once!) -->
+          <div id="lab-2d-card-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5"></div>
+          <!-- Hidden Select Kept for Compatibility -->
+          <select id="lab-2d-preset" class="hidden">
+            <option value="g10_venn">g10_venn</option>
+            <option value="g10_intervals">g10_intervals</option>
+            <option value="g10_single_ineq">g10_single_ineq</option>
+            <option value="g10_ineq">g10_ineq</option>
+            <option value="g10_trig_semi">g10_trig_semi</option>
+            <option value="g10_triangle_law">g10_triangle_law</option>
+            <option value="g10_vec_centroid">g10_vec_centroid</option>
+            <option value="g10_vectors">g10_vectors</option>
+            <option value="g10_stats_box">g10_stats_box</option>
+            <option value="g10_quadratic">g10_quadratic</option>
+            <option value="g10_sqrt_eq">g10_sqrt_eq</option>
+            <option value="g10_two_lines">g10_two_lines</option>
+            <option value="g10_line_dist">g10_line_dist</option>
+            <option value="g10_circle">g10_circle</option>
+            <option value="g10_ellipse">g10_ellipse</option>
+            <option value="g10_hyperbola">g10_hyperbola</option>
+            <option value="g10_parabola_conic">g10_parabola_conic</option>
+            <option value="g10_combinatorics">g10_combinatorics</option>
+            <option value="g10_pascal_binom">g10_pascal_binom</option>
+            <option value="g10_prob_dice">g10_prob_dice</option>
+            <option value="g10_compound_interest">g10_compound_interest</option>
+            <option value="cubic" selected>cubic</option>
+            <option value="quartic">quartic</option>
+            <option value="rational">rational</option>
+            <option value="parabola_line">parabola_line</option>
+            <option value="trig">trig</option>
+            <option value="g11_unit_circle">g11_unit_circle</option>
+            <option value="g11_seq">g11_seq</option>
+            <option value="g11_exp_log">g11_exp_log</option>
+            <option value="g11_trig_identities">g11_trig_identities</option>
+            <option value="g11_trig_eq">g11_trig_eq</option>
+            <option value="g11_grouped_stats">g11_grouped_stats</option>
+            <option value="g11_parallel_proj">g11_parallel_proj</option>
+            <option value="g11_seq_limit">g11_seq_limit</option>
+            <option value="g11_func_limit_cont">g11_func_limit_cont</option>
+            <option value="g11_exp_log_eq">g11_exp_log_eq</option>
+            <option value="g11_dihedral">g11_dihedral</option>
+            <option value="g11_solid_vol">g11_solid_vol</option>
+            <option value="g11_prob_rules">g11_prob_rules</option>
+            <option value="g11_deriv_secant">g11_deriv_secant</option>
+            <option value="g11_deriv_kinematics">g11_deriv_kinematics</option>
+            <option value="g11_exp_realworld">g11_exp_realworld</option>
+            <option value="g12_oblique_asymptote">g12_oblique_asymptote</option>
+            <option value="g12_minmax_seg">g12_minmax_seg</option>
+            <option value="g12_opt_box">g12_opt_box</option>
+            <option value="g12_vec_box_3d">g12_vec_box_3d</option>
+            <option value="g12_disp_stats">g12_disp_stats</option>
+            <option value="g12_antideriv">g12_antideriv</option>
+            <option value="g12_integral">g12_integral</option>
+            <option value="g12_area_two_curves">g12_area_two_curves</option>
+            <option value="g12_plane_dist_3d">g12_plane_dist_3d</option>
+            <option value="g12_sphere_gps">g12_sphere_gps</option>
+            <option value="g12_bayes_tree">g12_bayes_tree</option>
+            <option value="g12_trapezoid_rule">g12_trapezoid_rule</option>
+            <option value="fun_heart">fun_heart</option>
+            <option value="fun_rose">fun_rose</option>
+            <option value="fun_spiro">fun_spiro</option>
+            <option value="fun_lissajous">fun_lissajous</option>
+            <option value="fun_butterfly">fun_butterfly</option>
+          </select>
         </div>
 
-        <!-- 3D Controls -->
-        <div id="lab-controls-3d" class="hidden flex-col gap-3">
-          <div>
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Mô hình không gian Oxyz</label>
-            <select id="lab-3d-preset" class="w-full bg-slate-800 text-white text-xs rounded-xl px-2.5 py-2 border border-slate-700 outline-none">
-              <option value="pyramid">Hình chóp S.ABCD (SA ⊥ đáy)</option>
-              <option value="cube">Hình lập phương & Đường chéo</option>
-              <option value="prism">Lăng trụ tam giác đều</option>
-              <option value="vectors">Hai vectơ u, v & Tích có hướng [u, v]</option>
-              <option value="sphere">Mặt cầu & Mặt phẳng cắt</option>
-            </select>
+        <!-- 3D Controls (Shown when 3D mode active) -->
+        <div id="lab-controls-3d" class="hidden flex-1 min-h-0 flex-col gap-2 overflow-hidden">
+          <!-- 3D Category Filter Pills -->
+          <div id="lab-3d-filter-bar" class="grid grid-cols-4 gap-1 shrink-0">
+            <button type="button" class="lab-3d-flt active py-1 px-1 rounded-lg text-[10px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-300 cursor-pointer transition" data-f3="all">Tất cả</button>
+            <button type="button" class="lab-3d-flt py-1 px-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 cursor-pointer transition" data-f3="g11">Lớp 11</button>
+            <button type="button" class="lab-3d-flt py-1 px-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 cursor-pointer transition" data-f3="g12">Lớp 12</button>
+            <button type="button" class="lab-3d-flt py-1 px-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 cursor-pointer transition" data-f3="fun">3D Vui</button>
           </div>
-
-          <div class="bg-slate-950/50 p-2.5 rounded-xl border border-slate-800 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-semibold text-slate-300">Góc quan sát (kéo tay trực tiếp)</span>
-              <button id="lab-3d-autorotate" class="text-xs px-2 py-0.5 rounded-lg bg-sky-500/20 text-sky-300">Tự xoay</button>
+          <!-- Scrollable 3D Model List -->
+          <div id="lab-3d-card-list" class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1 pr-0.5"></div>
+          <select id="lab-3d-preset" class="hidden">
+            <option value="pyramid">pyramid</option>
+            <option value="regular_pyramid">regular_pyramid</option>
+            <option value="tetrahedron">tetrahedron</option>
+            <option value="frustum">frustum</option>
+            <option value="cube">cube</option>
+            <option value="prism">prism</option>
+            <option value="skew_lines">skew_lines</option>
+            <option value="vectors">vectors</option>
+            <option value="vec_box_rule">vec_box_rule</option>
+            <option value="plane_intercept">plane_intercept</option>
+            <option value="two_planes">two_planes</option>
+            <option value="line_plane_3d">line_plane_3d</option>
+            <option value="sphere">sphere</option>
+            <option value="cone_cyl">cone_cyl</option>
+            <option value="torus">torus</option>
+            <option value="mobius">mobius</option>
+            <option value="saddle">saddle</option>
+            <option value="helix">helix</option>
+          </select>
+          <!-- Compact 3D View Controls -->
+          <div class="bg-slate-50 p-2 rounded-xl border border-slate-200 space-y-1.5 text-slate-700 shrink-0">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-700">Xoay tay / Zoom</span>
+              <button id="lab-3d-autorotate" class="text-[10.5px] font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-sky-700 cursor-pointer">Tự xoay</button>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-slate-400 w-12">Thu phóng</span>
-              <input id="lab-3d-zoom" type="range" min="0.5" max="2.2" step="0.05" value="1.1" class="flex-1 accent-sky-400" />
+            <input id="lab-3d-zoom" type="range" min="0.5" max="2.2" step="0.05" value="1.1" class="w-full accent-sky-500 h-1.5" />
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
+                <input id="lab-3d-axes" type="checkbox" checked class="accent-sky-500" />
+                <span>Trục Oxyz</span>
+              </label>
+              <label class="flex items-center gap-1.5 text-[11px] text-slate-700 cursor-pointer">
+                <input id="lab-3d-section" type="checkbox" checked class="accent-rose-500" />
+                <span>Mặt cắt / Đường cao</span>
+              </label>
             </div>
-            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-              <input id="lab-3d-axes" type="checkbox" checked class="accent-sky-400" />
-              <span>Hiển thị hệ trục tọa độ Oxyz</span>
-            </label>
-            <label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-              <input id="lab-3d-section" type="checkbox" checked class="accent-rose-400" />
-              <span>Hiện mặt cắt / đường cao / tích có hướng</span>
-            </label>
           </div>
-
-          <div id="lab-3d-info" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 leading-relaxed"></div>
-        </div>
-
-        <!-- Annotation Overlay Toggle & Send to Board -->
-        <div class="mt-auto pt-2 border-t border-slate-800 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <button id="lab-toggle-draw" class="tool-btn flex-1 bg-slate-800 text-slate-200 border-slate-700 justify-center text-xs">
-              <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Viết chú thích lên hình
-            </button>
-            <button id="lab-clear-draw" class="tool-btn bg-rose-500/15 text-rose-300 border-rose-500/30 text-xs" title="Xóa nét chú thích">
-              <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-          <button id="lab-send-to-board" type="button" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:opacity-95 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-lg">
-            <i data-lucide="camera" class="w-3.5 h-3.5"></i> Chụp hình này sang Bảng trắng
-          </button>
+          <div id="lab-3d-info" class="text-[11px] text-slate-700 bg-sky-50/70 border border-sky-200 rounded-xl p-2 leading-snug shrink-0"></div>
         </div>
       </aside>
 
-      <!-- Right Interactive Visual Canvas -->
-      <div id="lab-canvas-wrap" class="flex-1 relative bg-slate-950 overflow-hidden">
-        <canvas id="lab-main-canvas" class="absolute inset-0 w-full h-full"></canvas>
-        <canvas id="lab-ink-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-        <div id="lab-overlay-badge" class="absolute top-3 left-3 bg-slate-900/85 border border-slate-700 px-3 py-1 rounded-xl text-xs text-slate-300 pointer-events-none">
-          Đang ở chế độ tương tác — kéo trực tiếp trên hình
+      <!-- Right Main Stage: Compact Action/Formula Bar + Huge Canvas + Horizontal Data Dock -->
+      <div class="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+        <!-- Compact Top Bar over Canvas -->
+        <div class="bg-white/95 border-b border-slate-200 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <!-- Live Formula Pill -->
+          <div id="lab-2d-formula" class="bg-sky-50 border border-sky-200 rounded-xl px-3 py-1 text-sky-900 text-xs sm:text-sm font-semibold min-h-[30px] flex items-center"></div>
+
+          <!-- Quick Controls & Send to Board -->
+          <div class="flex items-center gap-1.5 ml-auto flex-wrap">
+            <div id="lab-2d-top-extras" class="flex items-center gap-1.5">
+              <button id="lab-2d-animate" type="button" class="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center gap-1 cursor-pointer transition">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> Chạy m
+              </button>
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-xl cursor-pointer select-none">
+                <input id="lab-2d-tangent" type="checkbox" checked class="accent-amber-500 rounded" />
+                <span>Tiếp tuyến</span>
+              </label>
+              <button id="lab-dock-toggle" type="button" class="text-xs font-semibold px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 cursor-pointer transition" title="Thu gọn / Mở thanh chỉnh dữ liệu">
+                ▾ Dữ liệu
+              </button>
+            </div>
+            <button id="lab-toggle-draw" type="button" class="tool-btn bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
+              <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Chú thích
+            </button>
+            <button id="lab-clear-draw" type="button" class="tool-btn bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 p-1.5 text-xs" title="Xóa nét chú thích">
+              <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="lab-send-to-board" type="button" class="py-1.5 px-3 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:opacity-95 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition">
+              <i data-lucide="camera" class="w-3.5 h-3.5"></i> Chụp sang Bảng
+            </button>
+          </div>
+        </div>
+
+        <!-- Huge Interactive Visual Canvas -->
+        <div id="lab-canvas-wrap" class="flex-1 relative bg-slate-950 overflow-hidden min-h-0">
+          <canvas id="lab-main-canvas" class="absolute inset-0 w-full h-full"></canvas>
+          <canvas id="lab-ink-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <div id="lab-overlay-badge" class="hidden absolute top-2.5 left-2.5 bg-slate-900/80 border border-slate-700 px-2.5 py-1 rounded-lg text-[11px] text-slate-300 pointer-events-none">
+            Chế độ tương tác
+          </div>
+        </div>
+
+        <!-- Compact Horizontal Bottom Data & Readout Dock (2D Mode) -->
+        <div id="lab-2d-bottom-dock" class="bg-white/95 border-t border-slate-200 px-3 py-2 shrink-0 space-y-2">
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-2 items-center">
+            <!-- 5 Inline Parameter Controls -->
+            <div class="xl:col-span-8 grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <div id="row-param-a" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
+                <div class="flex justify-between items-center gap-1 mb-0.5">
+                  <span id="lbl-a" class="text-[11px] font-semibold text-slate-600 truncate">a</span>
+                  <input id="val-a" type="number" step="any" value="1" class="w-12 bg-white border border-slate-300 focus:border-sky-500 rounded px-1 py-0 text-right font-mono text-[11px] font-bold text-sky-700 outline-none" />
+                </div>
+                <input id="param-a" type="range" min="-4" max="4" step="0.25" value="1" class="w-full h-1.5 accent-sky-500 cursor-pointer" />
+              </div>
+              <div id="row-param-b" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
+                <div class="flex justify-between items-center gap-1 mb-0.5">
+                  <span id="lbl-b" class="text-[11px] font-semibold text-slate-600 truncate">b</span>
+                  <input id="val-b" type="number" step="any" value="-3" class="w-12 bg-white border border-slate-300 focus:border-teal-500 rounded px-1 py-0 text-right font-mono text-[11px] font-bold text-teal-700 outline-none" />
+                </div>
+                <input id="param-b" type="range" min="-6" max="6" step="0.25" value="-3" class="w-full h-1.5 accent-teal-500 cursor-pointer" />
+              </div>
+              <div id="row-param-c" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
+                <div class="flex justify-between items-center gap-1 mb-0.5">
+                  <span id="lbl-c" class="text-[11px] font-semibold text-slate-600 truncate">c</span>
+                  <input id="val-c" type="number" step="any" value="0" class="w-12 bg-white border border-slate-300 focus:border-amber-500 rounded px-1 py-0 text-right font-mono text-[11px] font-bold text-amber-700 outline-none" />
+                </div>
+                <input id="param-c" type="range" min="-6" max="6" step="0.25" value="0" class="w-full h-1.5 accent-amber-500 cursor-pointer" />
+              </div>
+              <div id="row-param-m" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
+                <div class="flex justify-between items-center gap-1 mb-0.5">
+                  <span id="lbl-m" class="text-[11px] font-semibold text-slate-600 truncate">Tham số m</span>
+                  <input id="val-m" type="number" step="any" value="1" class="w-12 bg-white border border-slate-300 focus:border-rose-500 rounded px-1 py-0 text-right font-mono text-[11px] font-bold text-rose-700 outline-none" />
+                </div>
+                <input id="param-m" type="range" min="-6" max="6" step="0.1" value="1" class="w-full h-1.5 accent-rose-500 cursor-pointer" />
+              </div>
+              <div id="row-param-x0" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
+                <div class="flex justify-between items-center gap-1 mb-0.5">
+                  <span id="lbl-x0" class="text-[11px] font-semibold text-slate-600 truncate">x₀</span>
+                  <input id="val-x0" type="number" step="any" value="1.0" class="w-12 bg-white border border-slate-300 focus:border-amber-500 rounded px-1 py-0 text-right font-mono text-[11px] font-bold text-amber-700 outline-none" />
+                </div>
+                <input id="param-x0" type="range" min="-5" max="5" step="0.1" value="1" class="w-full h-1.5 accent-amber-500 cursor-pointer" />
+              </div>
+            </div>
+
+            <!-- Live Math Readout -->
+            <div id="lab-2d-info" class="xl:col-span-4 text-[11px] text-slate-200 bg-slate-900 rounded-xl px-2.5 py-1.5 leading-snug font-mono min-h-[48px] flex flex-col justify-center"></div>
+          </div>
+
+          <!-- Custom Sample Data Row (Shown only for Statistics Boxplot) -->
+          <div id="lab-2d-stats-input-wrap" class="hidden flex items-center gap-2 pt-1 border-t border-slate-200">
+            <span class="text-[11px] font-bold text-sky-700 shrink-0">Dãy số liệu:</span>
+            <input id="lab-2d-stats-input" type="text" value="2, 4, 5, 6, 7, 8, 9, 10, 22" class="flex-1 bg-slate-50 border border-slate-300 focus:border-sky-500 rounded-lg px-2.5 py-1 text-xs font-mono text-slate-800 outline-none" placeholder="Nhập các số cách nhau bằng dấu phẩy hoặc khoảng trắng..." />
+          </div>
         </div>
       </div>
     </section>
@@ -5388,6 +5468,102 @@
       const A0 = Math.max(1, Math.abs(a) || 100);
       const rPct = Math.max(0.5, Math.min(50, Math.abs(b) || 8));
       tex = `$T(n) = ${A0}\\cdot(1 + ${rPct}\\%)^n \\;\\text{(triệu đồng)}$`;
+    } else if (preset2d === 'g11_unit_circle') {
+      const deg = Math.round(m);
+      tex = `$\\alpha = ${deg}^\\circ = ${(deg * Math.PI / 180).toFixed(2)}\\text{ rad} \\;\\;\\left(M(\\cos\\alpha;\\,\\sin\\alpha)\\right)$`;
+    } else if (preset2d === 'g11_seq') {
+      tex = `$\\text{CSC: } u_n = ${a} + (n-1)\\cdot(${b}) \\;\\;|\\;\\; \\text{CSN: } v_n = ${a}\\cdot(${c})^{n-1}$`;
+    } else if (preset2d === 'g11_exp_log') {
+      const base = Math.max(0.15, Math.abs(a) === 1 ? 2 : Math.abs(a));
+      tex = `$y = ${base.toFixed(2)}^x \\;\\text{ và }\\; y = \\log_{${base.toFixed(2)}} x \\;\\;(\\text{đối xứng qua } y=x)$`;
+    } else if (preset2d === 'g11_trig_identities') {
+      tex = `$\\sin(${Math.round(a)}^\\circ + ${Math.round(b)}^\\circ) = \\sin a\\cos b + \\cos a\\sin b,\\;\\; \\sin 2a = 2\\sin a\\cos a$`;
+    } else if (preset2d === 'g11_trig_eq') {
+      const mv = Math.max(-1.5, Math.min(1.5, m));
+      tex = `$\\sin x = ${mv.toFixed(2)} \\;\\;\\left(|m| \\le 1 \\Rightarrow x = \\alpha + k2\\pi \\text{ hoặc } x = \\pi - \\alpha + k2\\pi\\right)$`;
+    } else if (preset2d === 'g11_grouped_stats') {
+      const nTot = Math.max(1, Math.round(Math.abs(a)) + Math.round(Math.abs(b)) + Math.round(Math.abs(c)) + Math.round(Math.abs(m)) + Math.round(Math.abs(x0)));
+      tex = `$\\bar{x} = \\dfrac{\\sum m_i x_i}{${nTot}},\\;\\; M_o = a_j + \\dfrac{m_j - m_{j-1}}{(m_j-m_{j-1})+(m_j-m_{j+1})}h$`;
+    } else if (preset2d === 'g11_parallel_proj') {
+      tex = `$\\text{Phép chiếu song song: } \\dfrac{A'B'}{B'C'} = \\dfrac{AB}{BC} = ${Math.max(0.2, Math.abs(a) || 1).toFixed(2)}$`;
+    } else if (preset2d === 'g11_seq_limit') {
+      const qv = Math.max(-0.95, Math.min(0.95, b));
+      tex = `$S = \\lim_{n\\to\\infty} S_n = \\dfrac{u_1}{1 - q} = \\dfrac{${a}}{1 - (${qv.toFixed(2)})} \\;\\;(|q| < 1)$`;
+    } else if (preset2d === 'g11_func_limit_cont') {
+      tex = `$\\lim_{x\\to ${x0.toFixed(1)}^-} f(x) \\overset{?}{=} \\lim_{x\\to ${x0.toFixed(1)}^+} f(x) = f(${x0.toFixed(1)}) \\;\\;(\\text{bước nhảy } m = ${m.toFixed(2)})$`;
+    } else if (preset2d === 'g11_exp_log_eq') {
+      const base = Math.max(0.15, Math.abs(a) === 1 ? 2 : Math.abs(a));
+      const bv = Math.max(0.1, b);
+      tex = `$${base.toFixed(2)}^x \\ge ${bv.toFixed(2)} \\;\\Longleftrightarrow\\; x ${base > 1 ? '\\ge' : '\\le'} \\log_{${base.toFixed(2)}}(${bv.toFixed(2)})$`;
+    } else if (preset2d === 'g11_dihedral') {
+      const phi = Math.max(5, Math.min(175, Math.round(m)));
+      tex = `$\\text{Góc nhị diện } [P, a, Q]:\\; \\varphi = \\widehat{xOy} = ${phi}^\\circ$`;
+    } else if (preset2d === 'g11_solid_vol') {
+      const S1 = Math.max(1, Math.abs(a) || 12), S2 = Math.max(0, Math.min(S1, Math.abs(b) || 3)), H = Math.max(1, Math.abs(m) || 6);
+      tex = `$V_{\\text{lăng trụ}} = Sh,\\; V_{\\text{chóp}} = \\dfrac{1}{3}Sh,\\; V_{\\text{cụt}} = \\dfrac{1}{3}(S+S'+\\sqrt{SS'})h$`;
+    } else if (preset2d === 'g11_prob_rules') {
+      const pA = Math.max(0.05, Math.min(0.95, Math.abs(a))), pB = Math.max(0.05, Math.min(0.95, Math.abs(b)));
+      const pAB = Math.max(0, Math.min(pA, pB, Math.abs(c)));
+      tex = `$P(A\\cup B) = P(A)+P(B)-P(AB) = ${(pA + pB - pAB).toFixed(3)}$`;
+    } else if (preset2d === 'g11_deriv_kinematics') {
+      tex = `$s(t)=${a}t^3${sgn(b)}t^2${sgn(c)}t,\\; v(t)=s'(t),\\; a(t)=s''(t) \\text{ tại } t_0=${x0.toFixed(1)}\\text{s}$`;
+    } else if (preset2d === 'g11_exp_realworld') {
+      const A0 = Math.max(10, Math.abs(a) || 100), T = Math.max(1, Math.abs(b) || 5.73);
+      tex = `$A(t) = ${A0}\\cdot \\left(\\dfrac{1}{2}\\right)^{t / ${T.toFixed(2)}} \\;\\;(\\text{Carbon-14: } T = 5{,}73\\text{ nghìn năm})$`;
+    } else if (preset2d === 'g11_deriv_secant') {
+      const dx = Math.abs(m) < 0.05 ? 0.05 : m;
+      tex = `$f(x) = ${a}x^2 ${sgn(b)}x ${sgn(c)},\\; x_0 = ${x0.toFixed(1)},\\; \\Delta x = ${dx.toFixed(2)}$`;
+    } else if (preset2d === 'g12_oblique_asymptote') {
+      tex = `$y = ${a}x ${sgn(b)} + \\dfrac{${c}}{x ${sgn(-m)}} \\;\\;(\\text{TCĐ: } x=${m},\\; \\text{TCX: } y=${a}x${sgn(b)})$`;
+    } else if (preset2d === 'g12_minmax_seg') {
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      tex = `$f(x) = x^3 - 3x + ${m.toFixed(1)} \\;\\text{ trên đoạn }\\; [${lo.toFixed(1)};\\,${hi.toFixed(1)}]$`;
+    } else if (preset2d === 'g12_opt_box') {
+      const L = Math.max(4, Math.abs(a) || 12), W = Math.max(4, Math.abs(b) || 8);
+      tex = `$V(x) = x(${L.toFixed(0)} - 2x)(${W.toFixed(0)} - 2x),\\;\\; 0 < x < ${(Math.min(L, W) / 2).toFixed(1)}$`;
+    } else if (preset2d === 'g12_vec_box_3d') {
+      tex = `$\\overrightarrow{AC'} = \\overrightarrow{AB} + \\overrightarrow{AD} + \\overrightarrow{AA'} = (${a.toFixed(1)};\\,${b.toFixed(1)};\\,${c.toFixed(1)})$`;
+    } else if (preset2d === 'g12_disp_stats') {
+      tex = `$R = a_{k+1}-a_1,\\;\\; \\Delta_Q = Q_3 - Q_1,\\;\\; s^2 = \\dfrac{1}{n}\\sum m_i(x_i-\\bar{x})^2,\\;\\; s = \\sqrt{s^2}$`;
+    } else if (preset2d === 'g12_antideriv') {
+      tex = `$f(x) = ${a}x ${sgn(b)} \\;\\Longrightarrow\\; \\int f(x)\\,dx = ${(a / 2).toFixed(2)}x^2 ${sgn(b)}x + C \\;\\;(C = ${m.toFixed(1)})$`;
+    } else if (preset2d === 'g12_area_two_curves') {
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      tex = `$S = \\int_{${lo.toFixed(1)}}^{${hi.toFixed(1)}} |f(x)-g(x)|\\,dx,\\;\\; V_{Ox} = \\pi\\int_{${lo.toFixed(1)}}^{${hi.toFixed(1)}} f^2(x)\\,dx$`;
+    } else if (preset2d === 'g12_plane_dist_3d') {
+      const A = Math.max(1, Math.abs(a) || 4), B = Math.max(1, Math.abs(b) || 4), C = Math.max(1, Math.abs(c) || 4);
+      tex = `$(P): \\dfrac{x}{${A.toFixed(1)}} + \\dfrac{y}{${B.toFixed(1)}} + \\dfrac{z}{${C.toFixed(1)}} = 1,\\;\\; M(${x0.toFixed(1)};\\,${m.toFixed(1)};\\,2)$`;
+    } else if (preset2d === 'g12_sphere_gps') {
+      const R = Math.max(1, Math.abs(a) || 4), d = Math.max(0, Math.abs(m));
+      tex = `$(S): R = ${R.toFixed(1)},\\; d(I,(P)) = ${d.toFixed(1)} \\;\\Rightarrow\\; r = \\sqrt{R^2 - d^2}$`;
+    } else if (preset2d === 'g12_bayes_tree') {
+      const pA = Math.max(0.01, Math.min(0.99, Math.abs(a)));
+      const pBA = Math.max(0.01, Math.min(0.99, Math.abs(b)));
+      const pBNA = Math.max(0.01, Math.min(0.99, Math.abs(c)));
+      const pB = pA * pBA + (1 - pA) * pBNA;
+      const pAB = (pA * pBA) / pB;
+      tex = `$P(A|B) = \\dfrac{P(A)P(B|A)}{P(A)P(B|A)+P(\\overline{A})P(B|\\overline{A})} = ${(pAB * 100).toFixed(1)}\\%$`;
+    } else if (preset2d === 'g12_trapezoid_rule') {
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      const nTr = Math.max(2, Math.min(24, Math.round(Math.abs(m) || 6)));
+      tex = `$T_{${nTr}} = \\dfrac{b-a}{2n}\\left[f(x_0) + 2\\sum f(x_i) + f(x_n)\\right] \\;\\text{ trên }\\; [${lo.toFixed(1)};\\,${hi.toFixed(1)}]$`;
+    } else if (preset2d === 'g12_integral') {
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      const nRect = Math.max(2, Math.min(40, Math.round(Math.abs(m) || 8)));
+      tex = `$I = \\int_{${lo.toFixed(1)}}^{${hi.toFixed(1)}} (${c}x^2 + 1)\\,dx \\;\\;\\left(n = ${nRect}\\text{ hình chữ nhật}\\right)$`;
+    } else if (preset2d === 'fun_heart') {
+      tex = `$y = |x|^{2/3} + 0.9\\sqrt{3.3 - x^2}\\sin(${m.toFixed(1)}\\pi x)$`;
+    } else if (preset2d === 'fun_rose') {
+      const k = Math.max(1, Math.round(Math.abs(b) || 5));
+      tex = `$r = ${Math.abs(a || 4).toFixed(1)}\\cos(${k}\\theta + ${m.toFixed(1)})$`;
+    } else if (preset2d === 'fun_spiro') {
+      const R = Math.max(2, Math.abs(a) || 5), r = Math.max(0.5, Math.abs(b) || 1.8), d = Math.max(0.5, Math.abs(c) || 3);
+      tex = `$\\text{Spirograph: } R=${R.toFixed(1)},\\; r=${r.toFixed(1)},\\; d=${d.toFixed(1)}$`;
+    } else if (preset2d === 'fun_lissajous') {
+      const fx = Math.max(1, Math.round(Math.abs(a) || 3)), fy = Math.max(1, Math.round(Math.abs(b) || 2));
+      tex = `$x = 4.5\\sin(${fx}t + ${m.toFixed(1)}),\\; y = 4.5\\sin(${fy}t)$`;
+    } else if (preset2d === 'fun_butterfly') {
+      tex = `$r = e^{\\cos\\theta} - 2\\cos(4\\theta) + \\sin^5(\\theta/12)$`;
     }
     const el = $('lab-2d-formula');
     el.innerHTML = tex;
@@ -6115,6 +6291,1449 @@
       $('lab-2d-info').innerHTML = `Vốn A = ${A0} triệu (kéo a) • Lãi suất r = ${rPct}%/năm (kéo b) • n = ${years} năm:<br/>Lãi kép: <span class="text-emerald-300 font-bold">${tComp.toFixed(1)} triệu</span> • Lãi đơn: <span class="text-rose-300 font-bold">${tSimp.toFixed(1)} triệu</span><br/>Chênh lệch nhờ lãi kép: <span class="text-amber-300 font-bold">+${(tComp - tSimp).toFixed(1)} triệu</span>`;
       return;
     }
+    // ===== GRADE 11, GRADE 12 & MATH FUN INTERACTIVE MODULES =====
+    if (preset2d === 'g11_unit_circle') {
+      const deg = m;
+      const rad = deg * Math.PI / 180;
+      const R = Math.min(w, h) * 0.34;
+      const sx = cx + Math.cos(rad) * R;
+      const sy = cy - Math.sin(rad) * R;
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      // Axes
+      labCtx.strokeStyle = '#64748b'; labCtx.lineWidth = 1.8;
+      labCtx.beginPath(); labCtx.moveTo(cx - R * 1.45, cy); labCtx.lineTo(cx + R * 1.45, cy); labCtx.stroke();
+      labCtx.beginPath(); labCtx.moveTo(cx, cy - R * 1.35); labCtx.lineTo(cx, cy + R * 1.35); labCtx.stroke();
+      // Unit circle
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2.6;
+      labCtx.beginPath(); labCtx.arc(cx, cy, R, 0, Math.PI * 2); labCtx.stroke();
+      // Quadrant labels
+      labCtx.fillStyle = 'rgba(148,163,184,0.45)'; labCtx.font = 'bold 12px Inter, sans-serif';
+      labCtx.fillText('I (+,+)', cx + R * 0.72, cy - R * 0.72);
+      labCtx.fillText('II (−,+)', cx - R * 1.15, cy - R * 0.72);
+      labCtx.fillText('III (−,−)', cx - R * 1.18, cy + R * 0.82);
+      labCtx.fillText('IV (+,−)', cx + R * 0.72, cy + R * 0.82);
+      // Angle arc
+      labCtx.strokeStyle = '#f59e0b'; labCtx.lineWidth = 2.5;
+      labCtx.beginPath();
+      if (rad >= 0) labCtx.arc(cx, cy, R * 0.24, 0, -rad, true);
+      else labCtx.arc(cx, cy, R * 0.24, 0, -rad, false);
+      labCtx.stroke();
+      // Projections
+      labCtx.setLineDash([5, 4]);
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 2;
+      labCtx.beginPath(); labCtx.moveTo(sx, sy); labCtx.lineTo(sx, cy); labCtx.stroke();
+      labCtx.strokeStyle = '#f472b6';
+      labCtx.beginPath(); labCtx.moveTo(sx, sy); labCtx.lineTo(cx, sy); labCtx.stroke();
+      labCtx.setLineDash([]);
+      // Cos & Sin segments on axes
+      labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 4;
+      labCtx.beginPath(); labCtx.moveTo(cx, cy); labCtx.lineTo(sx, cy); labCtx.stroke();
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 4;
+      labCtx.beginPath(); labCtx.moveTo(cx, cy); labCtx.lineTo(cx, sy); labCtx.stroke();
+      // Radius OM
+      labCtx.strokeStyle = '#fbbf24'; labCtx.lineWidth = 3;
+      labCtx.beginPath(); labCtx.moveTo(cx, cy); labCtx.lineTo(sx, sy); labCtx.stroke();
+      // Point M
+      labCtx.fillStyle = '#fbbf24';
+      labCtx.beginPath(); labCtx.arc(sx, sy, 6.5, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 12px Inter, sans-serif';
+      labCtx.fillText(`M(${Math.cos(rad).toFixed(2)}; ${Math.sin(rad).toFixed(2)})`, sx + 10, sy - 8);
+      labCtx.fillStyle = '#94a3b8'; labCtx.font = 'bold 11px Inter, sans-serif';
+      labCtx.fillText('cos α', cx + R * 1.25, cy + 16);
+      labCtx.fillText('sin α', cx + 8, cy - R * 1.22);
+      labCtx.restore();
+
+      const cosV = Math.cos(rad), sinV = Math.sin(rad);
+      const tanStr = Math.abs(cosV) < 1e-4 ? 'KXĐ' : (sinV / cosV).toFixed(3);
+      const cotStr = Math.abs(sinV) < 1e-4 ? 'KXĐ' : (cosV / sinV).toFixed(3);
+      $('lab-2d-info').innerHTML = `α = <span class="text-amber-300 font-bold">${Math.round(deg)}°</span> (${(rad / Math.PI).toFixed(2)}π) • sin α = <span class="text-emerald-300 font-bold">${sinV.toFixed(3)}</span> • cos α = <span class="text-pink-300 font-bold">${cosV.toFixed(3)}</span> • tan α = <span class="text-sky-300 font-bold">${tanStr}</span> • cot α = ${cotStr}`;
+      return;
+    }
+
+    if (preset2d === 'g11_seq') {
+      const u1 = a, d = b, q = c;
+      const nCount = Math.max(3, Math.min(12, Math.round(Math.abs(m) || 8)));
+      const csc = [], csn = [];
+      for (let i = 0; i < nCount; i++) {
+        csc.push(u1 + i * d);
+        csn.push(u1 * Math.pow(q, i));
+      }
+      const allVals = [...csc, ...csn, 0].filter((v) => Number.isFinite(v) && Math.abs(v) < 1e6);
+      const minV = Math.min(...allVals), maxV = Math.max(...allVals);
+      const span = Math.max(1, maxV - minV);
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const padL = 56, padR = 26, padT = 34, padB = 42;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const mapX = (i) => padL + (i / Math.max(1, nCount - 1)) * plotW;
+      const mapY = (v) => padT + plotH - ((Math.max(minV, Math.min(maxV, v)) - minV) / span) * plotH;
+
+      // Grid & zero line
+      const y0 = mapY(0);
+      labCtx.strokeStyle = 'rgba(148,163,184,0.35)'; labCtx.lineWidth = 1.5;
+      labCtx.beginPath(); labCtx.moveTo(padL, y0); labCtx.lineTo(w - padR, y0); labCtx.stroke();
+      labCtx.beginPath(); labCtx.moveTo(padL, padT); labCtx.lineTo(padL, h - padB); labCtx.stroke();
+
+      // CSC line & dots (sky)
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2.4;
+      labCtx.beginPath();
+      csc.forEach((v, i) => { const px = mapX(i), py = mapY(v); i === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py); });
+      labCtx.stroke();
+      csc.forEach((v, i) => {
+        const px = mapX(i), py = mapY(v);
+        labCtx.fillStyle = '#38bdf8'; labCtx.beginPath(); labCtx.arc(px, py, 5, 0, Math.PI * 2); labCtx.fill();
+        labCtx.fillStyle = '#bae6fd'; labCtx.font = 'bold 10px Inter, sans-serif';
+        labCtx.fillText(v.toFixed(1), px - 10, py - 9);
+        labCtx.fillStyle = '#94a3b8'; labCtx.fillText(`n=${i + 1}`, px - 10, h - padB + 16);
+      });
+
+      // CSN line & dots (amber)
+      labCtx.strokeStyle = '#f59e0b'; labCtx.lineWidth = 2.4; labCtx.setLineDash([6, 4]);
+      labCtx.beginPath();
+      csn.forEach((v, i) => { const px = mapX(i), py = mapY(v); i === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py); });
+      labCtx.stroke();
+      labCtx.setLineDash([]);
+      csn.forEach((v, i) => {
+        const px = mapX(i), py = mapY(v);
+        labCtx.fillStyle = '#f59e0b'; labCtx.beginPath(); labCtx.arc(px, py, 5, 0, Math.PI * 2); labCtx.fill();
+        labCtx.fillStyle = '#fde68a'; labCtx.font = 'bold 10px Inter, sans-serif';
+        labCtx.fillText(Math.abs(v) > 999 ? v.toExponential(1) : v.toFixed(1), px - 10, py + 15);
+      });
+
+      labCtx.fillStyle = '#38bdf8'; labCtx.font = 'bold 11px Inter, sans-serif';
+      labCtx.fillText('● Cấp số cộng (uₙ)', padL + 10, 20);
+      labCtx.fillStyle = '#f59e0b';
+      labCtx.fillText('● Cấp số nhân (vₙ)', padL + 145, 20);
+      labCtx.restore();
+
+      const sCSC = (nCount / 2) * (2 * u1 + (nCount - 1) * d);
+      const sCSN = Math.abs(q - 1) < 1e-6 ? u1 * nCount : u1 * (1 - Math.pow(q, nCount)) / (1 - q);
+      $('lab-2d-info').innerHTML = `CSC: u<sub>${nCount}</sub> = <span class="text-sky-300 font-bold">${csc[nCount - 1].toFixed(2)}</span>, S<sub>${nCount}</sub> = <span class="text-sky-300 font-bold">${sCSC.toFixed(2)}</span> • CSN: v<sub>${nCount}</sub> = <span class="text-amber-300 font-bold">${csn[nCount - 1].toFixed(2)}</span>, S<sub>${nCount}</sub> = <span class="text-amber-300 font-bold">${sCSN.toFixed(2)}</span>`;
+      return;
+    }
+
+    if (preset2d === 'g11_exp_log') {
+      const base = Math.max(0.15, Math.abs(a) === 1 ? 2 : Math.abs(a));
+      // Line y = x
+      labCtx.save();
+      labCtx.strokeStyle = 'rgba(148,163,184,0.5)'; labCtx.lineWidth = 1.6; labCtx.setLineDash([6, 5]);
+      labCtx.beginPath(); labCtx.moveTo(toX(-8), toY(-8)); labCtx.lineTo(toX(8), toY(8)); labCtx.stroke();
+      labCtx.setLineDash([]);
+      // y = a^x
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      let started = false;
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const y = Math.pow(base, x);
+        const py = toY(y);
+        if (py < -50 || py > h + 50 || !Number.isFinite(py)) { started = false; continue; }
+        if (!started) { labCtx.moveTo(px, py); started = true; } else labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // y = log_a(x)
+      labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      started = false;
+      const lnB = Math.log(base);
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        if (x <= 0.01) { started = false; continue; }
+        const y = Math.log(x) / lnB;
+        const py = toY(y);
+        if (py < -50 || py > h + 50 || !Number.isFinite(py)) { started = false; continue; }
+        if (!started) { labCtx.moveTo(px, py); started = true; } else labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Symmetric points P(x0, a^x0) and P'(a^x0, x0)
+      const yP = Math.pow(base, x0);
+      if (Math.abs(yP) < 12) {
+        labCtx.strokeStyle = 'rgba(251,191,36,0.5)'; labCtx.setLineDash([4, 4]); labCtx.lineWidth = 1.5;
+        labCtx.beginPath(); labCtx.moveTo(toX(x0), toY(yP)); labCtx.lineTo(toX(yP), toY(x0)); labCtx.stroke();
+        labCtx.setLineDash([]);
+        labCtx.fillStyle = '#38bdf8'; labCtx.beginPath(); labCtx.arc(toX(x0), toY(yP), 5.5, 0, Math.PI * 2); labCtx.fill();
+        labCtx.fillStyle = '#f472b6'; labCtx.beginPath(); labCtx.arc(toX(yP), toY(x0), 5.5, 0, Math.PI * 2); labCtx.fill();
+      }
+      labCtx.fillStyle = '#38bdf8'; labCtx.font = 'bold 12px Inter, sans-serif';
+      labCtx.fillText(`y = ${base.toFixed(2)}ˣ`, 16, 26);
+      labCtx.fillStyle = '#f472b6';
+      labCtx.fillText(`y = log_${base.toFixed(2)}(x)`, 16, 44);
+      labCtx.restore();
+
+      const mono = base > 1 ? 'Đồng biến trên ℝ (a > 1)' : 'Nghịch biến trên ℝ (0 < a < 1)';
+      $('lab-2d-info').innerHTML = `Cơ số a = <span class="text-amber-300 font-bold">${base.toFixed(2)}</span> • ${mono} • Điểm đối xứng: <span class="text-sky-300">P(${x0.toFixed(1)}; ${yP.toFixed(2)})</span> ↔ <span class="text-pink-300">P'(${yP.toFixed(2)}; ${x0.toFixed(1)})</span>`;
+      return;
+    }
+
+    if (preset2d === 'g11_trig_identities') {
+      const degA = a, degB = b;
+      const rA = degA * Math.PI / 180, rB = degB * Math.PI / 180;
+      const rSum = rA + rB, r2A = 2 * rA;
+      const R = Math.min(w, h) * 0.34;
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      labCtx.strokeStyle = '#64748b'; labCtx.lineWidth = 1.6;
+      labCtx.beginPath(); labCtx.moveTo(cx - R * 1.35, cy); labCtx.lineTo(cx + R * 1.35, cy); labCtx.stroke();
+      labCtx.beginPath(); labCtx.moveTo(cx, cy - R * 1.3); labCtx.lineTo(cx, cy + R * 1.3); labCtx.stroke();
+      labCtx.strokeStyle = 'rgba(148,163,184,0.45)'; labCtx.lineWidth = 2;
+      labCtx.beginPath(); labCtx.arc(cx, cy, R, 0, Math.PI * 2); labCtx.stroke();
+
+      const drawRay = (rad, col, lbl, rMult = 1.0) => {
+        const px = cx + Math.cos(rad) * R * rMult, py = cy - Math.sin(rad) * R * rMult;
+        labCtx.strokeStyle = col; labCtx.lineWidth = 2.8;
+        labCtx.beginPath(); labCtx.moveTo(cx, cy); labCtx.lineTo(px, py); labCtx.stroke();
+        labCtx.fillStyle = col; labCtx.beginPath(); labCtx.arc(px, py, 5.5, 0, Math.PI * 2); labCtx.fill();
+        labCtx.font = 'bold 11.5px Inter, sans-serif';
+        labCtx.fillText(lbl, px + 8, py - 6);
+      };
+      drawRay(rA, '#38bdf8', `a = ${Math.round(degA)}°`);
+      drawRay(rB, '#34d399', `b = ${Math.round(degB)}°`);
+      drawRay(rSum, '#f59e0b', `a+b = ${Math.round(degA + degB)}°`);
+      drawRay(r2A, '#f472b6', `2a = ${Math.round(2 * degA)}°`);
+      labCtx.restore();
+
+      const sinSum = Math.sin(rSum), cosSum = Math.cos(rSum);
+      const sin2A = Math.sin(r2A), cos2A = Math.cos(r2A);
+      $('lab-2d-info').innerHTML = `sin(a+b) = <span class="text-amber-300 font-bold">${sinSum.toFixed(3)}</span> • cos(a+b) = <span class="text-amber-300 font-bold">${cosSum.toFixed(3)}</span> • sin 2a = <span class="text-pink-300 font-bold">${sin2A.toFixed(3)}</span> • cos 2a = <span class="text-pink-300 font-bold">${cos2A.toFixed(3)}</span>`;
+      return;
+    }
+
+    if (preset2d === 'g11_trig_eq') {
+      const mv = Math.max(-1.4, Math.min(1.4, m));
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      // Left: Unit circle, Right: sin(x) graph
+      const R = Math.min(w * 0.17, h * 0.34);
+      const ucx = Math.max(R + 36, w * 0.22), ucy = cy;
+      // Unit circle axes
+      labCtx.strokeStyle = '#475569'; labCtx.lineWidth = 1.4;
+      labCtx.beginPath(); labCtx.moveTo(ucx - R * 1.25, ucy); labCtx.lineTo(ucx + R * 1.25, ucy); labCtx.stroke();
+      labCtx.beginPath(); labCtx.moveTo(ucx, ucy - R * 1.25); labCtx.lineTo(ucx, ucy + R * 1.25); labCtx.stroke();
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2.4;
+      labCtx.beginPath(); labCtx.arc(ucx, ucy, R, 0, Math.PI * 2); labCtx.stroke();
+
+      // Right: sine wave
+      const gx0 = ucx + R * 1.55, gx1 = w - 24;
+      const gw = Math.max(120, gx1 - gx0);
+      labCtx.strokeStyle = '#475569'; labCtx.lineWidth = 1.4;
+      labCtx.beginPath(); labCtx.moveTo(gx0, ucy); labCtx.lineTo(gx1, ucy); labCtx.stroke();
+      labCtx.beginPath(); labCtx.moveTo(gx0 + gw * 0.25, ucy - R * 1.25); labCtx.lineTo(gx0 + gw * 0.25, ucy + R * 1.25); labCtx.stroke();
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2.6;
+      labCtx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const t = -Math.PI + (i / 240) * (4 * Math.PI);
+        const px = gx0 + (i / 240) * gw;
+        const py = ucy - Math.sin(t) * R;
+        i === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+
+      // Horizontal line y = m across both
+      const ym = ucy - mv * R;
+      labCtx.strokeStyle = '#f59e0b'; labCtx.lineWidth = 2; labCtx.setLineDash([6, 4]);
+      labCtx.beginPath(); labCtx.moveTo(ucx - R * 1.25, ym); labCtx.lineTo(gx1, ym); labCtx.stroke();
+      labCtx.setLineDash([]);
+      labCtx.fillStyle = '#fbbf24'; labCtx.font = 'bold 11.5px Inter, sans-serif';
+      labCtx.fillText(`y = ${mv.toFixed(2)}`, gx1 - 62, ym - 7);
+
+      if (Math.abs(mv) <= 1) {
+        const alp = Math.asin(mv);
+        const deg1 = Math.round(alp * 180 / Math.PI);
+        const deg2 = 180 - deg1;
+        // Points on circle
+        [alp, Math.PI - alp].forEach((ang, idx) => {
+          const px = ucx + Math.cos(ang) * R, py = ucy - Math.sin(ang) * R;
+          labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 2;
+          labCtx.beginPath(); labCtx.moveTo(ucx, ucy); labCtx.lineTo(px, py); labCtx.stroke();
+          labCtx.fillStyle = '#34d399'; labCtx.beginPath(); labCtx.arc(px, py, 6, 0, Math.PI * 2); labCtx.fill();
+          labCtx.fillStyle = '#f8fafc'; labCtx.fillText(idx === 0 ? `M₁(${deg1}°)` : `M₂(${deg2}°)`, px + (idx === 0 ? 8 : -54), py - 8);
+        });
+        // Intersections on wave
+        for (let k = -1; k <= 2; k++) {
+          [alp + 2 * Math.PI * k, Math.PI - alp + 2 * Math.PI * k].forEach((sol) => {
+            if (sol >= -Math.PI && sol <= 3 * Math.PI) {
+              const px = gx0 + ((sol + Math.PI) / (4 * Math.PI)) * gw;
+              labCtx.fillStyle = '#34d399'; labCtx.beginPath(); labCtx.arc(px, ym, 5, 0, Math.PI * 2); labCtx.fill();
+            }
+          });
+        }
+        $('lab-2d-info').innerHTML = `|m| ≤ 1 → <span class="text-emerald-300 font-bold">Có nghiệm</span>: x = <span class="text-amber-300 font-bold">${deg1}° + k360°</span> hoặc x = <span class="text-amber-300 font-bold">${deg2}° + k360°</span> (k ∈ ℤ)`;
+      } else {
+        $('lab-2d-info').innerHTML = `|m| = ${Math.abs(mv).toFixed(2)} > 1 → <span class="text-rose-300 font-bold">Phương trình vô nghiệm</span> (đường y = m không cắt đường tròn lượng giác).`;
+      }
+      labCtx.restore();
+      return;
+    }
+
+    if (preset2d === 'g11_grouped_stats') {
+      const freqs = [Math.max(0, Math.round(Math.abs(a))), Math.max(0, Math.round(Math.abs(b))), Math.max(0, Math.round(Math.abs(c))), Math.max(0, Math.round(Math.abs(m))), Math.max(0, Math.round(Math.abs(x0)))];
+      const edges = [0, 2, 4, 6, 8, 10]; // 5 groups [0;2), [2;4), [4;6), [6;8), [8;10)
+      const hCls = 2;
+      const n = freqs.reduce((s, v) => s + v, 0) || 1;
+      const mean = freqs.reduce((s, f, i) => s + f * (edges[i] + hCls / 2), 0) / n;
+      // Quantile helper
+      const getQ = (p) => {
+        const target = p * n;
+        let cf = 0;
+        for (let i = 0; i < freqs.length; i++) {
+          if (cf + freqs[i] >= target && freqs[i] > 0) {
+            return edges[i] + ((target - cf) / freqs[i]) * hCls;
+          }
+          cf += freqs[i];
+        }
+        return edges[edges.length - 1];
+      };
+      const q1 = getQ(0.25), me = getQ(0.5), q3 = getQ(0.75);
+      // Mode
+      let jMax = 0;
+      for (let i = 1; i < freqs.length; i++) if (freqs[i] > freqs[jMax]) jMax = i;
+      const fPrev = jMax > 0 ? freqs[jMax - 1] : 0;
+      const fNext = jMax < freqs.length - 1 ? freqs[jMax + 1] : 0;
+      const d1 = freqs[jMax] - fPrev, d2 = freqs[jMax] - fNext;
+      const mo = edges[jMax] + (d1 + d2 > 0 ? (d1 / (d1 + d2)) * hCls : hCls / 2);
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const padL = 52, padR = 26, padT = 34, padB = 46;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxF = Math.max(5, ...freqs);
+      const barW = plotW / 5;
+
+      // Axes
+      labCtx.strokeStyle = '#64748b'; labCtx.lineWidth = 1.6;
+      labCtx.beginPath(); labCtx.moveTo(padL, padT); labCtx.lineTo(padL, h - padB); labCtx.lineTo(w - padR, h - padB); labCtx.stroke();
+
+      freqs.forEach((f, i) => {
+        const bh = (f / maxF) * (plotH * 0.9);
+        const bx = padL + i * barW + 4, by = h - padB - bh;
+        labCtx.fillStyle = i === jMax ? 'rgba(245,158,11,0.55)' : 'rgba(56,189,248,0.42)';
+        labCtx.strokeStyle = i === jMax ? '#fbbf24' : '#38bdf8';
+        labCtx.lineWidth = 2;
+        labCtx.fillRect(bx, by, barW - 8, bh);
+        labCtx.strokeRect(bx, by, barW - 8, bh);
+        labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 12px Inter, sans-serif';
+        labCtx.fillText(String(f), bx + (barW - 8) / 2 - 5, by - 7);
+        labCtx.fillStyle = '#94a3b8'; labCtx.font = '11px Inter, sans-serif';
+        labCtx.fillText(`[${edges[i]}; ${edges[i + 1]})`, bx + (barW - 8) / 2 - 18, h - padB + 18);
+      });
+
+      // Vertical markers for Mean & Me & Mo
+      const drawMark = (val, col, lbl, yOff) => {
+        const px = padL + (val / 10) * plotW;
+        labCtx.strokeStyle = col; labCtx.lineWidth = 2.2; labCtx.setLineDash([5, 4]);
+        labCtx.beginPath(); labCtx.moveTo(px, padT); labCtx.lineTo(px, h - padB); labCtx.stroke();
+        labCtx.setLineDash([]);
+        labCtx.fillStyle = col; labCtx.font = 'bold 11px Inter, sans-serif';
+        labCtx.fillText(`${lbl}=${val.toFixed(2)}`, Math.min(w - 90, Math.max(padL + 4, px - 24)), padT + yOff);
+      };
+      drawMark(mean, '#34d399', 'x̄', 10);
+      drawMark(me, '#f472b6', 'Me', 24);
+      drawMark(mo, '#fbbf24', 'Mo', 38);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Cỡ mẫu n = <b>${n}</b> • Trung bình x̄ = <span class="text-emerald-300 font-bold">${mean.toFixed(2)}</span> • Trung vị M<sub>e</sub> = <span class="text-pink-300 font-bold">${me.toFixed(2)}</span> • Mốt M<sub>o</sub> = <span class="text-amber-300 font-bold">${mo.toFixed(2)}</span> • Q₁=${q1.toFixed(2)}, Q₃=${q3.toFixed(2)}`;
+      return;
+    }
+
+    if (preset2d === 'g11_parallel_proj') {
+      const ratio = Math.max(0.25, Math.min(3, Math.abs(a) || 1.5));
+      const tilt = (m * Math.PI) / 180;
+      const shear = Math.tan(Math.max(-1.0, Math.min(1.0, tilt))) * 0.55;
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+
+      // Upper plane (Q) and Lower projection plane (P)
+      const topY = cy - h * 0.22, botY = cy + h * 0.22;
+      // Plane (P) outline
+      labCtx.fillStyle = 'rgba(56,189,248,0.08)'; labCtx.strokeStyle = 'rgba(56,189,248,0.4)'; labCtx.lineWidth = 1.6;
+      labCtx.beginPath();
+      labCtx.moveTo(cx - 210, botY - 35); labCtx.lineTo(cx + 160, botY - 35);
+      labCtx.lineTo(cx + 220, botY + 55); labCtx.lineTo(cx - 150, botY + 55);
+      labCtx.closePath(); labCtx.fill(); labCtx.stroke();
+      labCtx.fillStyle = '#38bdf8'; labCtx.font = 'bold 12px Inter, sans-serif';
+      labCtx.fillText('(P) – Mặt phẳng chiếu', cx + 80, botY + 46);
+
+      // Original circle + segment ABC on upper plane
+      const rx = 70, ry = 28;
+      const sxOff = shear * (botY - topY);
+      // Circle -> Ellipse projection rays
+      labCtx.strokeStyle = 'rgba(251,191,36,0.35)'; labCtx.setLineDash([4, 4]); labCtx.lineWidth = 1.4;
+      [-rx, 0, rx].forEach((dx) => {
+        labCtx.beginPath(); labCtx.moveTo(cx - 80 + dx, topY); labCtx.lineTo(cx - 80 + dx + sxOff, botY); labCtx.stroke();
+      });
+      labCtx.setLineDash([]);
+
+      // Top circle (drawn as horizontal perspective ellipse)
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 2.6; labCtx.fillStyle = 'rgba(52,211,153,0.15)';
+      labCtx.beginPath(); labCtx.ellipse(cx - 80, topY, rx, ry, 0, 0, Math.PI * 2); labCtx.fill(); labCtx.stroke();
+      // Projected ellipse on (P)
+      labCtx.strokeStyle = '#fbbf24'; labCtx.lineWidth = 2.6; labCtx.fillStyle = 'rgba(251,191,36,0.16)';
+      labCtx.beginPath(); labCtx.ellipse(cx - 80 + sxOff, botY, rx * (1 + Math.abs(shear) * 0.25), ry * 0.85, shear * 0.25, 0, Math.PI * 2); labCtx.fill(); labCtx.stroke();
+
+      // Segment A-B-C preserving ratio AB/BC = ratio
+      const ax = cx + 40, cxP = cx + 170;
+      const tB = ratio / (1 + ratio);
+      const bx = ax + (cxP - ax) * tB;
+      // Rays
+      labCtx.strokeStyle = 'rgba(244,114,182,0.5)'; labCtx.setLineDash([4, 4]); labCtx.lineWidth = 1.5;
+      [ax, bx, cxP].forEach((x) => { labCtx.beginPath(); labCtx.moveTo(x, topY); labCtx.lineTo(x + sxOff, botY); labCtx.stroke(); });
+      labCtx.setLineDash([]);
+      // Top segment ABC
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 3;
+      labCtx.beginPath(); labCtx.moveTo(ax, topY); labCtx.lineTo(cxP, topY); labCtx.stroke();
+      // Projected segment A'B'C'
+      labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 3;
+      labCtx.beginPath(); labCtx.moveTo(ax + sxOff, botY); labCtx.lineTo(cxP + sxOff, botY); labCtx.stroke();
+      [[ax, 'A'], [bx, 'B'], [cxP, 'C']].forEach(([x, lb]) => {
+        labCtx.fillStyle = '#34d399'; labCtx.beginPath(); labCtx.arc(x, topY, 4.5, 0, Math.PI * 2); labCtx.fill();
+        labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 11px Inter, sans-serif'; labCtx.fillText(lb, x - 4, topY - 9);
+        labCtx.fillStyle = '#f472b6'; labCtx.beginPath(); labCtx.arc(x + sxOff, botY, 4.5, 0, Math.PI * 2); labCtx.fill();
+        labCtx.fillStyle = '#fbcfe8'; labCtx.fillText(lb + "'", x + sxOff - 5, botY + 17);
+      });
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Phép chiếu song song (góc nghiêng ${Math.round(m)}°): <span class="text-amber-300 font-bold">Đường tròn → Elip</span> • Bảo toàn thẳng hàng & tỉ số: <span class="text-pink-300 font-bold">A'B'/B'C' = AB/BC = ${ratio.toFixed(2)}</span>`;
+      return;
+    }
+
+    if (preset2d === 'g11_seq_limit') {
+      const u1 = Math.max(0.5, Math.abs(a) || 4);
+      const q = Math.max(-0.92, Math.min(0.92, b));
+      const nTerms = Math.max(3, Math.min(20, Math.round(Math.abs(m) || 10)));
+      const Sinf = u1 / (1 - q);
+      const partials = [];
+      let acc = 0;
+      for (let i = 0; i < nTerms; i++) { acc += u1 * Math.pow(q, i); partials.push(acc); }
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const padL = 56, padR = 28, padT = 34, padB = 42;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxY = Math.max(Math.abs(Sinf) * 1.25, ...partials.map(Math.abs), 2);
+      const mapX = (i) => padL + (i / Math.max(1, nTerms - 1)) * plotW;
+      const mapY = (v) => padT + plotH - ((v / maxY) * plotH * 0.92);
+
+      // Axes
+      labCtx.strokeStyle = '#64748b'; labCtx.lineWidth = 1.6;
+      labCtx.beginPath(); labCtx.moveTo(padL, padT); labCtx.lineTo(padL, h - padB); labCtx.lineTo(w - padR, h - padB); labCtx.stroke();
+      // Limit asymptote y = S
+      const yLim = mapY(Sinf);
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 2.2; labCtx.setLineDash([7, 5]);
+      labCtx.beginPath(); labCtx.moveTo(padL, yLim); labCtx.lineTo(w - padR, yLim); labCtx.stroke();
+      labCtx.setLineDash([]);
+      labCtx.fillStyle = '#34d399'; labCtx.font = 'bold 12px Inter, sans-serif';
+      labCtx.fillText(`Giới hạn S = u₁/(1−q) = ${Sinf.toFixed(3)}`, padL + 10, Math.max(padT + 14, yLim - 8));
+
+      // Partial sums S_n
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2.6;
+      labCtx.beginPath();
+      partials.forEach((v, i) => { const px = mapX(i), py = mapY(v); i === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py); });
+      labCtx.stroke();
+      partials.forEach((v, i) => {
+        const px = mapX(i), py = mapY(v);
+        labCtx.fillStyle = '#fbbf24'; labCtx.beginPath(); labCtx.arc(px, py, 4.5, 0, Math.PI * 2); labCtx.fill();
+        if (i % Math.max(1, Math.floor(nTerms / 8)) === 0 || i === nTerms - 1) {
+          labCtx.fillStyle = '#94a3b8'; labCtx.font = '10px Inter, sans-serif';
+          labCtx.fillText(`n=${i + 1}`, px - 10, h - padB + 16);
+        }
+      });
+      labCtx.restore();
+
+      const lastSn = partials[partials.length - 1];
+      $('lab-2d-info').innerHTML = `Cấp số nhân lùi vô hạn (|q|=${Math.abs(q).toFixed(2)}<1): Tổng riêng S<sub>${nTerms}</sub> = <span class="text-sky-300 font-bold">${lastSn.toFixed(4)}</span> → Giới hạn S = <span class="text-emerald-300 font-bold">${Sinf.toFixed(4)}</span> (sai lệch ${Math.abs(Sinf - lastSn).toFixed(4)})`;
+      return;
+    }
+
+    if (preset2d === 'g11_func_limit_cont') {
+      const fLeft = (x) => a * x + b;
+      const fRight = (x) => a * x + b + m; // jump = m
+      const yL = fLeft(x0), yR = fRight(x0);
+      const isCont = Math.abs(m) < 0.05;
+
+      labCtx.save();
+      // Left branch x <= x0
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      for (let px = 0; px <= toX(x0); px += 2) {
+        const x = (px - cx) / scale;
+        const py = toY(fLeft(x));
+        px === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Right branch x > x0
+      labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      let first = true;
+      for (let px = Math.ceil(toX(x0)); px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const py = toY(fRight(x));
+        if (first) { labCtx.moveTo(px, py); first = false; } else labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Vertical line x = x0
+      labCtx.strokeStyle = 'rgba(251,191,36,0.45)'; labCtx.setLineDash([5, 4]); labCtx.lineWidth = 1.6;
+      labCtx.beginPath(); labCtx.moveTo(toX(x0), 0); labCtx.lineTo(toX(x0), h); labCtx.stroke();
+      labCtx.setLineDash([]);
+      // Filled dot at left limit, hollow dot at right limit if discontinuous
+      labCtx.fillStyle = isCont ? '#34d399' : '#38bdf8';
+      labCtx.beginPath(); labCtx.arc(toX(x0), toY(yL), 6, 0, Math.PI * 2); labCtx.fill();
+      if (!isCont) {
+        labCtx.fillStyle = '#090f1d'; labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 2.5;
+        labCtx.beginPath(); labCtx.arc(toX(x0), toY(yR), 6, 0, Math.PI * 2); labCtx.fill(); labCtx.stroke();
+      }
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `lim<sub>x→x₀⁻</sub> f(x) = <span class="text-sky-300 font-bold">${yL.toFixed(2)}</span> • lim<sub>x→x₀⁺</sub> f(x) = <span class="text-pink-300 font-bold">${yR.toFixed(2)}</span> • Kết luận: ${isCont ? '<span class="text-emerald-300 font-bold">Hàm số LIÊN TỤC tại x₀ (m = 0)</span>' : '<span class="text-rose-300 font-bold">GIÁN ĐOẠN tại x₀ (kéo m → 0 để nối liền!)</span>'}`;
+      return;
+    }
+
+    if (preset2d === 'g11_exp_log_eq') {
+      const base = Math.max(0.15, Math.abs(a) === 1 ? 2 : Math.abs(a));
+      const bv = Math.max(0.15, b);
+      const xSol = Math.log(bv) / Math.log(base);
+
+      labCtx.save();
+      // Highlight solution region on Ox for a^x >= b
+      const solPx = toX(xSol);
+      labCtx.fillStyle = 'rgba(52,211,153,0.14)';
+      if (base > 1) labCtx.fillRect(solPx, 0, w - solPx, h);
+      else labCtx.fillRect(0, 0, solPx, h);
+      // Curve y = a^x
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      let started = false;
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const py = toY(Math.pow(base, x));
+        if (py < -50 || py > h + 50 || !Number.isFinite(py)) { started = false; continue; }
+        if (!started) { labCtx.moveTo(px, py); started = true; } else labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Line y = b
+      labCtx.strokeStyle = '#f59e0b'; labCtx.lineWidth = 2.2; labCtx.setLineDash([6, 4]);
+      labCtx.beginPath(); labCtx.moveTo(0, toY(bv)); labCtx.lineTo(w, toY(bv)); labCtx.stroke();
+      // Drop vertical to xSol
+      labCtx.strokeStyle = '#34d399';
+      labCtx.beginPath(); labCtx.moveTo(solPx, toY(bv)); labCtx.lineTo(solPx, cy); labCtx.stroke();
+      labCtx.setLineDash([]);
+      labCtx.fillStyle = '#34d399'; labCtx.beginPath(); labCtx.arc(solPx, toY(bv), 6, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 11.5px Inter, sans-serif';
+      labCtx.fillText(`x₀ = ${xSol.toFixed(2)}`, solPx + 6, cy + 16);
+      labCtx.restore();
+
+      const ineqTxt = base > 1
+        ? `Cơ số a = ${base.toFixed(2)} > 1 (giữ nguyên chiều): <span class="text-emerald-300 font-bold">x ≥ ${xSol.toFixed(2)}</span>`
+        : `Cơ số 0 < a = ${base.toFixed(2)} < 1 (ĐỔI CHIỀU BPT!): <span class="text-rose-300 font-bold">x ≤ ${xSol.toFixed(2)}</span>`;
+      $('lab-2d-info').innerHTML = `Nghiệm PT ${base.toFixed(2)}<sup>x</sup> = ${bv.toFixed(2)} là <b>x = ${xSol.toFixed(2)}</b> • Nghiệm BPT ≥ b: ${ineqTxt}`;
+      return;
+    }
+
+    if (preset2d === 'g11_dihedral') {
+      const phiDeg = Math.max(5, Math.min(175, Math.round(m)));
+      const phi = phiDeg * Math.PI / 180;
+      const len = Math.min(w, h) * 0.32;
+      const ox = cx - 30, oy = cy + 35;
+      // Spine edge a going up-right in perspective
+      const ex = 85, ey = -55;
+      const p1x = ox + len, p1y = oy; // ray Ox on plane (P)
+      const q1x = ox + Math.cos(phi) * len, q1y = oy - Math.sin(phi) * len; // ray Oy on plane (Q)
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      // Half-plane (P)
+      labCtx.fillStyle = 'rgba(56,189,248,0.22)'; labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2;
+      labCtx.beginPath();
+      labCtx.moveTo(ox, oy); labCtx.lineTo(p1x, p1y); labCtx.lineTo(p1x + ex, p1y + ey); labCtx.lineTo(ox + ex, oy + ey);
+      labCtx.closePath(); labCtx.fill(); labCtx.stroke();
+      // Half-plane (Q)
+      labCtx.fillStyle = 'rgba(244,114,182,0.22)'; labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 2;
+      labCtx.beginPath();
+      labCtx.moveTo(ox, oy); labCtx.lineTo(q1x, q1y); labCtx.lineTo(q1x + ex, q1y + ey); labCtx.lineTo(ox + ex, oy + ey);
+      labCtx.closePath(); labCtx.fill(); labCtx.stroke();
+      // Common edge a
+      labCtx.strokeStyle = '#fbbf24'; labCtx.lineWidth = 3.5;
+      labCtx.beginPath(); labCtx.moveTo(ox - ex * 0.25, oy - ey * 0.25); labCtx.lineTo(ox + ex * 1.25, oy + ey * 1.25); labCtx.stroke();
+      // Dihedral plane angle xOy arc
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 3;
+      labCtx.beginPath(); labCtx.arc(ox, oy, len * 0.32, 0, -phi, true); labCtx.stroke();
+      labCtx.fillStyle = '#34d399'; labCtx.font = 'bold 14px Inter, sans-serif';
+      labCtx.fillText(`φ = ${phiDeg}°`, ox + Math.cos(phi / 2) * len * 0.42 - 14, oy - Math.sin(phi / 2) * len * 0.42 + 5);
+      labCtx.fillStyle = '#38bdf8'; labCtx.fillText('(P)', p1x + ex * 0.5 - 10, p1y + ey * 0.5 + 16);
+      labCtx.fillStyle = '#f472b6'; labCtx.fillText('(Q)', q1x + ex * 0.5 - 10, q1y + ey * 0.5 - 8);
+      labCtx.fillStyle = '#fbbf24'; labCtx.fillText('cạnh a', ox + ex * 1.15, oy + ey * 1.15 - 6);
+      labCtx.restore();
+
+      const kind = phiDeg === 90 ? 'Hai mặt phẳng VUÔNG GÓC (P) ⊥ (Q)!' : (phiDeg < 90 ? 'Góc nhị diện nhọn' : 'Góc nhị diện tù');
+      $('lab-2d-info').innerHTML = `Góc phẳng nhị diện [P, a, Q]: <span class="text-emerald-300 font-bold">φ = ${phiDeg}°</span> • ${kind} • Góc giữa 2 mp ((P),(Q)) = <span class="text-amber-300 font-bold">${Math.min(phiDeg, 180 - phiDeg)}°</span>`;
+      return;
+    }
+
+    if (preset2d === 'g11_solid_vol') {
+      const S = Math.max(2, Math.abs(a) || 12);
+      const Sp = Math.max(0.5, Math.min(S, Math.abs(b) || 3));
+      const H = Math.max(1, Math.abs(m) || 6);
+      const vPrism = S * H;
+      const vPyr = (S * H) / 3;
+      const vFrust = (H / 3) * (S + Sp + Math.sqrt(S * Sp));
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const colW = w / 3;
+      const baseY = h * 0.76, maxH = h * 0.46;
+      const hh = Math.min(maxH, (H / 10) * maxH + 35);
+      const bw = Math.min(colW * 0.52, 95);
+      const topRatio = Math.sqrt(Sp / S);
+
+      const drawBox = (idx, title, vol, col, mode) => {
+        const mx = colW * idx + colW / 2;
+        const topY = baseY - hh;
+        labCtx.fillStyle = col.replace('1)', '0.22)'); labCtx.strokeStyle = col; labCtx.lineWidth = 2.4;
+        labCtx.beginPath();
+        if (mode === 'prism') {
+          labCtx.rect(mx - bw / 2, topY, bw, hh);
+        } else if (mode === 'pyr') {
+          labCtx.moveTo(mx, topY); labCtx.lineTo(mx - bw / 2, baseY); labCtx.lineTo(mx + bw / 2, baseY); labCtx.closePath();
+        } else {
+          const tw = bw * topRatio;
+          labCtx.moveTo(mx - tw / 2, topY); labCtx.lineTo(mx + tw / 2, topY); labCtx.lineTo(mx + bw / 2, baseY); labCtx.lineTo(mx - bw / 2, baseY); labCtx.closePath();
+        }
+        labCtx.fill(); labCtx.stroke();
+        // Height dashed line
+        labCtx.strokeStyle = '#fbbf24'; labCtx.setLineDash([4, 4]); labCtx.lineWidth = 1.6;
+        labCtx.beginPath(); labCtx.moveTo(mx, topY); labCtx.lineTo(mx, baseY); labCtx.stroke();
+        labCtx.setLineDash([]);
+        labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 12px Inter, sans-serif'; labCtx.textAlign = 'center';
+        labCtx.fillText(title, mx, baseY + 22);
+        labCtx.fillStyle = col; labCtx.font = 'bold 13px Inter, sans-serif';
+        labCtx.fillText(`V = ${vol.toFixed(1)}`, mx, topY - 12);
+      };
+      drawBox(0, 'Lăng trụ (S·h)', vPrism, 'rgba(56,189,248,1)', 'prism');
+      drawBox(1, 'Hình chóp (⅓ S·h)', vPyr, 'rgba(52,211,153,1)', 'pyr');
+      drawBox(2, 'Chóp cụt đều', vFrust, 'rgba(244,114,182,1)', 'frust');
+      labCtx.textAlign = 'left';
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Đáy S = ${S.toFixed(1)}, S' = ${Sp.toFixed(1)}, cao h = ${H.toFixed(1)} • V<sub>lăng trụ</sub> = <span class="text-sky-300 font-bold">${vPrism.toFixed(1)}</span> • V<sub>chóp</sub> = <span class="text-emerald-300 font-bold">${vPyr.toFixed(1)}</span> • V<sub>chóp cụt</sub> = <span class="text-pink-300 font-bold">${vFrust.toFixed(1)}</span>`;
+      return;
+    }
+
+    if (preset2d === 'g11_prob_rules') {
+      const pA = Math.max(0.05, Math.min(0.95, Math.abs(a)));
+      const pB = Math.max(0.05, Math.min(0.95, Math.abs(b)));
+      const pAB = Math.max(0, Math.min(pA, pB, Math.abs(c)));
+      const pUnion = Math.min(1, pA + pB - pAB);
+      const pIndep = pA * pB;
+      const isDisjoint = pAB < 0.005;
+      const isIndep = Math.abs(pAB - pIndep) < 0.015;
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const rad = Math.min(w, h) * 0.27;
+      const sep = isDisjoint ? rad * 1.12 : rad * 0.58;
+      const ax = cx - sep, bx = cx + sep;
+      labCtx.strokeStyle = 'rgba(148,163,184,0.3)'; labCtx.lineWidth = 1.5;
+      labCtx.strokeRect(cx - rad * 2.35, cy - rad * 1.25, rad * 4.7, rad * 2.5);
+      labCtx.fillStyle = 'rgba(56,189,248,0.28)'; labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2.6;
+      labCtx.beginPath(); labCtx.arc(ax, cy, rad, 0, Math.PI * 2); labCtx.fill(); labCtx.stroke();
+      labCtx.fillStyle = 'rgba(244,114,182,0.28)'; labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 2.6;
+      labCtx.beginPath(); labCtx.arc(bx, cy, rad, 0, Math.PI * 2); labCtx.fill(); labCtx.stroke();
+
+      labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 13px Inter, sans-serif'; labCtx.textAlign = 'center';
+      labCtx.fillText(`A (${pA.toFixed(2)})`, ax - rad * 0.32, cy - 4);
+      labCtx.fillText(`B (${pB.toFixed(2)})`, bx + rad * 0.32, cy - 4);
+      labCtx.fillStyle = '#fde047';
+      labCtx.fillText(`AB: ${pAB.toFixed(2)}`, cx, cy + 8);
+      labCtx.fillStyle = '#94a3b8'; labCtx.font = '11px Inter, sans-serif';
+      labCtx.fillText(`Ngoài A∪B: ${(1 - pUnion).toFixed(2)}`, cx, cy + rad * 1.1);
+      labCtx.textAlign = 'left';
+      labCtx.restore();
+
+      const status = isDisjoint ? '<span class="text-amber-300 font-bold">Xung khắc (P(AB)=0)</span>' : (isIndep ? '<span class="text-emerald-300 font-bold">ĐỘC LẬP (P(AB) ≈ P(A)·P(B))</span>' : `Không độc lập (P(A)·P(B) = ${pIndep.toFixed(3)})`);
+      $('lab-2d-info').innerHTML = `P(A∪B) = <span class="text-sky-300 font-bold">${pUnion.toFixed(3)}</span> • ${status}`;
+      return;
+    }
+
+    if (preset2d === 'g11_deriv_kinematics') {
+      const s = (t) => a * t * t * t + b * t * t + c * t;
+      const v = (t) => 3 * a * t * t + 2 * b * t + c;
+      const acc = (t) => 6 * a * t + 2 * b;
+      const t0 = Math.max(-4, Math.min(5, x0));
+
+      labCtx.save();
+      const drawCurve = (fn, col, dash = []) => {
+        labCtx.strokeStyle = col; labCtx.lineWidth = 2.6; labCtx.setLineDash(dash);
+        labCtx.beginPath();
+        let started = false;
+        for (let px = 0; px <= w; px += 2) {
+          const t = (px - cx) / scale;
+          const py = toY(fn(t));
+          if (py < -60 || py > h + 60) { started = false; continue; }
+          if (!started) { labCtx.moveTo(px, py); started = true; } else labCtx.lineTo(px, py);
+        }
+        labCtx.stroke();
+        labCtx.setLineDash([]);
+      };
+      drawCurve(s, '#38bdf8');
+      drawCurve(v, '#34d399', [6, 4]);
+      drawCurve(acc, '#f472b6', [3, 3]);
+      // Vertical line t = t0
+      labCtx.strokeStyle = '#fbbf24'; labCtx.lineWidth = 1.6; labCtx.setLineDash([4, 4]);
+      labCtx.beginPath(); labCtx.moveTo(toX(t0), 0); labCtx.lineTo(toX(t0), h); labCtx.stroke();
+      labCtx.setLineDash([]);
+      [[s(t0), '#38bdf8'], [v(t0), '#34d399'], [acc(t0), '#f472b6']].forEach(([val, col]) => {
+        if (Math.abs(val) < 12) { labCtx.fillStyle = col; labCtx.beginPath(); labCtx.arc(toX(t0), toY(val), 5.5, 0, Math.PI * 2); labCtx.fill(); }
+      });
+      labCtx.fillStyle = '#38bdf8'; labCtx.font = 'bold 11px Inter, sans-serif'; labCtx.fillText('— s(t) Quãng đường', 14, 22);
+      labCtx.fillStyle = '#34d399'; labCtx.fillText('-- v(t) = s\'(t) Vận tốc', 14, 38);
+      labCtx.fillStyle = '#f472b6'; labCtx.fillText('·· a(t) = s\'\'(t) Gia tốc', 14, 54);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Tại t₀ = <b>${t0.toFixed(1)}s</b>: Quãng đường s = <span class="text-sky-300 font-bold">${s(t0).toFixed(2)}m</span> • Vận tốc v = <span class="text-emerald-300 font-bold">${v(t0).toFixed(2)}m/s</span> • Gia tốc a = <span class="text-pink-300 font-bold">${acc(t0).toFixed(2)}m/s²</span>`;
+      return;
+    }
+
+    if (preset2d === 'g11_exp_realworld') {
+      const A0 = Math.max(10, Math.abs(a) || 100);
+      const T = Math.max(1, Math.abs(b) || 5.73); // thousand years
+      const tCur = Math.max(0, Math.abs(m) || 11.46);
+      const tMax = Math.max(T * 4, tCur * 1.25);
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const padL = 56, padR = 28, padT = 32, padB = 44;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const mapX = (t) => padL + (t / tMax) * plotW;
+      const mapY = (val) => padT + plotH - (val / (A0 * 1.08)) * plotH;
+
+      labCtx.strokeStyle = '#64748b'; labCtx.lineWidth = 1.6;
+      labCtx.beginPath(); labCtx.moveTo(padL, padT); labCtx.lineTo(padL, h - padB); labCtx.lineTo(w - padR, h - padB); labCtx.stroke();
+
+      // Half-life grid lines
+      for (let k = 1; k <= 3; k++) {
+        const yk = mapY(A0 / Math.pow(2, k)), xk = mapX(T * k);
+        labCtx.strokeStyle = 'rgba(148,163,184,0.25)'; labCtx.setLineDash([4, 4]); labCtx.lineWidth = 1;
+        labCtx.beginPath(); labCtx.moveTo(padL, yk); labCtx.lineTo(xk, yk); labCtx.lineTo(xk, h - padB); labCtx.stroke();
+        labCtx.setLineDash([]);
+        labCtx.fillStyle = '#94a3b8'; labCtx.font = '10px Inter, sans-serif';
+        labCtx.fillText(`${k}T`, xk - 6, h - padB + 15);
+      }
+      // Decay curve
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      for (let i = 0; i <= 150; i++) {
+        const t = (i / 150) * tMax;
+        const val = A0 * Math.pow(0.5, t / T);
+        const px = mapX(t), py = mapY(val);
+        i === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Current point
+      const curVal = A0 * Math.pow(0.5, tCur / T);
+      const cpx = mapX(tCur), cpy = mapY(curVal);
+      labCtx.fillStyle = '#fbbf24'; labCtx.beginPath(); labCtx.arc(cpx, cpy, 6.5, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#fde68a'; labCtx.font = 'bold 11.5px Inter, sans-serif';
+      labCtx.fillText(`t=${tCur.toFixed(1)} → ${curVal.toFixed(1)}%`, Math.min(w - 135, cpx + 8), cpy - 8);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Chu kì bán rã T = <b>${T.toFixed(2)}</b> (nghìn năm) • Sau t = <span class="text-amber-300 font-bold">${tCur.toFixed(2)}</span> nghìn năm: còn lại <span class="text-sky-300 font-bold">${curVal.toFixed(2)}</span> / ${A0} (${((curVal / A0) * 100).toFixed(1)}%)`;
+      return;
+    }
+
+    if (preset2d === 'g11_deriv_secant') {
+      const f = (x) => a * x * x + b * x + c;
+      const fp = (x) => 2 * a * x + b;
+      const dx = Math.abs(m) < 0.05 ? (m >= 0 ? 0.05 : -0.05) : m;
+      const x1 = x0 + dx;
+      const y0 = f(x0), y1 = f(x1);
+      const kSec = (y1 - y0) / (x1 - x0);
+      const kTan = fp(x0);
+
+      labCtx.save();
+      // Curve
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const py = toY(f(x));
+        px === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Tangent at x0 (emerald dashed)
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 2.2; labCtx.setLineDash([6, 4]);
+      labCtx.beginPath();
+      labCtx.moveTo(toX(x0 - 8), toY(y0 - 8 * kTan));
+      labCtx.lineTo(toX(x0 + 8), toY(y0 + 8 * kTan));
+      labCtx.stroke();
+      labCtx.setLineDash([]);
+      // Secant M0M (amber solid)
+      labCtx.strokeStyle = '#f59e0b'; labCtx.lineWidth = 2.6;
+      labCtx.beginPath();
+      labCtx.moveTo(toX(x0 - 8), toY(y0 - 8 * kSec));
+      labCtx.lineTo(toX(x0 + 8), toY(y0 + 8 * kSec));
+      labCtx.stroke();
+      // Points M0 and M
+      labCtx.fillStyle = '#34d399'; labCtx.beginPath(); labCtx.arc(toX(x0), toY(y0), 6, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#f59e0b'; labCtx.beginPath(); labCtx.arc(toX(x1), toY(y1), 6, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 11px Inter, sans-serif';
+      labCtx.fillText(`M₀(${x0.toFixed(1)}; ${y0.toFixed(1)})`, toX(x0) + 8, toY(y0) - 8);
+      labCtx.fillText(`M(${x1.toFixed(1)}; ${y1.toFixed(1)})`, toX(x1) + 8, toY(y1) + 14);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Hệ số góc cát tuyến Δy/Δx = <span class="text-amber-300 font-bold">${kSec.toFixed(3)}</span> • Đạo hàm (tiếp tuyến) f'(${x0.toFixed(1)}) = <span class="text-emerald-300 font-bold">${kTan.toFixed(3)}</span> • Kéo Δx → 0 để cát tuyến trùng tiếp tuyến!`;
+      return;
+    }
+
+    if (preset2d === 'g12_oblique_asymptote') {
+      const f = (x) => a * x + b + c / (x - m);
+      labCtx.save();
+      // Vertical asymptote x = m
+      labCtx.strokeStyle = '#f43f5e'; labCtx.lineWidth = 2; labCtx.setLineDash([6, 5]);
+      labCtx.beginPath(); labCtx.moveTo(toX(m), 0); labCtx.lineTo(toX(m), h); labCtx.stroke();
+      // Oblique asymptote y = ax + b
+      labCtx.strokeStyle = '#f59e0b'; labCtx.lineWidth = 2;
+      labCtx.beginPath(); labCtx.moveTo(toX(-10), toY(a * -10 + b)); labCtx.lineTo(toX(10), toY(a * 10 + b)); labCtx.stroke();
+      labCtx.setLineDash([]);
+      // Center of symmetry I(m, am + b)
+      const iy = a * m + b;
+      labCtx.fillStyle = '#fbbf24'; labCtx.beginPath(); labCtx.arc(toX(m), toY(iy), 5.5, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#fde68a'; labCtx.font = 'bold 11px Inter, sans-serif';
+      labCtx.fillText(`I(${m.toFixed(1)}; ${iy.toFixed(1)})`, toX(m) + 8, toY(iy) - 8);
+      // Curve
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      let started = false;
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        if (Math.abs(x - m) < 0.08) { started = false; continue; }
+        const py = toY(f(x));
+        if (py < -80 || py > h + 80 || !Number.isFinite(py)) { started = false; continue; }
+        if (!started) { labCtx.moveTo(px, py); started = true; } else labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `TCĐ: <span class="text-rose-300 font-bold">x = ${m.toFixed(1)}</span> • TCX: <span class="text-amber-300 font-bold">y = ${a}x ${b >= 0 ? '+' : ''}${b}</span> • Tâm đối xứng <span class="text-sky-300 font-bold">I(${m.toFixed(1)}; ${iy.toFixed(1)})</span>`;
+      return;
+    }
+
+    if (preset2d === 'g12_minmax_seg') {
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      const f = (x) => 0.35 * (x * x * x - 3 * x) + m;
+      // Full curve (faded)
+      labCtx.save();
+      labCtx.strokeStyle = 'rgba(148,163,184,0.35)'; labCtx.lineWidth = 2;
+      labCtx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const py = toY(f(x));
+        px === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Shaded interval [lo; hi]
+      labCtx.fillStyle = 'rgba(56,189,248,0.1)';
+      labCtx.fillRect(toX(lo), 0, toX(hi) - toX(lo), h);
+      labCtx.strokeStyle = 'rgba(56,189,248,0.5)'; labCtx.setLineDash([5, 4]); labCtx.lineWidth = 1.5;
+      labCtx.beginPath(); labCtx.moveTo(toX(lo), 0); labCtx.lineTo(toX(lo), h); labCtx.moveTo(toX(hi), 0); labCtx.lineTo(toX(hi), h); labCtx.stroke();
+      labCtx.setLineDash([]);
+      // Active curve on [lo; hi]
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3.5;
+      labCtx.beginPath();
+      let maxV = -Infinity, maxX = lo, minV = Infinity, minX = lo;
+      const steps = 160;
+      for (let i = 0; i <= steps; i++) {
+        const x = lo + (i / steps) * (hi - lo);
+        const y = f(x);
+        if (y > maxV) { maxV = y; maxX = x; }
+        if (y < minV) { minV = y; minX = x; }
+        const px = toX(x), py = toY(y);
+        i === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Max & Min markers
+      labCtx.fillStyle = '#f43f5e'; labCtx.beginPath(); labCtx.arc(toX(maxX), toY(maxV), 7, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#fda4af'; labCtx.font = 'bold 12px Inter, sans-serif';
+      labCtx.fillText(`MAX (${maxX.toFixed(2)}; ${maxV.toFixed(2)})`, toX(maxX) + 9, toY(maxV) - 8);
+      labCtx.fillStyle = '#34d399'; labCtx.beginPath(); labCtx.arc(toX(minX), toY(minV), 7, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#6ee7b7';
+      labCtx.fillText(`MIN (${minX.toFixed(2)}; ${minV.toFixed(2)})`, toX(minX) + 9, toY(minV) + 15);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Trên đoạn [${lo.toFixed(1)}; ${hi.toFixed(1)}]: <span class="text-rose-300 font-bold">GTLN = ${maxV.toFixed(2)}</span> (tại x = ${maxX.toFixed(2)}) • <span class="text-emerald-300 font-bold">GTNN = ${minV.toFixed(2)}</span> (tại x = ${minX.toFixed(2)})`;
+      return;
+    }
+
+    if (preset2d === 'g12_opt_box') {
+      const L = Math.max(4, Math.abs(a) || 12);
+      const W = Math.max(4, Math.abs(b) || 8);
+      const xLim = Math.min(L, W) / 2;
+      const xCur = Math.max(0.1, Math.min(xLim - 0.1, Math.abs(m) || 1.5));
+      const V = (x) => x * (L - 2 * x) * (W - 2 * x);
+      // Optimal x: 12x^2 - 4(L+W)x + LW = 0
+      const disc = 16 * (L + W) * (L + W) - 48 * L * W;
+      const xOpt = (4 * (L + W) - Math.sqrt(Math.max(0, disc))) / 24;
+      const vOpt = V(xOpt), vCur = V(xCur);
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      // Left half: Sheet with 4 cut corners
+      const leftW = w * 0.44;
+      const scBox = Math.min((leftW - 50) / L, (h - 90) / W);
+      const bx0 = (leftW - L * scBox) / 2, by0 = (h - W * scBox) / 2;
+      const cw = xCur * scBox;
+      labCtx.fillStyle = 'rgba(56,189,248,0.22)'; labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2;
+      labCtx.fillRect(bx0, by0, L * scBox, W * scBox);
+      labCtx.strokeRect(bx0, by0, L * scBox, W * scBox);
+      // 4 cut corners (red)
+      labCtx.fillStyle = 'rgba(244,63,94,0.45)'; labCtx.strokeStyle = '#fb7185'; labCtx.lineWidth = 1.6;
+      [[bx0, by0], [bx0 + L * scBox - cw, by0], [bx0, by0 + W * scBox - cw], [bx0 + L * scBox - cw, by0 + W * scBox - cw]].forEach(([rx, ry]) => {
+        labCtx.fillRect(rx, ry, cw, cw); labCtx.strokeRect(rx, ry, cw, cw);
+      });
+      // Inner fold lines
+      labCtx.strokeStyle = '#fbbf24'; labCtx.setLineDash([4, 4]); labCtx.lineWidth = 1.5;
+      labCtx.strokeRect(bx0 + cw, by0 + cw, (L - 2 * xCur) * scBox, (W - 2 * xCur) * scBox);
+      labCtx.setLineDash([]);
+      labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 11.5px Inter, sans-serif';
+      labCtx.fillText(`Tấm bìa ${L.toFixed(0)}×${W.toFixed(0)} • Cắt x = ${xCur.toFixed(2)}`, bx0, by0 - 10);
+
+      // Right half: V(x) graph
+      const gx0 = w * 0.50, gx1 = w - 26, gy0 = 36, gy1 = h - 42;
+      const gw = gx1 - gx0, gh = gy1 - gy0;
+      const mapX = (x) => gx0 + (x / xLim) * gw;
+      const mapY = (v) => gy1 - (v / (vOpt * 1.15)) * gh;
+      labCtx.strokeStyle = '#64748b'; labCtx.lineWidth = 1.5;
+      labCtx.beginPath(); labCtx.moveTo(gx0, gy0); labCtx.lineTo(gx0, gy1); labCtx.lineTo(gx1, gy1); labCtx.stroke();
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 2.8;
+      labCtx.beginPath();
+      for (let i = 0; i <= 120; i++) {
+        const x = (i / 120) * xLim;
+        const px = mapX(x), py = mapY(V(x));
+        i === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Opt point & Current point
+      labCtx.fillStyle = '#f43f5e'; labCtx.beginPath(); labCtx.arc(mapX(xOpt), mapY(vOpt), 6, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#fda4af'; labCtx.font = 'bold 11px Inter, sans-serif';
+      labCtx.fillText(`Max V=${vOpt.toFixed(1)} (x=${xOpt.toFixed(2)})`, Math.min(gx1 - 135, mapX(xOpt) + 6), mapY(vOpt) - 8);
+      labCtx.fillStyle = '#fbbf24'; labCtx.beginPath(); labCtx.arc(mapX(xCur), mapY(vCur), 6.5, 0, Math.PI * 2); labCtx.fill();
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Cạnh cắt x = <span class="text-amber-300 font-bold">${xCur.toFixed(2)}</span> → Thể tích V = <span class="text-sky-300 font-bold">${vCur.toFixed(2)}</span> • Tối ưu: <span class="text-emerald-300 font-bold">V<sub>max</sub> = ${vOpt.toFixed(2)}</span> tại x = <b>${xOpt.toFixed(2)}</b>`;
+      return;
+    }
+
+    if (preset2d === 'g12_vec_box_3d') {
+      const vx = a, vy = b, vz = c;
+      const sc3 = Math.min(w, h) * 0.068;
+      const proj = (x, y, z) => [cx + (y - x * 0.45) * sc3, cy - (z - x * 0.32) * sc3];
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      // Oxyz axes
+      const O = proj(0, 0, 0);
+      const axX = proj(6, 0, 0), axY = proj(0, 6, 0), axZ = proj(0, 0, 5.5);
+      drawLabArrow(labCtx, O[0], O[1], axX[0], axX[1], '#64748b', 1.6, 'Ox');
+      drawLabArrow(labCtx, O[0], O[1], axY[0], axY[1], '#64748b', 1.6, 'Oy');
+      drawLabArrow(labCtx, O[0], O[1], axZ[0], axZ[1], '#64748b', 1.6, 'Oz');
+
+      // Box vertices
+      const P = (x, y, z) => proj(x, y, z);
+      const A = P(vx, 0, 0), B = P(0, vy, 0), C = P(0, 0, vz);
+      const AB = P(vx, vy, 0), AC = P(vx, 0, vz), BC = P(0, vy, vz), ABC = P(vx, vy, vz);
+      // Dashed box edges
+      labCtx.strokeStyle = 'rgba(148,163,184,0.45)'; labCtx.setLineDash([4, 4]); labCtx.lineWidth = 1.4;
+      [[A, AB], [B, AB], [A, AC], [C, AC], [B, BC], [C, BC], [AB, ABC], [AC, ABC], [BC, ABC]].forEach(([p1, p2]) => {
+        labCtx.beginPath(); labCtx.moveTo(p1[0], p1[1]); labCtx.lineTo(p2[0], p2[1]); labCtx.stroke();
+      });
+      labCtx.setLineDash([]);
+      // 3 component vectors + diagonal resultant
+      drawLabArrow(labCtx, O[0], O[1], A[0], A[1], '#38bdf8', 2.6, `x=${vx.toFixed(1)}`);
+      drawLabArrow(labCtx, O[0], O[1], B[0], B[1], '#34d399', 2.6, `y=${vy.toFixed(1)}`);
+      drawLabArrow(labCtx, O[0], O[1], C[0], C[1], '#f472b6', 2.6, `z=${vz.toFixed(1)}`);
+      drawLabArrow(labCtx, O[0], O[1], ABC[0], ABC[1], '#fbbf24', 3.4, `AC'(${vx.toFixed(1)};${vy.toFixed(1)};${vz.toFixed(1)})`);
+      labCtx.restore();
+
+      const len = Math.hypot(vx, vy, vz);
+      $('lab-2d-info').innerHTML = `Quy tắc hình hộp: <span class="text-amber-300 font-bold">AC' = (${vx.toFixed(1)}; ${vy.toFixed(1)}; ${vz.toFixed(1)})</span> • Độ dài |AC'| = <span class="text-sky-300 font-bold">${len.toFixed(3)}</span> • cos(AC', Oz) = ${(len > 1e-6 ? vz / len : 0).toFixed(3)}`;
+      return;
+    }
+
+    if (preset2d === 'g12_disp_stats') {
+      const freqs = [Math.max(0, Math.round(Math.abs(a))), Math.max(0, Math.round(Math.abs(b))), Math.max(0, Math.round(Math.abs(c))), Math.max(0, Math.round(Math.abs(m))), Math.max(0, Math.round(Math.abs(x0)))];
+      const edges = [0, 2, 4, 6, 8, 10];
+      const hCls = 2;
+      const n = freqs.reduce((s, v) => s + v, 0) || 1;
+      const mids = [1, 3, 5, 7, 9];
+      const mean = freqs.reduce((s, f, i) => s + f * mids[i], 0) / n;
+      const varPop = freqs.reduce((s, f, i) => s + f * Math.pow(mids[i] - mean, 2), 0) / n;
+      const sd = Math.sqrt(varPop);
+      const getQ = (p) => {
+        const target = p * n; let cf = 0;
+        for (let i = 0; i < freqs.length; i++) {
+          if (cf + freqs[i] >= target && freqs[i] > 0) return edges[i] + ((target - cf) / freqs[i]) * hCls;
+          cf += freqs[i];
+        }
+        return 10;
+      };
+      const q1 = getQ(0.25), q3 = getQ(0.75), iqr = q3 - q1;
+      const R = 10 - 0;
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const padL = 52, padR = 26, padT = 36, padB = 46;
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const maxF = Math.max(5, ...freqs);
+      const barW = plotW / 5;
+      // Shaded ±s band around mean
+      const xL = padL + (Math.max(0, mean - sd) / 10) * plotW;
+      const xR = padL + (Math.min(10, mean + sd) / 10) * plotW;
+      labCtx.fillStyle = 'rgba(244,114,182,0.16)';
+      labCtx.fillRect(xL, padT, xR - xL, plotH);
+
+      labCtx.strokeStyle = '#64748b'; labCtx.lineWidth = 1.6;
+      labCtx.beginPath(); labCtx.moveTo(padL, padT); labCtx.lineTo(padL, h - padB); labCtx.lineTo(w - padR, h - padB); labCtx.stroke();
+      freqs.forEach((f, i) => {
+        const bh = (f / maxF) * (plotH * 0.88);
+        const bx = padL + i * barW + 4, by = h - padB - bh;
+        labCtx.fillStyle = 'rgba(56,189,248,0.42)'; labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2;
+        labCtx.fillRect(bx, by, barW - 8, bh); labCtx.strokeRect(bx, by, barW - 8, bh);
+        labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 12px Inter, sans-serif';
+        labCtx.fillText(String(f), bx + (barW - 8) / 2 - 5, by - 7);
+        labCtx.fillStyle = '#94a3b8'; labCtx.font = '11px Inter, sans-serif';
+        labCtx.fillText(`[${edges[i]}; ${edges[i + 1]})`, bx + (barW - 8) / 2 - 18, h - padB + 18);
+      });
+      // Mean vertical line
+      const xm = padL + (mean / 10) * plotW;
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 2.4; labCtx.setLineDash([5, 4]);
+      labCtx.beginPath(); labCtx.moveTo(xm, padT); labCtx.lineTo(xm, h - padB); labCtx.stroke();
+      labCtx.setLineDash([]);
+      labCtx.fillStyle = '#f472b6'; labCtx.font = 'bold 11.5px Inter, sans-serif';
+      labCtx.fillText(`Vùng x̄ ± s = [${(mean - sd).toFixed(2)}; ${(mean + sd).toFixed(2)}]`, padL + 8, 22);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `R = ${R} • Δ<sub>Q</sub> = <span class="text-amber-300 font-bold">${iqr.toFixed(2)}</span> • Phương sai s² = <span class="text-sky-300 font-bold">${varPop.toFixed(2)}</span> • Độ lệch chuẩn s = <span class="text-pink-300 font-bold">${sd.toFixed(2)}</span> • CV = ${((sd / Math.max(0.01, mean)) * 100).toFixed(1)}%`;
+      return;
+    }
+
+    if (preset2d === 'g12_antideriv') {
+      const f = (x) => a * x + b;
+      const F = (x, C) => 0.5 * a * x * x + b * x + C;
+      labCtx.save();
+      // Family of curves F(x) + C for C = m-2, m-1, m+1, m+2
+      [-2, -1, 1, 2].forEach((dc) => {
+        labCtx.strokeStyle = 'rgba(56,189,248,0.28)'; labCtx.lineWidth = 1.6;
+        labCtx.beginPath();
+        for (let px = 0; px <= w; px += 2) {
+          const x = (px - cx) / scale;
+          const py = toY(F(x, m + dc));
+          px === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+        }
+        labCtx.stroke();
+      });
+      // Highlighted F(x) + m
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3.2;
+      labCtx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const py = toY(F(x, m));
+        px === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      // Derivative f(x)
+      labCtx.strokeStyle = '#f59e0b'; labCtx.lineWidth = 2.2; labCtx.setLineDash([6, 4]);
+      labCtx.beginPath();
+      labCtx.moveTo(toX(-8), toY(f(-8))); labCtx.lineTo(toX(8), toY(f(8)));
+      labCtx.stroke(); labCtx.setLineDash([]);
+      // Tangent at x0 on F(x)+m showing slope = f(x0)
+      const y0 = F(x0, m), k = f(x0);
+      labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 2.4;
+      labCtx.beginPath(); labCtx.moveTo(toX(x0 - 2.2), toY(y0 - 2.2 * k)); labCtx.lineTo(toX(x0 + 2.2), toY(y0 + 2.2 * k)); labCtx.stroke();
+      labCtx.fillStyle = '#34d399'; labCtx.beginPath(); labCtx.arc(toX(x0), toY(y0), 6, 0, Math.PI * 2); labCtx.fill();
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Họ nguyên hàm tịnh tiến theo <b>C = ${m.toFixed(1)}</b> • Tại x₀ = ${x0.toFixed(1)}: hệ số góc tiếp tuyến F'(x₀) = <span class="text-emerald-300 font-bold">${k.toFixed(2)}</span> = f(x₀) (mọi đường trong họ đều song song!)`;
+      return;
+    }
+
+    if (preset2d === 'g12_area_two_curves') {
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      const f = (x) => -0.35 * x * x + c;
+      const g = (x) => 0.25 * x + m;
+      const steps = 160;
+      const dx = (hi - lo) / steps;
+      let area = 0, volOx = 0;
+
+      labCtx.save();
+      // Shaded area between f and g
+      labCtx.fillStyle = 'rgba(56,189,248,0.28)';
+      labCtx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const x = lo + i * dx;
+        const px = toX(x), py = toY(f(x));
+        i === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      for (let i = steps; i >= 0; i--) {
+        const x = lo + i * dx;
+        labCtx.lineTo(toX(x), toY(g(x)));
+      }
+      labCtx.closePath(); labCtx.fill();
+      for (let i = 0; i < steps; i++) {
+        const xm = lo + (i + 0.5) * dx;
+        area += Math.abs(f(xm) - g(xm)) * dx;
+        volOx += Math.PI * Math.pow(f(xm), 2) * dx;
+      }
+      // Curves f and g
+      labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      for (let px = 0; px <= w; px += 2) { const x = (px - cx) / scale; px === 0 ? labCtx.moveTo(px, toY(f(x))) : labCtx.lineTo(px, toY(f(x))); }
+      labCtx.stroke();
+      labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 2.8;
+      labCtx.beginPath();
+      labCtx.moveTo(toX(-8), toY(g(-8))); labCtx.lineTo(toX(8), toY(g(8)));
+      labCtx.stroke();
+      // Bounds
+      labCtx.strokeStyle = '#fbbf24'; labCtx.setLineDash([5, 4]); labCtx.lineWidth = 1.6;
+      labCtx.beginPath(); labCtx.moveTo(toX(lo), 0); labCtx.lineTo(toX(lo), h); labCtx.moveTo(toX(hi), 0); labCtx.lineTo(toX(hi), h); labCtx.stroke();
+      labCtx.setLineDash([]);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Diện tích hình phẳng S = <span class="text-sky-300 font-bold">${area.toFixed(3)}</span> • Thể tích khối tròn xoay y=f(x) quanh Ox: V = <span class="text-amber-300 font-bold">${volOx.toFixed(2)}</span> (≈ ${(volOx / Math.PI).toFixed(2)}π)`;
+      return;
+    }
+
+    if (preset2d === 'g12_plane_dist_3d') {
+      const A = Math.max(1, Math.abs(a) || 4), B = Math.max(1, Math.abs(b) || 4), C = Math.max(1, Math.abs(c) || 4);
+      const mx = x0, my = m, mz = 2;
+      const sc3 = Math.min(w, h) * 0.068;
+      const proj = (x, y, z) => [cx + (y - x * 0.45) * sc3, cy - (z - x * 0.32) * sc3];
+
+      // Plane: x/A + y/B + z/C - 1 = 0 => (1/A)x + (1/B)y + (1/C)z - 1 = 0
+      const nx = 1 / A, ny = 1 / B, nz = 1 / C;
+      const norm2 = nx * nx + ny * ny + nz * nz;
+      const signed = nx * mx + ny * my + nz * mz - 1;
+      const dist = Math.abs(signed) / Math.sqrt(norm2);
+      const tH = -signed / norm2;
+      const hx = mx + tH * nx, hy = my + tH * ny, hz = mz + tH * nz;
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const O = proj(0, 0, 0);
+      drawLabArrow(labCtx, O[0], O[1], proj(6, 0, 0)[0], proj(6, 0, 0)[1], '#64748b', 1.5, 'Ox');
+      drawLabArrow(labCtx, O[0], O[1], proj(0, 6, 0)[0], proj(0, 6, 0)[1], '#64748b', 1.5, 'Oy');
+      drawLabArrow(labCtx, O[0], O[1], proj(0, 0, 5.5)[0], proj(0, 0, 5.5)[1], '#64748b', 1.5, 'Oz');
+
+      // Intercept triangle of plane (P)
+      const pA = proj(A, 0, 0), pB = proj(0, B, 0), pC = proj(0, 0, C);
+      labCtx.fillStyle = 'rgba(56,189,248,0.22)'; labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2.2;
+      labCtx.beginPath(); labCtx.moveTo(pA[0], pA[1]); labCtx.lineTo(pB[0], pB[1]); labCtx.lineTo(pC[0], pC[1]); labCtx.closePath();
+      labCtx.fill(); labCtx.stroke();
+
+      // Point M and foot H
+      const pM = proj(mx, my, mz), pH = proj(hx, hy, hz);
+      labCtx.strokeStyle = '#fbbf24'; labCtx.lineWidth = 2.4; labCtx.setLineDash([5, 4]);
+      labCtx.beginPath(); labCtx.moveTo(pM[0], pM[1]); labCtx.lineTo(pH[0], pH[1]); labCtx.stroke();
+      labCtx.setLineDash([]);
+      labCtx.fillStyle = '#f43f5e'; labCtx.beginPath(); labCtx.arc(pM[0], pM[1], 6, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#34d399'; labCtx.beginPath(); labCtx.arc(pH[0], pH[1], 5, 0, Math.PI * 2); labCtx.fill();
+      labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 11.5px Inter, sans-serif';
+      labCtx.fillText(`M(${mx.toFixed(1)};${my.toFixed(1)};${mz})`, pM[0] + 8, pM[1] - 6);
+      labCtx.fillStyle = '#6ee7b7'; labCtx.fillText('H', pH[0] + 7, pH[1] + 12);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `Mặt phẳng đoạn chắn (${A.toFixed(1)}; ${B.toFixed(1)}; ${C.toFixed(1)}) • Khoảng cách <span class="text-amber-300 font-bold">d(M, (P)) = ${dist.toFixed(3)}</span> • Hình chiếu H(${hx.toFixed(1)}; ${hy.toFixed(1)}; ${hz.toFixed(1)})`;
+      return;
+    }
+
+    if (preset2d === 'g12_sphere_gps') {
+      const R = Math.max(1.2, Math.abs(a) || 4);
+      const d = Math.max(0, Math.abs(m));
+      const rPx = Math.min(w, h) * 0.34;
+      const scR = rPx / Math.max(R, d + 0.5);
+      const rad = R * scR, dPx = d * scR;
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      // Sphere body
+      const grad = labCtx.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, rad * 0.1, cx, cy, rad);
+      grad.addColorStop(0, 'rgba(56,189,248,0.38)'); grad.addColorStop(1, 'rgba(15,23,42,0.55)');
+      labCtx.fillStyle = grad; labCtx.strokeStyle = '#38bdf8'; labCtx.lineWidth = 2.6;
+      labCtx.beginPath(); labCtx.arc(cx, cy, rad, 0, Math.PI * 2); labCtx.stroke(); labCtx.fill();
+      // Equator dashed
+      labCtx.strokeStyle = 'rgba(148,163,184,0.35)'; labCtx.setLineDash([5, 5]); labCtx.lineWidth = 1.4;
+      labCtx.beginPath(); labCtx.ellipse(cx, cy, rad, rad * 0.28, 0, 0, Math.PI * 2); labCtx.stroke();
+      labCtx.setLineDash([]);
+      // Cutting plane at y = cy - dPx
+      const py = cy - dPx;
+      labCtx.strokeStyle = '#f59e0b'; labCtx.lineWidth = 2;
+      labCtx.beginPath(); labCtx.moveTo(cx - rad * 1.35, py); labCtx.lineTo(cx + rad * 1.35, py); labCtx.stroke();
+      // Center I and distance d
+      labCtx.fillStyle = '#fbbf24'; labCtx.beginPath(); labCtx.arc(cx, cy, 5, 0, Math.PI * 2); labCtx.fill();
+      labCtx.strokeStyle = '#fbbf24'; labCtx.lineWidth = 2;
+      labCtx.beginPath(); labCtx.moveTo(cx, cy); labCtx.lineTo(cx, py); labCtx.stroke();
+
+      if (d < R) {
+        const rCut = Math.sqrt(R * R - d * d);
+        const rCutPx = rCut * scR;
+        labCtx.fillStyle = 'rgba(52,211,153,0.28)'; labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 2.6;
+        labCtx.beginPath(); labCtx.ellipse(cx, py, rCutPx, rCutPx * 0.28, 0, 0, Math.PI * 2); labCtx.fill(); labCtx.stroke();
+        // Right triangle I-H-M
+        labCtx.strokeStyle = '#f472b6'; labCtx.lineWidth = 2;
+        labCtx.beginPath(); labCtx.moveTo(cx, cy); labCtx.lineTo(cx + rCutPx, py); labCtx.stroke();
+        $('lab-2d-info').innerHTML = `d = ${d.toFixed(2)} < R = ${R.toFixed(2)} → <span class="text-emerald-300 font-bold">Mặt phẳng cắt mặt cầu</span> theo đường tròn bán kính <b>r = √(R²−d²) = ${rCut.toFixed(3)}</b>`;
+      } else if (Math.abs(d - R) < 0.08) {
+        $('lab-2d-info').innerHTML = `d = R = ${R.toFixed(2)} → <span class="text-amber-300 font-bold">Mặt phẳng TIẾP XÚC mặt cầu</span> tại 1 điểm duy nhất!`;
+      } else {
+        $('lab-2d-info').innerHTML = `d = ${d.toFixed(2)} > R = ${R.toFixed(2)} → <span class="text-rose-300 font-bold">Mặt phẳng KHÔNG CẮT mặt cầu</span>.`;
+      }
+      labCtx.restore();
+      return;
+    }
+
+    if (preset2d === 'g12_bayes_tree') {
+      const pA = Math.max(0.01, Math.min(0.99, Math.abs(a)));
+      const pNA = 1 - pA;
+      const pBA = Math.max(0.01, Math.min(0.99, Math.abs(b)));
+      const pBNA = Math.max(0.01, Math.min(0.99, Math.abs(c)));
+      const pAB_joint = pA * pBA;
+      const pNAB_joint = pNA * pBNA;
+      const pB = pAB_joint + pNAB_joint;
+      const pA_given_B = pAB_joint / pB;
+
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const x0t = w * 0.12, x1t = w * 0.44, x2t = w * 0.78;
+      const yRoot = cy;
+      const yA = cy - h * 0.24, yNA = cy + h * 0.24;
+      const yAB = yA - h * 0.12, yANB = yA + h * 0.12;
+      const yNAB = yNA - h * 0.12, yNANB = yNA + h * 0.12;
+
+      const edge = (xa, ya, xb, yb, col, lbl, lw = 2.4) => {
+        labCtx.strokeStyle = col; labCtx.lineWidth = lw;
+        labCtx.beginPath(); labCtx.moveTo(xa, ya); labCtx.lineTo(xb, yb); labCtx.stroke();
+        labCtx.fillStyle = col; labCtx.font = 'bold 11px Inter, sans-serif';
+        labCtx.fillText(lbl, (xa + xb) / 2 - 22, (ya + yb) / 2 - 7);
+      };
+      const node = (x, y, txt, col) => {
+        labCtx.fillStyle = '#0f172a'; labCtx.strokeStyle = col; labCtx.lineWidth = 2.2;
+        labCtx.beginPath(); labCtx.arc(x, y, 16, 0, Math.PI * 2); labCtx.fill(); labCtx.stroke();
+        labCtx.fillStyle = '#f8fafc'; labCtx.font = 'bold 11px Inter, sans-serif'; labCtx.textAlign = 'center';
+        labCtx.fillText(txt, x, y + 4); labCtx.textAlign = 'left';
+      };
+
+      edge(x0t, yRoot, x1t, yA, '#38bdf8', `P(A)=${pA.toFixed(2)}`, 3);
+      edge(x0t, yRoot, x1t, yNA, '#94a3b8', `P(Ā)=${pNA.toFixed(2)}`, 2.2);
+      edge(x1t, yA, x2t, yAB, '#34d399', `P(B|A)=${pBA.toFixed(2)}`, 3.2);
+      edge(x1t, yA, x2t, yANB, '#475569', `${(1 - pBA).toFixed(2)}`, 1.6);
+      edge(x1t, yNA, x2t, yNAB, '#f59e0b', `P(B|Ā)=${pBNA.toFixed(2)}`, 2.8);
+      edge(x1t, yNA, x2t, yNANB, '#475569', `${(1 - pBNA).toFixed(2)}`, 1.6);
+
+      node(x0t, yRoot, 'Ω', '#cbd5e1');
+      node(x1t, yA, 'A', '#38bdf8'); node(x1t, yNA, 'Ā', '#94a3b8');
+      node(x2t, yAB, 'B', '#34d399'); node(x2t, yANB, 'B̄', '#64748b');
+      node(x2t, yNAB, 'B', '#f59e0b'); node(x2t, yNANB, 'B̄', '#64748b');
+
+      labCtx.fillStyle = '#6ee7b7'; labCtx.font = 'bold 11px Inter, sans-serif';
+      labCtx.fillText(`AB = ${pAB_joint.toFixed(4)}`, x2t + 22, yAB + 4);
+      labCtx.fillStyle = '#fde68a';
+      labCtx.fillText(`ĀB = ${pNAB_joint.toFixed(4)}`, x2t + 22, yNAB + 4);
+      labCtx.restore();
+
+      $('lab-2d-info').innerHTML = `XS toàn phần P(B) = <span class="text-sky-300 font-bold">${pB.toFixed(4)}</span> • <b>Công thức Bayes</b> P(A|B) = <span class="text-emerald-300 font-bold">${(pA_given_B * 100).toFixed(2)}%</span> (tỉ lệ nhánh xanh / tổng 2 nhánh B)`;
+      return;
+    }
+
+    if (preset2d === 'g12_trapezoid_rule') {
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      const nTr = Math.max(2, Math.min(24, Math.round(Math.abs(m) || 6)));
+      const f = (x) => c * x * x + 1.2;
+      const dx = (hi - lo) / nTr;
+      let trap = 0;
+
+      labCtx.save();
+      for (let i = 0; i < nTr; i++) {
+        const x1 = lo + i * dx, x2 = lo + (i + 1) * dx;
+        const y1 = f(x1), y2 = f(x2);
+        trap += 0.5 * (y1 + y2) * dx;
+        labCtx.fillStyle = 'rgba(52,211,153,0.26)'; labCtx.strokeStyle = '#34d399'; labCtx.lineWidth = 1.5;
+        labCtx.beginPath();
+        labCtx.moveTo(toX(x1), cy); labCtx.lineTo(toX(x1), toY(y1)); labCtx.lineTo(toX(x2), toY(y2)); labCtx.lineTo(toX(x2), cy);
+        labCtx.closePath(); labCtx.fill(); labCtx.stroke();
+      }
+      labCtx.strokeStyle = '#fbbf24'; labCtx.lineWidth = 2.8;
+      labCtx.beginPath();
+      for (let px = 0; px <= w; px += 2) { const x = (px - cx) / scale; px === 0 ? labCtx.moveTo(px, toY(f(x))) : labCtx.lineTo(px, toY(f(x))); }
+      labCtx.stroke();
+      labCtx.restore();
+
+      const exact = (c / 3) * (Math.pow(hi, 3) - Math.pow(lo, 3)) + 1.2 * (hi - lo);
+      $('lab-2d-info').innerHTML = `Xấp xỉ hình thang (n = ${nTr}): T<sub>n</sub> = <span class="text-emerald-300 font-bold">${trap.toFixed(4)}</span> • Tích phân đúng I = <span class="text-sky-300 font-bold">${exact.toFixed(4)}</span> • Sai số |I − T<sub>n</sub>| = <span class="text-amber-300 font-bold">${Math.abs(exact - trap).toFixed(4)}</span>`;
+      return;
+    }
+
+    if (preset2d === 'g12_integral') {
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      const nRect = Math.max(2, Math.min(40, Math.round(Math.abs(m) || 8)));
+      const f = (x) => c * x * x + 1;
+      const dx = (hi - lo) / nRect;
+      let riemann = 0;
+
+      labCtx.save();
+      // Draw Riemann rectangles (midpoint rule)
+      for (let i = 0; i < nRect; i++) {
+        const xm = lo + (i + 0.5) * dx;
+        const ym = f(xm);
+        riemann += ym * dx;
+        const rx = toX(lo + i * dx), rw = toX(lo + (i + 1) * dx) - rx;
+        const ryTop = ym >= 0 ? toY(ym) : cy;
+        const rh = Math.abs(toY(ym) - cy);
+        labCtx.fillStyle = ym >= 0 ? 'rgba(56,189,248,0.28)' : 'rgba(244,63,94,0.28)';
+        labCtx.strokeStyle = ym >= 0 ? '#38bdf8' : '#f43f5e';
+        labCtx.lineWidth = 1.2;
+        labCtx.fillRect(rx, ryTop, rw, rh);
+        labCtx.strokeRect(rx, ryTop, rw, rh);
+      }
+      // Curve
+      labCtx.strokeStyle = '#fbbf24'; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      for (let px = 0; px <= w; px += 2) {
+        const x = (px - cx) / scale;
+        const py = toY(f(x));
+        px === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      labCtx.restore();
+
+      const exact = (c / 3) * (Math.pow(hi, 3) - Math.pow(lo, 3)) + (hi - lo);
+      $('lab-2d-info').innerHTML = `Tổng Riemann (n = ${nRect}): <span class="text-sky-300 font-bold">${riemann.toFixed(3)}</span> • Tích phân chính xác: <span class="text-emerald-300 font-bold">${exact.toFixed(3)}</span> • Sai số: ${Math.abs(exact - riemann).toFixed(4)}`;
+      return;
+    }
+
+    if (preset2d === 'fun_heart') {
+      const freq = Math.abs(m) < 0.2 ? 6 : m;
+      const amp = Math.max(0.5, Math.abs(a) || 1);
+      const sc = scale * 1.45 * amp;
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const grad = labCtx.createLinearGradient(cx - sc * 2, cy - sc * 2, cx + sc * 2, cy + sc * 2);
+      grad.addColorStop(0, '#fb7185'); grad.addColorStop(0.5, '#f43f5e'); grad.addColorStop(1, '#f472b6');
+      labCtx.strokeStyle = grad; labCtx.lineWidth = 2.6;
+      labCtx.shadowColor = 'rgba(244,63,94,0.55)'; labCtx.shadowBlur = 12;
+      labCtx.beginPath();
+      const lim = Math.sqrt(3.3);
+      let first = true;
+      for (let x = -lim; x <= lim; x += 0.005) {
+        const y = Math.pow(Math.abs(x), 2 / 3) + 0.9 * Math.sqrt(Math.max(0, 3.3 - x * x)) * Math.sin(freq * Math.PI * x);
+        const px = cx + x * sc, py = cy - (y - 0.5) * sc;
+        if (first) { labCtx.moveTo(px, py); first = false; } else labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      labCtx.restore();
+      $('lab-2d-info').innerHTML = `💖 <b>Trái tim Toán học</b> • Tần số sóng m = <span class="text-rose-300 font-bold">${freq.toFixed(1)}</span> • Bấm <b>Chạy m</b> để xem trái tim rung động cực đẹp!`;
+      return;
+    }
+
+    if (preset2d === 'fun_rose') {
+      const R = Math.max(1.5, Math.abs(a) || 4.5);
+      const k = Math.max(1, Math.round(Math.abs(b) || 5));
+      const rot = m;
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      labCtx.strokeStyle = 'rgba(148,163,184,0.12)'; labCtx.lineWidth = 1;
+      for (let r = 1; r <= 6; r++) { labCtx.beginPath(); labCtx.arc(cx, cy, r * scale, 0, Math.PI * 2); labCtx.stroke(); }
+      const grad = labCtx.createRadialGradient(cx, cy, 10, cx, cy, R * scale);
+      grad.addColorStop(0, '#fde047'); grad.addColorStop(0.55, '#f472b6'); grad.addColorStop(1, '#38bdf8');
+      labCtx.strokeStyle = grad; labCtx.lineWidth = 2.8;
+      labCtx.beginPath();
+      const maxT = (k % 2 === 0 ? 2 : 1) * Math.PI;
+      for (let t = 0; t <= maxT + 0.02; t += 0.01) {
+        const r = R * Math.cos(k * t);
+        const px = cx + r * Math.cos(t + rot) * scale;
+        const py = cy - r * Math.sin(t + rot) * scale;
+        t === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      labCtx.restore();
+      const petals = k % 2 === 0 ? 2 * k : k;
+      $('lab-2d-info').innerHTML = `🌸 <b>Hoa lượng giác Rhodonea</b> • k = <span class="text-pink-300 font-bold">${k}</span> → tạo đúng <span class="text-amber-300 font-bold">${petals} cánh hoa</span> • Bấm <b>Chạy m</b> để xoay bông hoa!`;
+      return;
+    }
+
+    if (preset2d === 'fun_spiro') {
+      const R = Math.max(2, Math.abs(a) || 5);
+      const r = Math.max(0.5, Math.abs(b) || 1.8);
+      const d = Math.max(0.5, Math.abs(c) || 3);
+      const turns = Math.max(2, Math.min(28, Math.abs(m) * 3 + 12));
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const sc = scale * 0.72;
+      const steps = 1600;
+      const tMax = turns * Math.PI;
+      for (let s = 0; s < 8; s++) {
+        labCtx.strokeStyle = `hsl(${(s * 45 + m * 30) % 360}, 90%, 65%)`;
+        labCtx.lineWidth = 2.2;
+        labCtx.beginPath();
+        const i0 = Math.floor((s / 8) * steps), i1 = Math.floor(((s + 1) / 8) * steps);
+        for (let i = i0; i <= i1; i++) {
+          const t = (i / steps) * tMax;
+          const x = (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+          const y = (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
+          const px = cx + x * sc, py = cy - y * sc;
+          i === i0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+        }
+        labCtx.stroke();
+      }
+      labCtx.restore();
+      $('lab-2d-info').innerHTML = `🌀 <b>Thước vẽ Spirograph (Hypotrochoid)</b> • R = ${R.toFixed(1)}, r = ${r.toFixed(1)}, d = ${d.toFixed(1)} • Thay đổi tỷ số R/r để tạo hoa văn mới!`;
+      return;
+    }
+
+    if (preset2d === 'fun_lissajous') {
+      const fx = Math.max(1, Math.round(Math.abs(a) || 3));
+      const fy = Math.max(1, Math.round(Math.abs(b) || 2));
+      const phase = m;
+      const R = Math.min(w, h) * 0.38;
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const grad = labCtx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+      grad.addColorStop(0, '#38bdf8'); grad.addColorStop(0.5, '#a855f7'); grad.addColorStop(1, '#34d399');
+      labCtx.strokeStyle = grad; labCtx.lineWidth = 3;
+      labCtx.beginPath();
+      for (let t = 0; t <= Math.PI * 2 + 0.02; t += 0.008) {
+        const px = cx + R * Math.sin(fx * t + phase);
+        const py = cy - R * Math.sin(fy * t);
+        t === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      labCtx.restore();
+      $('lab-2d-info').innerHTML = `〰️ <b>Đường cong Lissajous</b> • Tỉ số tần số <span class="text-sky-300 font-bold">${fx} : ${fy}</span> • Lệch pha δ = <span class="text-purple-300 font-bold">${phase.toFixed(2)} rad</span> • Bấm <b>Chạy m</b> để xoay 3D ảo!`;
+      return;
+    }
+
+    if (preset2d === 'fun_butterfly') {
+      const amp = Math.max(0.5, Math.abs(a) || 1.15);
+      const rot = m * 0.35;
+      const sc = scale * 1.15 * amp;
+      labCtx.save();
+      labCtx.fillStyle = '#090f1d'; labCtx.fillRect(0, 0, w, h);
+      const grad = labCtx.createLinearGradient(cx - sc * 3, cy - sc * 3, cx + sc * 3, cy + sc * 3);
+      grad.addColorStop(0, '#38bdf8'); grad.addColorStop(0.45, '#f472b6'); grad.addColorStop(1, '#fbbf24');
+      labCtx.strokeStyle = grad; labCtx.lineWidth = 2.2;
+      labCtx.beginPath();
+      for (let t = 0; t <= 12 * Math.PI; t += 0.02) {
+        const r = Math.exp(Math.cos(t)) - 2 * Math.cos(4 * t) + Math.pow(Math.sin(t / 12), 5);
+        const x = Math.sin(t) * r, y = Math.cos(t) * r;
+        const rx = x * Math.cos(rot) - y * Math.sin(rot);
+        const ry = x * Math.sin(rot) + y * Math.cos(rot);
+        const px = cx + rx * sc, py = cy - ry * sc;
+        t === 0 ? labCtx.moveTo(px, py) : labCtx.lineTo(px, py);
+      }
+      labCtx.stroke();
+      labCtx.restore();
+      $('lab-2d-info').innerHTML = `🦋 <b>Đường cong Cánh bướm (Temple Fay)</b> • Phóng đại = ${amp.toFixed(2)} • Bấm <b>Chạy m</b> để bướm xoay nhẹ trên bảng!`;
+      return;
+    }
+
     if (preset2d === 'g10_ineq') {
       const A = Math.max(0.5, Math.abs(a) || 1);
       const B = Math.max(0.5, Math.abs(b) || 1);
@@ -6630,6 +8249,199 @@
       }
       drawLabel([0,0,0], 'I (tâm)', '#fff');
       $('lab-3d-info').innerHTML = '<b>Mặt cầu & Mặt phẳng cắt</b>: Đường tròn giao tuyến có bán kính $r = \\sqrt{R^2 - d^2}$ với $d = d(I, (P))$.';
+    } else if (p3 === 'regular_pyramid') {
+      const a = 1.4, hS = 2.7;
+      const A = [-a,-a,0], B = [a,-a,0], C = [a,a,0], D = [-a,a,0], O = [0,0,0], S = [0,0,hS], M = [a,0,0];
+      fillFace([A, B, C, D], 'rgba(56,189,248,0.12)');
+      if (labState.showSection3d) {
+        fillFace([S, O, M], 'rgba(251,113,133,0.28)');
+        drawSeg(S, O, '#34d399', 2.6);
+        drawSeg(O, M, '#fbbf24', 2.2);
+        drawSeg(S, M, '#fb7185', 2.4);
+        drawSeg(A, C, 'rgba(148,163,184,0.45)', 1.4, true);
+        drawSeg(B, D, 'rgba(148,163,184,0.45)', 1.4, true);
+        drawLabel(O, 'O', '#34d399'); drawLabel(M, 'M', '#fb7185');
+      }
+      drawSeg(A, B); drawSeg(B, C); drawSeg(C, D); drawSeg(D, A, '#38bdf8', 2, true);
+      drawSeg(S, A, '#38bdf8', 2, true); drawSeg(S, B); drawSeg(S, C); drawSeg(S, D);
+      drawLabel(S, 'S'); drawLabel(A, 'A'); drawLabel(B, 'B'); drawLabel(C, 'C'); drawLabel(D, 'D');
+      $('lab-3d-info').innerHTML = '<b>Hình chóp tứ giác đều S.ABCD</b>: Đường cao $SO \\perp (ABCD)$, trung đoạn $SM$, góc nhị diện mặt bên–đáy là $\\widehat{SMO}$.';
+    } else if (p3 === 'tetrahedron') {
+      const A = [0, 0, 2.5], B = [1.8, -1.2, 0], C = [-1.8, -1.2, 0], D = [0, 1.9, 0];
+      const G = [(B[0]+C[0]+D[0])/3, (B[1]+C[1]+D[1])/3, 0];
+      const M = [(A[0]+D[0])/2, (A[1]+D[1])/2, (A[2]+D[2])/2];
+      const N = [(B[0]+C[0])/2, (B[1]+C[1])/2, 0];
+      fillFace([B, C, D], 'rgba(56,189,248,0.14)');
+      if (labState.showSection3d) {
+        drawSeg(A, G, '#34d399', 2.5);
+        drawSeg(M, N, '#fb7185', 2.6);
+        drawSeg(D, N, '#fbbf24', 1.6, true);
+        drawLabel(G, 'G (tâm đáy)', '#34d399');
+        drawLabel(M, 'M', '#fb7185'); drawLabel(N, 'N', '#fb7185');
+      }
+      drawSeg(B, C); drawSeg(C, D, '#38bdf8', 2, true); drawSeg(D, B);
+      drawSeg(A, B); drawSeg(A, C); drawSeg(A, D);
+      drawLabel(A, 'A'); drawLabel(B, 'B'); drawLabel(C, 'C'); drawLabel(D, 'D');
+      $('lab-3d-info').innerHTML = '<b>Tứ diện đều ABCD</b>: Đường cao $AG \\perp (BCD)$ và đoạn vuông góc chung của 2 cạnh đối $AD, BC$ là $MN = \\frac{a\\sqrt{2}}{2}$.';
+    } else if (p3 === 'frustum') {
+      const a = 1.6, b = 0.85, hF = 2.2;
+      const A=[-a,-a,0], B=[a,-a,0], C=[a,a,0], D=[-a,a,0];
+      const A1=[-b,-b,hF], B1=[b,-b,hF], C1=[b,b,hF], D1=[-b,b,hF];
+      fillFace([A,B,C,D], 'rgba(56,189,248,0.14)');
+      fillFace([A1,B1,C1,D1], 'rgba(244,114,182,0.22)');
+      if (labState.showSection3d) {
+        fillFace([A,C,C1,A1], 'rgba(251,191,36,0.18)');
+        drawSeg([0,0,0], [0,0,hF], '#34d399', 2.6);
+        drawLabel([0,0,0], 'O', '#34d399'); drawLabel([0,0,hF], "O'", '#34d399');
+      }
+      drawSeg(A,B); drawSeg(B,C); drawSeg(C,D); drawSeg(D,A,'#38bdf8',2,true);
+      drawSeg(A1,B1,'#f472b6',2.2); drawSeg(B1,C1,'#f472b6',2.2); drawSeg(C1,D1,'#f472b6',2.2); drawSeg(D1,A1,'#f472b6',2.2);
+      drawSeg(A,A1); drawSeg(B,B1); drawSeg(C,C1); drawSeg(D,D1);
+      drawLabel(A,'A'); drawLabel(B,'B'); drawLabel(C,'C'); drawLabel(A1,"A'"); drawLabel(C1,"C'");
+      $('lab-3d-info').innerHTML = '<b>Hình chóp cụt tứ giác đều</b>: Hai đáy song song $S, S\'$, đường cao $OO\' = h$, thể tích $V = \\frac{1}{3}(S+S\'+\\sqrt{SS\'})h$.';
+    } else if (p3 === 'skew_lines') {
+      // Plane (P): z = 0 containing d1 (along x-axis), d2 at z = 2.0 along y-axis
+      fillFace([[-2.4,-2.4,0],[2.4,-2.4,0],[2.4,2.4,0],[-2.4,2.4,0]], 'rgba(56,189,248,0.12)');
+      drawSeg([-2.2, 0, 0], [2.2, 0, 0], '#38bdf8', 3);
+      drawSeg([0, -2.2, 2.0], [0, 2.2, 2.0], '#f472b6', 3);
+      if (labState.showSection3d) {
+        // Projection d2' on (P) and common perpendicular HK
+        drawSeg([0, -2.2, 0], [0, 2.2, 0], 'rgba(244,114,182,0.55)', 1.8, true);
+        drawSeg([0, 0, 0], [0, 0, 2.0], '#fbbf24', 3.4);
+        drawLabel([0, 0, 0], 'H', '#fbbf24'); drawLabel([0, 0, 2.0], 'K (d = HK)', '#fbbf24');
+      }
+      drawLabel([2.2, 0, 0], 'd₁ ⊂ (P)', '#38bdf8');
+      drawLabel([0, 2.2, 2.0], 'd₂ // (P)', '#f472b6');
+      $('lab-3d-info').innerHTML = '<b>Hai đường thẳng chéo nhau</b>: Đoạn vuông góc chung $HK \\perp d_1, HK \\perp d_2$ cho khoảng cách $d(d_1, d_2) = HK$.';
+    } else if (p3 === 'vec_box_rule') {
+      const vx = 2.2, vy = 2.4, vz = 2.1;
+      const O=[0,0,0], A=[vx,0,0], B=[0,vy,0], C=[0,0,vz];
+      const AB=[vx,vy,0], AC=[vx,0,vz], BC=[0,vy,vz], ABC=[vx,vy,vz];
+      if (labState.showSection3d) {
+        fillFace([O, A, AB, B], 'rgba(56,189,248,0.12)');
+        fillFace([C, AC, ABC, BC], 'rgba(251,191,36,0.12)');
+      }
+      [[A,AB],[B,AB],[A,AC],[C,AC],[B,BC],[C,BC],[AB,ABC],[AC,ABC],[BC,ABC]].forEach(([p1,p2]) => drawSeg(p1,p2,'rgba(148,163,184,0.55)',1.5,true));
+      drawSeg(O, A, '#fb7185', 3); drawSeg(O, B, '#34d399', 3); drawSeg(O, C, '#38bdf8', 3);
+      drawSeg(O, ABC, '#fbbf24', 3.6);
+      drawLabel(A, 'A(x;0;0)', '#fb7185'); drawLabel(B, 'D(0;y;0)', '#34d399'); drawLabel(C, "A'(0;0;z)", '#38bdf8');
+      drawLabel(ABC, "C'(x;y;z)", '#fbbf24');
+      $('lab-3d-info').innerHTML = '<b>Quy tắc hình hộp Oxyz</b>: $\\overrightarrow{AC\'} = \\overrightarrow{AB} + \\overrightarrow{AD} + \\overrightarrow{AA\'} = (x; y; z)$, độ dài $|\\overrightarrow{AC\'}| = \\sqrt{x^2+y^2+z^2}$.';
+    } else if (p3 === 'plane_intercept') {
+      const A=[2.6,0,0], B=[0,2.4,0], C=[0,0,2.5];
+      fillFace([A, B, C], 'rgba(56,189,248,0.24)');
+      drawSeg(A, B, '#38bdf8', 2.4); drawSeg(B, C, '#38bdf8', 2.4); drawSeg(C, A, '#38bdf8', 2.4);
+      drawLabel(A, 'A(a;0;0)', '#38bdf8'); drawLabel(B, 'B(0;b;0)', '#38bdf8'); drawLabel(C, 'C(0;0;c)', '#38bdf8');
+      if (labState.showSection3d) {
+        const M = [2.2, 2.0, 2.2];
+        const nx = 1/2.6, ny = 1/2.4, nz = 1/2.5;
+        const t = -(nx*M[0] + ny*M[1] + nz*M[2] - 1) / (nx*nx + ny*ny + nz*nz);
+        const H = [M[0] + t*nx, M[1] + t*ny, M[2] + t*nz];
+        drawSeg(M, H, '#fbbf24', 2.8);
+        drawSeg([0,0,0], [nx*3.2, ny*3.2, nz*3.2], '#34d399', 2.4);
+        drawLabel(M, 'M', '#fb7185'); drawLabel(H, 'H (MH ⊥ (P))', '#fbbf24');
+        drawLabel([nx*3.2, ny*3.2, nz*3.2], 'n⃗', '#34d399');
+      }
+      $('lab-3d-info').innerHTML = '<b>Mặt phẳng đoạn chắn (P)</b>: $\\frac{x}{a}+\\frac{y}{b}+\\frac{z}{c}=1$, VTPT $\\vec{n}$ và khoảng cách $d(M,(P)) = MH$.';
+    } else if (p3 === 'two_planes') {
+      // Plane (P): z = 0; Plane (Q): tilted 55 deg around y-axis (line x=0, z=0)
+      const ang = 55 * Math.PI / 180;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      fillFace([[-2.2,-2.2,0],[2.2,-2.2,0],[2.2,2.2,0],[-2.2,2.2,0]], 'rgba(56,189,248,0.18)');
+      fillFace([[-2.2*ca,-2.2,-2.2*sa],[2.2*ca,-2.2,2.2*sa],[2.2*ca,2.2,2.2*sa],[-2.2*ca,2.2,-2.2*sa]], 'rgba(244,114,182,0.2)');
+      // Intersection line Delta along Oy
+      drawSeg([0,-2.5,0], [0,2.5,0], '#fbbf24', 3.4);
+      drawLabel([0, 2.5, 0], 'Δ = (P)∩(Q)', '#fbbf24');
+      if (labState.showSection3d) {
+        drawSeg([0,0,0], [0,0,2.2], '#38bdf8', 2.6); drawLabel([0,0,2.2], 'n₁', '#38bdf8');
+        drawSeg([0,0,0], [-2.2*sa,0,2.2*ca], '#f472b6', 2.6); drawLabel([-2.2*sa,0,2.2*ca], 'n₂', '#f472b6');
+      }
+      $('lab-3d-info').innerHTML = '<b>Hai mặt phẳng cắt nhau</b>: Giao tuyến $\\Delta = (P)\\cap (Q)$ có VTCP $\\vec{u} = [\\vec{n}_1, \\vec{n}_2]$ và $\\cos((P),(Q)) = |\\cos(\\vec{n}_1,\\vec{n}_2)|$.';
+    } else if (p3 === 'line_plane_3d') {
+      fillFace([[-2.4,-2.4,0],[2.4,-2.4,0],[2.4,2.4,0],[-2.4,2.4,0]], 'rgba(56,189,248,0.15)');
+      const I = [0, 0, 0], A = [1.8, 1.5, 2.3], A_neg = [-1.0, -0.85, -1.28], H = [1.8, 1.5, 0];
+      drawSeg(A_neg, A, '#fbbf24', 3);
+      drawLabel(A, 'A ∈ Δ', '#fbbf24'); drawLabel(I, 'I = Δ∩(P)', '#34d399');
+      if (labState.showSection3d) {
+        fillFace([I, A, H], 'rgba(251,113,133,0.24)');
+        drawSeg(A, H, '#fb7185', 2.4, true);
+        drawSeg(I, H, '#34d399', 2.6);
+        drawLabel(H, 'H (hình chiếu)', '#34d399');
+      }
+      $('lab-3d-info').innerHTML = '<b>Đường thẳng & Mặt phẳng</b>: Góc giữa $\\Delta$ và $(P)$ là $\\varphi = \\widehat{AIH}$, tính bằng $\\sin\\varphi = |\\cos(\\vec{u}_\\Delta, \\vec{n}_P)|$.';
+    } else if (p3 === 'cone_cyl') {
+      const R = 1.65, H = 2.6;
+      const steps = 32;
+      for (let i = 0; i < steps; i++) {
+        const a1 = (i / steps) * Math.PI * 2, a2 = ((i + 1) / steps) * Math.PI * 2;
+        drawSeg([R*Math.cos(a1), R*Math.sin(a1), 0], [R*Math.cos(a2), R*Math.sin(a2), 0], '#38bdf8', 2);
+        drawSeg([R*Math.cos(a1), R*Math.sin(a1), H], [R*Math.cos(a2), R*Math.sin(a2), H], 'rgba(148,163,184,0.55)', 1.5);
+      }
+      // Cylinder vertical generators
+      [0, Math.PI/2, Math.PI, 3*Math.PI/2].forEach((ang) => {
+        drawSeg([R*Math.cos(ang), R*Math.sin(ang), 0], [R*Math.cos(ang), R*Math.sin(ang), H], 'rgba(148,163,184,0.5)', 1.5);
+        // Cone slant generators
+        drawSeg([0, 0, H], [R*Math.cos(ang), R*Math.sin(ang), 0], '#f472b6', 2.2);
+      });
+      if (labState.showSection3d) {
+        fillFace([[0,0,H], [R,0,0], [-R,0,0]], 'rgba(244,114,182,0.25)');
+        drawSeg([0,0,0], [0,0,H], '#34d399', 2.6);
+        drawLabel([0,0,H], 'S (đỉnh)', '#f472b6'); drawLabel([0,0,0], 'O', '#34d399');
+      }
+      $('lab-3d-info').innerHTML = '<b>Hình Nón nội tiếp Hình Trụ</b>: Cùng bán kính $R$ và chiều cao $h \\Rightarrow V_{\\text{nón}} = \\frac{1}{3}\\pi R^2 h = \\frac{1}{3}V_{\\text{trụ}}$.';
+    } else if (p3 === 'torus') {
+      const R = 1.75, r = 0.65;
+      const uN = 24, vN = 14;
+      const ptT = (u, v) => [(R + r*Math.cos(v))*Math.cos(u), (R + r*Math.cos(v))*Math.sin(u), r*Math.sin(v)];
+      for (let i = 0; i < uN; i++) {
+        const u1 = (i / uN) * Math.PI * 2, u2 = ((i + 1) / uN) * Math.PI * 2;
+        const col = `hsl(${(i / uN) * 360}, 85%, 65%)`;
+        for (let j = 0; j < vN; j++) {
+          const v1 = (j / vN) * Math.PI * 2, v2 = ((j + 1) / vN) * Math.PI * 2;
+          drawSeg(ptT(u1, v1), ptT(u2, v1), col, 1.35);
+          if (i % 2 === 0) drawSeg(ptT(u1, v1), ptT(u1, v2), 'rgba(248,250,252,0.3)', 1.1);
+        }
+      }
+      $('lab-3d-info').innerHTML = '<b>Hình Xuyến 3D (Torus)</b>: Mặt tròn xoay tạo bởi đường tròn bán kính $r$ quay quanh trục $Oz$ ở khoảng cách $R$.';
+    } else if (p3 === 'mobius') {
+      const R = 1.85, wM = 0.72;
+      const uN = 48, vN = 6;
+      const ptM = (u, v) => [(R + v * Math.cos(u/2)) * Math.cos(u), (R + v * Math.cos(u/2)) * Math.sin(u), v * Math.sin(u/2)];
+      for (let i = 0; i < uN; i++) {
+        const u1 = (i / uN) * Math.PI * 2, u2 = ((i + 1) / uN) * Math.PI * 2;
+        const col = `hsl(${190 + (i / uN) * 140}, 85%, 65%)`;
+        for (let j = 0; j <= vN; j++) {
+          const v = -wM + (j / vN) * (2 * wM);
+          drawSeg(ptM(u1, v), ptM(u2, v), j === 0 || j === vN ? '#fbbf24' : col, j === 0 || j === vN ? 2.4 : 1.2);
+        }
+        if (i % 2 === 0) drawSeg(ptM(u1, -wM), ptM(u1, wM), 'rgba(148,163,184,0.45)', 1.1);
+      }
+      $('lab-3d-info').innerHTML = '<b>Dải Möbius (HĐTN Toán 12)</b>: Mặt cong kỳ diệu chỉ có <b>1 mặt duy nhất</b> và <b>1 đường biên duy nhất</b>!';
+    } else if (p3 === 'saddle') {
+      const N = 12, lim = 2.2;
+      const fZ = (x, y) => (x * x - y * y) * 0.36;
+      for (let i = 0; i <= N; i++) {
+        const x = -lim + (i / N) * (2 * lim);
+        for (let j = 0; j < N; j++) {
+          const y1 = -lim + (j / N) * (2 * lim), y2 = -lim + ((j + 1) / N) * (2 * lim);
+          drawSeg([x, y1, fZ(x, y1)], [x, y2, fZ(x, y2)], '#38bdf8', 1.4);
+          drawSeg([y1, x, fZ(y1, x)], [y2, x, fZ(y2, x)], '#f472b6', 1.4);
+        }
+      }
+      if (labState.showSection3d) drawLabel([0, 0, 0], 'O (điểm yên ngựa)', '#fbbf24');
+      $('lab-3d-info').innerHTML = '<b>Mặt Yên ngựa (Hyperbolic Paraboloid)</b>: $z = \\frac{x^2 - y^2}{a^2}$ — cong lên theo $Ox$ và cong xuống theo $Oy$.';
+    } else if (p3 === 'helix') {
+      const R = 1.3, turns = 2.4, steps = 72;
+      for (let i = 0; i < steps; i++) {
+        const t1 = (i / steps) * Math.PI * 2 * turns, t2 = ((i + 1) / steps) * Math.PI * 2 * turns;
+        const z1 = -2.2 + (i / steps) * 4.4, z2 = -2.2 + ((i + 1) / steps) * 4.4;
+        const p1a = [R*Math.cos(t1), R*Math.sin(t1), z1], p2a = [R*Math.cos(t2), R*Math.sin(t2), z2];
+        const p1b = [R*Math.cos(t1 + Math.PI), R*Math.sin(t1 + Math.PI), z1], p2b = [R*Math.cos(t2 + Math.PI), R*Math.sin(t2 + Math.PI), z2];
+        drawSeg(p1a, p2a, '#38bdf8', 2.8);
+        drawSeg(p1b, p2b, '#f472b6', 2.8);
+        if (i % 4 === 0) drawSeg(p1a, p1b, `hsl(${(i * 12) % 360}, 85%, 65%)`, 2.0);
+      }
+      $('lab-3d-info').innerHTML = '<b>Chuỗi Xoắn kép DNA (Helix 3D)</b>: Hai đường xoắn ốc đối xứng $x = R\\cos t,\\, y = R\\sin t,\\, z = kt$ xoay 3D trực quan.';
     }
     renderMath($('lab-3d-info'));
   }
@@ -6644,6 +8456,10 @@
     labState.mode = '2d';
     $('lab-mode-2d').classList.add('active'); $('lab-mode-3d').classList.remove('active');
     $('lab-controls-2d').classList.remove('hidden'); $('lab-controls-3d').classList.add('hidden');
+    if ($('lab-2d-bottom-dock')) $('lab-2d-bottom-dock').classList.remove('hidden');
+    if ($('lab-2d-top-extras')) $('lab-2d-top-extras').classList.remove('hidden');
+    if ($('lab-2d-formula')) $('lab-2d-formula').classList.remove('hidden');
+    resizeLabCanvases();
     renderLab();
   });
   $('lab-mode-3d').addEventListener('click', () => {
@@ -6651,8 +8467,22 @@
     $('lab-mode-3d').classList.add('active'); $('lab-mode-2d').classList.remove('active');
     $('lab-controls-3d').classList.remove('hidden'); $('lab-controls-2d').classList.add('hidden');
     $('lab-controls-3d').classList.add('flex');
+    if ($('lab-2d-bottom-dock')) $('lab-2d-bottom-dock').classList.add('hidden');
+    if ($('lab-2d-top-extras')) $('lab-2d-top-extras').classList.add('hidden');
+    if ($('lab-2d-formula')) $('lab-2d-formula').classList.add('hidden');
+    resizeLabCanvases();
     renderLab();
   });
+  if ($('lab-dock-toggle')) {
+    $('lab-dock-toggle').addEventListener('click', () => {
+      const dock = $('lab-2d-bottom-dock');
+      if (!dock) return;
+      const hidden = dock.classList.toggle('hidden');
+      $('lab-dock-toggle').textContent = hidden ? '▴ Dữ liệu' : '▾ Dữ liệu';
+      resizeLabCanvases();
+      renderLab();
+    });
+  }
 
   const LAB_PRESET_META = {
     default: {
@@ -6763,6 +8593,171 @@
       labels: { a: 'Vốn gốc A (triệu)', b: 'Lãi suất r (%/năm)', c: 'c', m: 'Số năm gửi n', x0: 'x₀ =' },
       ranges: { a: [10, 500, 10], b: [1, 20, 0.5], c: [0, 6, 1], m: [1, 30, 1], x0: [-5, 5, 0.5] },
       defaults: { a: 100, b: 8, c: 0, m: 15, x0: 1 }
+    },
+    g11_unit_circle: {
+      labels: { a: 'a', b: 'b', c: 'c', m: 'Góc α (độ)', x0: 'x₀ =' },
+      ranges: { a: [-4, 4, 1], b: [-4, 4, 1], c: [-4, 4, 1], m: [-360, 360, 5], x0: [-5, 5, 0.5] },
+      defaults: { a: 1, b: 1, c: 0, m: 60, x0: 1 }
+    },
+    g11_seq: {
+      labels: { a: 'Số hạng đầu u₁', b: 'Công sai d (CSC)', c: 'Công bội q (CSN)', m: 'Số lượng n', x0: 'x₀ =' },
+      ranges: { a: [-5, 10, 0.5], b: [-5, 5, 0.5], c: [-2, 2.5, 0.1], m: [3, 12, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: 2, b: 2, c: 1.4, m: 8, x0: 1 }
+    },
+    g11_exp_log: {
+      labels: { a: 'Cơ số a (>0, ≠1)', b: 'b', c: 'c', m: 'm', x0: 'Điểm x₀ =' },
+      ranges: { a: [0.2, 4, 0.1], b: [-4, 4, 0.5], c: [-4, 4, 0.5], m: [-4, 4, 0.5], x0: [-3, 3, 0.2] },
+      defaults: { a: 2, b: 0, c: 0, m: 0, x0: 1 }
+    },
+    g11_trig_identities: {
+      labels: { a: 'Góc a (độ)', b: 'Góc b (độ)', c: 'c', m: 'm', x0: 'x₀ =' },
+      ranges: { a: [-180, 180, 5], b: [-180, 180, 5], c: [0, 4, 1], m: [0, 4, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: 30, b: 45, c: 0, m: 0, x0: 1 }
+    },
+    g11_trig_eq: {
+      labels: { a: 'a', b: 'b', c: 'c', m: 'Giá trị m (sin x = m)', x0: 'x₀ =' },
+      ranges: { a: [1, 4, 1], b: [1, 4, 1], c: [0, 4, 1], m: [-1.3, 1.3, 0.05], x0: [-5, 5, 0.5] },
+      defaults: { a: 1, b: 1, c: 0, m: 0.5, x0: 1 }
+    },
+    g11_grouped_stats: {
+      labels: { a: 'Tần số [0;2)', b: 'Tần số [2;4)', c: 'Tần số [4;6)', m: 'Tần số [6;8)', x0: 'Tần số [8;10)' },
+      ranges: { a: [0, 30, 1], b: [0, 30, 1], c: [0, 30, 1], m: [0, 30, 1], x0: [0, 30, 1] },
+      defaults: { a: 4, b: 9, c: 15, m: 8, x0: 4 }
+    },
+    g11_parallel_proj: {
+      labels: { a: 'Tỉ số AB / BC', b: 'b', c: 'c', m: 'Góc nghiêng tia chiếu (°)', x0: 'x₀ =' },
+      ranges: { a: [0.3, 3, 0.1], b: [0, 4, 1], c: [0, 4, 1], m: [-45, 45, 3], x0: [-5, 5, 0.5] },
+      defaults: { a: 1.5, b: 1, c: 0, m: 24, x0: 1 }
+    },
+    g11_seq_limit: {
+      labels: { a: 'Số hạng đầu u₁', b: 'Công bội q (|q|<1)', c: 'c', m: 'Số số hạng n', x0: 'x₀ =' },
+      ranges: { a: [1, 10, 0.5], b: [-0.9, 0.9, 0.05], c: [0, 4, 1], m: [3, 20, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: 4, b: 0.5, c: 0, m: 10, x0: 1 }
+    },
+    g11_func_limit_cont: {
+      labels: { a: 'Hệ số góc a', b: 'Tung độ gốc b', c: 'c', m: 'Bước nhảy gián đoạn m', x0: 'Điểm xét x₀' },
+      ranges: { a: [-3, 3, 0.25], b: [-4, 4, 0.5], c: [0, 4, 1], m: [-4, 4, 0.2], x0: [-3, 3, 0.25] },
+      defaults: { a: 0.75, b: 0.5, c: 0, m: 1.6, x0: 1 }
+    },
+    g11_exp_log_eq: {
+      labels: { a: 'Cơ số a (>0, ≠1)', b: 'Hằng số b (aˣ ≥ b)', c: 'c', m: 'm', x0: 'x₀ =' },
+      ranges: { a: [0.2, 4, 0.1], b: [0.2, 6, 0.2], c: [0, 4, 1], m: [0, 4, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: 2, b: 3, c: 0, m: 0, x0: 1 }
+    },
+    g11_dihedral: {
+      labels: { a: 'a', b: 'b', c: 'c', m: 'Góc nhị diện φ (°)', x0: 'x₀ =' },
+      ranges: { a: [1, 4, 1], b: [1, 4, 1], c: [0, 4, 1], m: [10, 170, 5], x0: [-5, 5, 0.5] },
+      defaults: { a: 1, b: 1, c: 0, m: 60, x0: 1 }
+    },
+    g11_solid_vol: {
+      labels: { a: 'Diện tích đáy S', b: 'Đáy trên S\' (chóp cụt)', c: 'c', m: 'Chiều cao h', x0: 'x₀ =' },
+      ranges: { a: [2, 30, 1], b: [0.5, 25, 0.5], c: [0, 4, 1], m: [1, 10, 0.5], x0: [-5, 5, 0.5] },
+      defaults: { a: 12, b: 3, c: 0, m: 6, x0: 1 }
+    },
+    g11_prob_rules: {
+      labels: { a: 'Xác suất P(A)', b: 'Xác suất P(B)', c: 'Phần giao P(AB)', m: 'm', x0: 'x₀ =' },
+      ranges: { a: [0.05, 0.95, 0.05], b: [0.05, 0.95, 0.05], c: [0, 0.9, 0.02], m: [0, 4, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: 0.5, b: 0.4, c: 0.2, m: 0, x0: 1 }
+    },
+    g11_deriv_kinematics: {
+      labels: { a: 'Hệ số a (t³)', b: 'Hệ số b (t²)', c: 'Hệ số c (t)', m: 'm', x0: 'Thời điểm t₀ (s)' },
+      ranges: { a: [-1, 1, 0.1], b: [-3, 3, 0.25], c: [-4, 4, 0.5], m: [0, 4, 1], x0: [-3, 4, 0.2] },
+      defaults: { a: 0.3, b: -1, c: 1.5, m: 0, x0: 1 }
+    },
+    g11_exp_realworld: {
+      labels: { a: 'Lượng ban đầu A₀ (%)', b: 'Chu kì bán rã T (nghìn năm)', c: 'c', m: 'Thời gian t (nghìn năm)', x0: 'x₀ =' },
+      ranges: { a: [50, 200, 10], b: [1, 15, 0.25], c: [0, 4, 1], m: [0, 30, 0.5], x0: [-5, 5, 0.5] },
+      defaults: { a: 100, b: 5.73, c: 0, m: 11.46, x0: 1 }
+    },
+    g11_deriv_secant: {
+      labels: { a: 'Hệ số a (x²)', b: 'Hệ số b (x)', c: 'Hệ số tự do c', m: 'Số gia Δx', x0: 'Hoành độ x₀' },
+      ranges: { a: [-2, 2, 0.25], b: [-4, 4, 0.5], c: [-4, 4, 0.5], m: [-3, 3, 0.05], x0: [-3, 3, 0.2] },
+      defaults: { a: 0.5, b: 0, c: -1, m: 2, x0: 1 }
+    },
+    g12_oblique_asymptote: {
+      labels: { a: 'Hệ số góc TCX (a)', b: 'Tung độ gốc (b)', c: 'Hệ số dư (c)', m: 'TCĐ x = m', x0: 'x₀ =' },
+      ranges: { a: [-3, 3, 0.5], b: [-4, 4, 0.5], c: [-5, 5, 0.5], m: [-4, 4, 0.5], x0: [-5, 5, 0.5] },
+      defaults: { a: 1, b: -1, c: 2, m: 1, x0: 2 }
+    },
+    g12_minmax_seg: {
+      labels: { a: 'Đầu mút trái a', b: 'Đầu mút phải b', c: 'c', m: 'Dịch đứng m', x0: 'x₀ =' },
+      ranges: { a: [-3.5, 3.5, 0.25], b: [-3.5, 3.5, 0.25], c: [0, 4, 1], m: [-3, 3, 0.25], x0: [-5, 5, 0.5] },
+      defaults: { a: -2, b: 2.5, c: 0, m: 0.5, x0: 1 }
+    },
+    g12_opt_box: {
+      labels: { a: 'Chiều dài bìa L', b: 'Chiều rộng bìa W', c: 'c', m: 'Cạnh cắt góc x', x0: 'x₀ =' },
+      ranges: { a: [6, 24, 1], b: [6, 20, 1], c: [0, 4, 1], m: [0.2, 6, 0.1], x0: [-5, 5, 0.5] },
+      defaults: { a: 12, b: 8, c: 0, m: 1.5, x0: 1 }
+    },
+    g12_vec_box_3d: {
+      labels: { a: 'Hoành độ x (AB)', b: 'Tung độ y (AD)', c: 'Cao độ z (AA\')', m: 'm', x0: 'x₀ =' },
+      ranges: { a: [-4, 5, 0.5], b: [-4, 5, 0.5], c: [-4, 5, 0.5], m: [0, 4, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: 3, b: 4, c: 3, m: 0, x0: 1 }
+    },
+    g12_disp_stats: {
+      labels: { a: 'Tần số [0;2)', b: 'Tần số [2;4)', c: 'Tần số [4;6)', m: 'Tần số [6;8)', x0: 'Tần số [8;10)' },
+      ranges: { a: [0, 30, 1], b: [0, 30, 1], c: [0, 30, 1], m: [0, 30, 1], x0: [0, 30, 1] },
+      defaults: { a: 3, b: 8, c: 16, m: 9, x0: 4 }
+    },
+    g12_antideriv: {
+      labels: { a: 'Hệ số a (f=ax+b)', b: 'Hệ số b', c: 'c', m: 'Hằng số C', x0: 'Điểm xét x₀' },
+      ranges: { a: [-3, 3, 0.25], b: [-4, 4, 0.5], c: [0, 4, 1], m: [-4, 4, 0.25], x0: [-3, 3, 0.2] },
+      defaults: { a: 1, b: 0, c: 0, m: 0, x0: 1 }
+    },
+    g12_area_two_curves: {
+      labels: { a: 'Cận trái a', b: 'Cận phải b', c: 'Đỉnh Parabol c', m: 'Tung độ đường thẳng m', x0: 'x₀ =' },
+      ranges: { a: [-4, 4, 0.25], b: [-4, 4, 0.25], c: [0, 5, 0.25], m: [-3, 3, 0.25], x0: [-5, 5, 0.5] },
+      defaults: { a: -2, b: 2, c: 3.5, m: 0.5, x0: 1 }
+    },
+    g12_plane_dist_3d: {
+      labels: { a: 'Đoạn chắn Ox (a)', b: 'Đoạn chắn Oy (b)', c: 'Đoạn chắn Oz (c)', m: 'Tung độ M (y₀)', x0: 'Hoành độ M (x₀)' },
+      ranges: { a: [1, 6, 0.5], b: [1, 6, 0.5], c: [1, 6, 0.5], m: [-2, 6, 0.5], x0: [-2, 6, 0.5] },
+      defaults: { a: 4, b: 4, c: 4, m: 3, x0: 3 }
+    },
+    g12_sphere_gps: {
+      labels: { a: 'Bán kính mặt cầu R', b: 'b', c: 'c', m: 'Khoảng cách d(I,(P))', x0: 'x₀ =' },
+      ranges: { a: [1.5, 6, 0.25], b: [0, 4, 1], c: [0, 4, 1], m: [0, 7, 0.2], x0: [-5, 5, 0.5] },
+      defaults: { a: 4, b: 0, c: 0, m: 2.4, x0: 1 }
+    },
+    g12_bayes_tree: {
+      labels: { a: 'P(A) (Tỉ lệ ban đầu)', b: 'P(B|A) (Độ nhạy)', c: 'P(B|Ā) (Dương tính giả)', m: 'm', x0: 'x₀ =' },
+      ranges: { a: [0.01, 0.95, 0.01], b: [0.05, 0.99, 0.01], c: [0.01, 0.95, 0.01], m: [0, 4, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: 0.05, b: 0.95, c: 0.08, m: 0, x0: 1 }
+    },
+    g12_trapezoid_rule: {
+      labels: { a: 'Cận dưới a', b: 'Cận trên b', c: 'Hệ số c (cx²+1.2)', m: 'Số hình thang n', x0: 'x₀ =' },
+      ranges: { a: [-4, 4, 0.5], b: [-4, 4, 0.5], c: [-0.8, 1.2, 0.1], m: [2, 24, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: -1.5, b: 2.5, c: 0.4, m: 6, x0: 1 }
+    },
+    g12_integral: {
+      labels: { a: 'Cận dưới a', b: 'Cận trên b', c: 'Hệ số c (cx²+1)', m: 'Số hình chữ nhật n', x0: 'x₀ =' },
+      ranges: { a: [-4, 4, 0.5], b: [-4, 4, 0.5], c: [-1, 1.5, 0.1], m: [2, 36, 1], x0: [-5, 5, 0.5] },
+      defaults: { a: -1, b: 2.5, c: 0.4, m: 10, x0: 1 }
+    },
+    fun_heart: {
+      labels: { a: 'Phóng đại', b: 'b', c: 'c', m: 'Tần số sóng m', x0: 'x₀ =' },
+      ranges: { a: [0.6, 1.6, 0.05], b: [-4, 4, 1], c: [-4, 4, 1], m: [1, 20, 0.2], x0: [-5, 5, 0.5] },
+      defaults: { a: 1.1, b: 1, c: 0, m: 8, x0: 0 }
+    },
+    fun_rose: {
+      labels: { a: 'Bán kính hoa', b: 'Hệ số cánh k', c: 'c', m: 'Góc xoay m', x0: 'x₀ =' },
+      ranges: { a: [2, 6, 0.25], b: [1, 10, 1], c: [0, 4, 1], m: [-6.28, 6.28, 0.1], x0: [-5, 5, 0.5] },
+      defaults: { a: 4.8, b: 5, c: 0, m: 0, x0: 0 }
+    },
+    fun_spiro: {
+      labels: { a: 'Vòng ngoài R', b: 'Bánh răng r', c: 'Khoảng bút d', m: 'Đổi màu & vòng', x0: 'x₀ =' },
+      ranges: { a: [3, 8, 0.2], b: [0.6, 4, 0.1], c: [0.5, 5, 0.2], m: [-5, 5, 0.2], x0: [-5, 5, 0.5] },
+      defaults: { a: 5.2, b: 1.7, c: 3.2, m: 1, x0: 0 }
+    },
+    fun_lissajous: {
+      labels: { a: 'Tần số ngang a', b: 'Tần số dọc b', c: 'c', m: 'Độ lệch pha δ', x0: 'x₀ =' },
+      ranges: { a: [1, 9, 1], b: [1, 9, 1], c: [0, 4, 1], m: [-6.28, 6.28, 0.1], x0: [-5, 5, 0.5] },
+      defaults: { a: 3, b: 2, c: 0, m: 1.2, x0: 0 }
+    },
+    fun_butterfly: {
+      labels: { a: 'Phóng đại', b: 'b', c: 'c', m: 'Góc xoay m', x0: 'x₀ =' },
+      ranges: { a: [0.6, 1.8, 0.05], b: [0, 4, 1], c: [0, 4, 1], m: [-6, 6, 0.1], x0: [-5, 5, 0.5] },
+      defaults: { a: 1.15, b: 1, c: 0, m: 0, x0: 0 }
     }
   };
 
@@ -6814,6 +8809,223 @@
     applyLabPresetMeta(labState.preset2d);
     renderLab();
   });
+
+  // --- Lab 2D & 3D Visual Card Browser (Search + Grade Filter) ---
+  (() => {
+    const LAB_2D_CATALOG = [
+      // ===== LỚP 10 (SGK KNTT Tập 1 & Tập 2) =====
+      { id: 'g10_venn', grp: 'g10', badge: 'Ch.I', title: 'Biểu đồ Ven: Phép toán Tập hợp', sub: 'A∪B, A∩B, A\\B • n(A∪B)', kw: 'lop 10 tap hop menh de ven giao hop hieu' },
+      { id: 'g10_intervals', grp: 'g10', badge: 'Ch.I', title: 'Trục số: Khoảng, Đoạn, Nửa khoảng', sub: 'Giao & hợp tập số thực ℝ', kw: 'lop 10 truc so khoang doan tap hop giao hop' },
+      { id: 'g10_single_ineq', grp: 'g10', badge: 'Ch.II', title: 'BPT bậc nhất hai ẩn & Điểm thử', sub: 'ax + by ≤ c • Miền nghiệm', kw: 'lop 10 bat phuong trinh bac nhat mien nghiem diem thu' },
+      { id: 'g10_ineq', grp: 'g10', badge: 'Ch.II', title: 'Hệ BPT bậc nhất 2 ẩn & Tối ưu', sub: 'Đa giác nghiệm • Max F(x;y)', kw: 'lop 10 he bat phuong trinh quy hoach toi uu max min' },
+      { id: 'g10_trig_semi', grp: 'g10', badge: 'Ch.III', title: 'Nửa đường tròn lượng giác 0°–180°', sub: 'sin α, cos α, tan α, cot α', kw: 'lop 10 luong giac sin cos tan cot goc bu' },
+      { id: 'g10_triangle_law', grp: 'g10', badge: 'Ch.III', title: 'Định lí Côsin, Sin & Ngoại tiếp', sub: 'a²=b²+c²−2bc·cosA • S, R, r', kw: 'lop 10 he thuc luong tam giac cosin sin dien tich heron ngoai tiep' },
+      { id: 'g10_vec_centroid', grp: 'g10', badge: 'Ch.IV', title: 'Trung điểm I, Trọng tâm G & k·u', sub: 'GA + GB + GC = 0 • Nhân vectơ', kw: 'lop 10 vecto trung diem trong tam tich so' },
+      { id: 'g10_vectors', grp: 'g10', badge: 'Ch.IV', title: 'Vectơ Oxy, Tổng & Tích vô hướng', sub: 'u + v, u·v, góc (u, v), u ⊥ v', kw: 'lop 10 vecto oxy tong tich vo huong vuong goc' },
+      { id: 'g10_stats_box', grp: 'g10', badge: 'Ch.V', title: 'Biểu đồ hộp & Tứ phân vị Q₁–Q₃', sub: 'Nhập dãy số • x̄, s², s, bất thường', kw: 'lop 10 thong ke bieu do hop boxplot tu phan vi do lech chuan bat thuong' },
+      { id: 'g10_quadratic', grp: 'g10', badge: 'Ch.VI', title: 'Hàm số bậc hai & Dấu tam thức', sub: 'y = ax² + bx + c • Đỉnh I, Δ', kw: 'lop 10 ham so bac hai parabol tam thuc dau bat phuong trinh' },
+      { id: 'g10_sqrt_eq', grp: 'g10', badge: 'Ch.VI', title: 'Phương trình chứa căn & Nghiệm ngoại lai', sub: '√(ax²+bx+c) = mx + 1', kw: 'lop 10 phuong trinh chua can nghiem ngoai lai quy ve bac hai' },
+      { id: 'g10_two_lines', grp: 'g10', badge: 'Ch.VII', title: 'Vị trí tương đối & Góc 2 đường thẳng', sub: 'Cắt, vuông góc, song song, trùng', kw: 'lop 10 hai duong thang vi tri tuong doi goc vuong goc song song' },
+      { id: 'g10_line_dist', grp: 'g10', badge: 'Ch.VII', title: 'Đường thẳng Δ & Khoảng cách d(M,Δ)', sub: 'VTPT n(a;b), hình chiếu H', kw: 'lop 10 duong thang khoang cach vtpt hinh chieu oxy' },
+      { id: 'g10_circle', grp: 'g10', badge: 'Ch.VII', title: 'Đường tròn & Tiếp tuyến', sub: '(x−a)² + (y−b)² = R²', kw: 'lop 10 duong tron tam ban kinh tiep tuyen oxy' },
+      { id: 'g10_ellipse', grp: 'g10', badge: 'Ch.VII', title: 'Đường Elip chính tắc', sub: 'x²/a² + y²/b² = 1 • MF₁+MF₂=2a', kw: 'lop 10 conic elip tieu diem tam sai' },
+      { id: 'g10_hyperbola', grp: 'g10', badge: 'Ch.VII', title: 'Đường Hypebol chính tắc', sub: 'x²/a² − y²/b² = 1 • Tiệm cận', kw: 'lop 10 conic hypebol tiem can tieu diem' },
+      { id: 'g10_parabola_conic', grp: 'g10', badge: 'Ch.VII', title: 'Parabol chính tắc (Conic)', sub: 'y² = 2px • Tiêu điểm & Đường chuẩn', kw: 'lop 10 conic parabol tieu diem duong chuan' },
+      { id: 'g10_combinatorics', grp: 'g10', badge: 'Ch.VIII', title: 'Hoán vị Pₙ, Chỉnh hợp Aₙᵏ, Tổ hợp Cₙᵏ', sub: 'So sánh trực quan Pₙ, Aₙᵏ, Cₙᵏ', kw: 'lop 10 to hop chinh hop hoan vi quy tac dem' },
+      { id: 'g10_pascal_binom', grp: 'g10', badge: 'Ch.VIII', title: 'Tam giác Pascal & Nhị thức Newton', sub: 'Khai triển (a + b)ⁿ với n = 2..5', kw: 'lop 10 pascal nhi thuc newton khai trien' },
+      { id: 'g10_prob_dice', grp: 'g10', badge: 'Ch.IX', title: 'Không gian mẫu Ω & Xác suất cổ điển', sub: 'Gieo 2 xúc xắc (36) • P(E), P(Ē)', kw: 'lop 10 xac suat co dien khong gian mau bien co doi xuc xac' },
+      { id: 'g10_compound_interest', grp: 'g10', badge: 'T.Nghiệm', title: 'Tài chính: Lãi kép & Lãi đơn', sub: 'T = A(1 + r%)ⁿ qua n năm', kw: 'lop 10 tai chinh lai kep lai don tiet kiem trai nghiem' },
+
+      // ===== LỚP 11 (Đầy đủ SGK Toán 11 KNTT Tập 1 & Tập 2 · Ch.I–IX) =====
+      { id: 'g11_unit_circle', grp: 'g11', badge: 'Ch.I·B1', title: 'B1: Đường tròn lượng giác 0°–360°', sub: 'sin α, cos α, tan α, cot α • Độ & radian', kw: 'lop 11 chuong 1 bai 1 duong tron luong giac sin cos tan cot radian' },
+      { id: 'g11_trig_identities', grp: 'g11', badge: 'Ch.I·B2', title: 'B2: Công thức cộng & Nhân đôi', sub: 'sin(a+b), cos(a+b), sin 2a, cos 2a', kw: 'lop 11 chuong 1 bai 2 cong thuc luong giac cong nhan doi' },
+      { id: 'trig', grp: 'g11', badge: 'Ch.I·B3', title: 'B3: Hàm số lượng giác hình sin', sub: 'y = a·sin(bx + c) + m • Chu kì & biên độ', kw: 'lop 11 chuong 1 bai 3 ham so luong giac sin dao dong chu ky' },
+      { id: 'g11_trig_eq', grp: 'g11', badge: 'Ch.I·B4', title: 'B4: Phương trình lượng giác sin x = m', sub: 'Đường tròn LG + sóng sin • Biện luận |m|≤1', kw: 'lop 11 chuong 1 bai 4 phuong trinh luong giac co ban sin cos' },
+      { id: 'g11_seq', grp: 'g11', badge: 'Ch.II·B6-7', title: 'B6–7: Cấp số cộng & Cấp số nhân', sub: 'So sánh uₙ = u₁+(n−1)d & vₙ = u₁qⁿ⁻¹, tổng Sₙ', kw: 'lop 11 chuong 2 bai 5 6 7 day so cap so cong cap so nhan cong sai cong boi' },
+      { id: 'g11_grouped_stats', grp: 'g11', badge: 'Ch.III·B8-9', title: 'B8–9: Mẫu số liệu ghép nhóm', sub: 'Histogram • Tính x̄, Trung vị Me, Mốt Mo, Q₁–Q₃', kw: 'lop 11 chuong 3 bai 8 9 thong ke mau so lieu ghep nhom trung binh trung vi mot tu phan vi' },
+      { id: 'g11_parallel_proj', grp: 'g11', badge: 'Ch.IV·B13-14', title: 'B13–14: Phép chiếu song song & Thalès', sub: 'Đường tròn → Elip • Bảo toàn tỉ số AB/BC', kw: 'lop 11 chuong 4 bai 13 14 quan he song song phep chieu song song thales' },
+      { id: 'g11_seq_limit', grp: 'g11', badge: 'Ch.V·B15', title: 'B15: Giới hạn dãy & CSN lùi vô hạn', sub: 'lim Sₙ = u₁/(1−q) khi |q| < 1', kw: 'lop 11 chuong 5 bai 15 gioi han day so cap so nhan lui vo han' },
+      { id: 'g11_func_limit_cont', grp: 'g11', badge: 'Ch.V·B16-17', title: 'B16–17: Giới hạn & Hàm số liên tục', sub: 'Giới hạn trái – phải • Kéo m → 0 để nối liền', kw: 'lop 11 chuong 5 bai 16 17 gioi han ham so lien tuc gian doan' },
+      { id: 'g11_exp_log', grp: 'g11', badge: 'Ch.VI·B18-20', title: 'B18–20: Hàm số Mũ & Lôgarit đối xứng', sub: 'y = aˣ và y = logₐx đối xứng qua y = x', kw: 'lop 11 chuong 6 bai 18 19 20 luy thua ham so mu logarit doi xung' },
+      { id: 'g11_exp_log_eq', grp: 'g11', badge: 'Ch.VI·B21', title: 'B21: PT & BPT Mũ – Lôgarit (aˣ ≥ b)', sub: 'Miền nghiệm & đổi chiều khi 0 < a < 1', kw: 'lop 11 chuong 6 bai 21 phuong trinh bat phuong trinh mu logarit' },
+      { id: 'g11_dihedral', grp: 'g11', badge: 'Ch.VII·B24-25', title: 'B24–25: Góc nhị diện [P, a, Q]', sub: 'Góc phẳng nhị diện φ ∈ (0°;180°) & (P) ⊥ (Q)', kw: 'lop 11 chuong 7 bai 24 25 quan he vuong goc goc nhi dien hai mat phang vuong goc' },
+      { id: 'g11_solid_vol', grp: 'g11', badge: 'Ch.VII·B26-27', title: 'B26–27: Thể tích Chóp, Chóp cụt, Lăng trụ', sub: 'So sánh trực quan V = Sh, ⅓Sh & chóp cụt đều', kw: 'lop 11 chuong 7 bai 26 27 khoang cach the tich hinh chop chop cut lang tru' },
+      { id: 'g11_prob_rules', grp: 'g11', badge: 'Ch.VIII·B28-30', title: 'B28–30: Cộng & Nhân xác suất (Độc lập)', sub: 'P(A∪B) = P(A)+P(B)−P(AB) • Xung khắc & Độc lập', kw: 'lop 11 chuong 8 bai 28 29 30 quy tac tinh xac suat cong nhan bien co hop giao doc lap xung khac' },
+      { id: 'g11_deriv_secant', grp: 'g11', badge: 'Ch.IX·B31', title: 'B31: Định nghĩa Đạo hàm (Cát → Tiếp tuyến)', sub: 'Cho Δx → 0 thấy ý nghĩa hình học f\'(x₀)', kw: 'lop 11 chuong 9 bai 31 dao ham cat tuyen tiep tuyen he so goc' },
+      { id: 'g11_deriv_kinematics', grp: 'g11', badge: 'Ch.IX·B32-33', title: 'B32–33: Đạo hàm cấp 2 & Chuyển động', sub: 's(t), vận tốc v(t)=s\'(t), gia tốc a(t)=s\'\'(t)', kw: 'lop 11 chuong 9 bai 32 33 quy tac dao ham cap hai van toc gia toc' },
+      { id: 'g11_exp_realworld', grp: 'g11', badge: 'T.Nghiệm', title: 'HĐTN: Phân rã Carbon-14 (Hàm mũ)', sub: 'A(t) = A₀·(½)^(t/T) • Chu kì bán rã 5730 năm', kw: 'lop 11 hoat dong trai nghiem thuc hanh carbon 14 ban ra ham mu logarit' },
+
+      // ===== LỚP 12 (Đầy đủ SGK Toán 12 KNTT Tập 1 & Tập 2 · Ch.I–VI) =====
+      { id: 'cubic', grp: 'g12', badge: 'Ch.I·B1,4', title: 'B1 & B4: Hàm bậc 3, Cực trị & Tiếp tuyến', sub: 'y = ax³ + bx² + cx + m • Tâm đối xứng', kw: 'lop 12 chuong 1 bai 1 bai 4 don dieu cuc tri bac 3 tiep tuyen khao sat ham so' },
+      { id: 'g12_minmax_seg', grp: 'g12', badge: 'Ch.I·B2', title: 'B2: GTLN & GTNN trên đoạn [a; b]', sub: 'Tô sáng đoạn [a; b] • Max & Min tự động', kw: 'lop 12 chuong 1 bai 2 gia tri lon nhat nho nhat max min doan' },
+      { id: 'rational', grp: 'g12', badge: 'Ch.I·B3,4', title: 'B3 & B4: Hàm nhất biến & TCĐ, TCN', sub: 'y = (ax + b)/(x + c) • Giao điểm 2 tiệm cận', kw: 'lop 12 chuong 1 bai 3 bai 4 nhat bien phan thuc tiem can dung ngang' },
+      { id: 'g12_oblique_asymptote', grp: 'g12', badge: 'Ch.I·B3,4', title: 'B3 & B4: Phân thức bậc 2/1 & TCX', sub: 'y = ax + b + c/(x−m) • Tiệm cận xiên & Tâm I', kw: 'lop 12 chuong 1 bai 3 bai 4 tiem can xien phan thuc bac 2 tren bac 1 khao sat' },
+      { id: 'quartic', grp: 'g12', badge: 'Ch.I·B4', title: 'B4: Hàm trùng phương bậc 4', sub: 'y = ax⁴ + bx² + m • 1 hoặc 3 cực trị', kw: 'lop 12 chuong 1 bai 4 trung phuong bac 4 cuc tri' },
+      { id: 'parabola_line', grp: 'g12', badge: 'Ch.I·B4', title: 'B4: Tương giao Parabol & Đường thẳng', sub: 'y = ax² + c và y = mx + b • Biện luận m', kw: 'lop 12 chuong 1 bai 4 tuong giao parabol duong thang tham so m' },
+      { id: 'g12_opt_box', grp: 'g12', badge: 'Ch.I·B5', title: 'B5: Tối ưu thực tiễn (Cắt góc gấp hộp)', sub: 'Tìm cạnh cắt x để thể tích V(x) lớn nhất', kw: 'lop 12 chuong 1 bai 5 ung dung dao ham toi uu hoa thuc tien cat goc gap hop' },
+      { id: 'g12_vec_box_3d', grp: 'g12', badge: 'Ch.II·B6-8', title: 'B6–8: Quy tắc hình hộp & Tọa độ Oxyz', sub: 'AC\' = AB + AD + AA\' • Độ dài & góc vectơ 3D', kw: 'lop 12 chuong 2 bai 6 7 8 vecto khong gian quy tac hinh hop toa do oxyz' },
+      { id: 'g12_disp_stats', grp: 'g12', badge: 'Ch.III·B9-10', title: 'B9–10: Độ phân tán mẫu ghép nhóm', sub: 'Tính R, ΔQ, Phương sai s², Độ lệch chuẩn s, CV', kw: 'lop 12 chuong 3 bai 9 10 khoang bien thien tu phan vi phuong sai do lech chuan ghep nhom' },
+      { id: 'g12_antideriv', grp: 'g12', badge: 'Ch.IV·B11', title: 'B11: Họ nguyên hàm F(x) + C', sub: 'Tịnh tiến dọc Oy theo C • Tiếp tuyến cùng hệ số góc', kw: 'lop 12 chuong 4 bai 11 nguyen ham ho duong cong hang so c' },
+      { id: 'g12_integral', grp: 'g12', badge: 'Ch.IV·B12', title: 'B12: Tích phân & Tổng Riemann', sub: 'Chia n hình chữ nhật • Hình thang cong', kw: 'lop 12 chuong 4 bai 12 tich phan riemann dien tich hinh thang cong' },
+      { id: 'g12_area_two_curves', grp: 'g12', badge: 'Ch.IV·B13', title: 'B13: Diện tích phẳng & Tròn xoay Ox', sub: 'S = ∫|f−g|dx • Thể tích V = π∫f²(x)dx', kw: 'lop 12 chuong 4 bai 13 ung dung tich phan dien tich hinh phang the tich khoi tron xoay' },
+      { id: 'g12_plane_dist_3d', grp: 'g12', badge: 'Ch.V·B14-16', title: 'B14–16: Mặt phẳng Oxyz & d(M,(P))', sub: 'PT đoạn chắn x/a+y/b+z/c=1 • Hình chiếu H', kw: 'lop 12 chuong 5 bai 14 15 16 phuong trinh mat phang duong thang goc khoang cach oxyz' },
+      { id: 'g12_sphere_gps', grp: 'g12', badge: 'Ch.V·B17', title: 'B17: Mặt cầu (S) & Giao tuyến r', sub: 'So sánh d(I,(P)) với R • r = √(R² − d²)', kw: 'lop 12 chuong 5 bai 17 phuong trinh mat cau giao tuyen tiep xuc gps' },
+      { id: 'g12_bayes_tree', grp: 'g12', badge: 'Ch.VI·B18-19', title: 'B18–19: Sơ đồ cây & Công thức Bayes', sub: 'Xác suất toàn phần P(B) & Bayes P(A|B)', kw: 'lop 12 chuong 6 bai 18 19 xac suat co dieu kien toan phan cong thuc bayes so do cay' },
+      { id: 'g12_trapezoid_rule', grp: 'g12', badge: 'T.Nghiệm', title: 'HĐTN: Xấp xỉ tích phân Hình thang', sub: 'Chia n hình thang • Đánh giá sai số |I − Tₙ|', kw: 'lop 12 hoat dong trai nghiem thuc hanh xap xi tich phan hinh thang sai so' },
+
+      // ===== GIẢI TRÍ TOÁN HỌC =====
+      { id: 'fun_heart', grp: 'fun', badge: '💖 Tim', title: 'Đường cong Trái tim Toán học', sub: 'Sóng trái tim rung động theo tham số m', kw: 'giai tri nghe thuat trai tim heart vui nhon' },
+      { id: 'fun_rose', grp: 'fun', badge: '🌸 Hoa', title: 'Hoa lượng giác Rhodonea', sub: 'r = a·cos(kθ) • Đổi số cánh & xoay hoa', kw: 'giai tri hoa luong giac rhodonea cuc nghe thuat' },
+      { id: 'fun_spiro', grp: 'fun', badge: '🌀 Xoắn', title: 'Thước vẽ Spirograph cầu vồng', sub: 'Họa tiết bánh răng Hypotrochoid', kw: 'giai tri spirograph hoa van banh rang vui' },
+      { id: 'fun_lissajous', grp: 'fun', badge: '〰️ Sóng', title: 'Đường cong Lissajous (Dao động ký)', sub: 'Tỉ số tần số a : b & hiệu ứng xoay 3D ảo', kw: 'giai tri lissajous song am dao dong ky' },
+      { id: 'fun_butterfly', grp: 'fun', badge: '🦋 Bướm', title: 'Đường cong Cánh bướm Temple Fay', sub: 'Kiệt tác hình học tọa độ cực tuyệt đẹp', kw: 'giai tri canh buom butterfly nghe thuat toan hoc' }
+    ];
+
+    const LAB_3D_CATALOG = [
+      // Lớp 11 — Hình học Không gian
+      { id: 'pyramid', grp: 'g11', badge: '11·Chóp', title: 'Hình chóp S.ABCD (SA ⊥ đáy)', sub: 'Góc đường – mặt & khoảng cách' },
+      { id: 'regular_pyramid', grp: 'g11', badge: '11·Chóp', title: 'Hình chóp tứ giác đều S.ABCD', sub: 'Đường cao SO, trung đoạn SM & nhị diện' },
+      { id: 'tetrahedron', grp: 'g11', badge: '11·T.Diện', title: 'Tứ diện đều ABCD', sub: 'Đường cao AG & đoạn vuông góc chung MN' },
+      { id: 'frustum', grp: 'g11', badge: '11·C.Cụt', title: 'Hình chóp cụt tứ giác đều', sub: 'Hai đáy song song S, S\' & chiều cao OO\'' },
+      { id: 'cube', grp: 'g11', badge: '11·L.Phg', title: 'Hình lập phương & Đường chéo', sub: 'Mặt chéo (ACC\'A\') & AC\' = a√3' },
+      { id: 'prism', grp: 'g11', badge: '11·L.Trụ', title: 'Lăng trụ tam giác đều ABC.A\'B\'C\'', sub: 'Mặt cắt (A\'BC) & góc nhị diện' },
+      { id: 'skew_lines', grp: 'g11', badge: '11·K.Cách', title: 'Hai đường chéo nhau & d(d₁, d₂)', sub: 'Đoạn vuông góc chung HK ⊥ d₁, d₂' },
+      // Lớp 12 — Oxyz & Khối tròn xoay
+      { id: 'vectors', grp: 'g12', badge: '12·Oxyz', title: 'Hai vectơ u, v & Tích có hướng', sub: '[u, v] vuông góc mp(u, v)' },
+      { id: 'vec_box_rule', grp: 'g12', badge: '12·Oxyz', title: 'Quy tắc hình hộp 3 vectơ Oxyz', sub: 'AC\' = AB + AD + AA\' = (x; y; z)' },
+      { id: 'plane_intercept', grp: 'g12', badge: '12·M.Phg', title: 'Mặt phẳng đoạn chắn & d(M, (P))', sub: 'x/a + y/b + z/c = 1 • VTPT n⃗ & hình chiếu H' },
+      { id: 'two_planes', grp: 'g12', badge: '12·2 MP', title: 'Hai mặt phẳng cắt nhau & Giao tuyến', sub: 'Giao tuyến Δ & góc giữa 2 VTPT n₁, n₂' },
+      { id: 'line_plane_3d', grp: 'g12', badge: '12·Δ&(P)', title: 'Đường thẳng Δ cắt Mặt phẳng (P)', sub: 'Giao điểm I, hình chiếu H & góc φ' },
+      { id: 'sphere', grp: 'g12', badge: '12·M.Cầu', title: 'Mặt cầu & Mặt phẳng cắt', sub: 'Đường tròn giao tuyến r = √(R²−d²)' },
+      { id: 'cone_cyl', grp: 'g12', badge: '12·T.Xoay', title: 'Hình Nón nội tiếp Hình Trụ', sub: 'Thiết diện qua trục & V_nón = ⅓ V_trụ' },
+      // 3D Giải trí & HĐTN
+      { id: 'torus', grp: 'fun', badge: '🍩 Xuyến', title: 'Hình Xuyến 3D (Donut / Torus)', sub: 'Mặt tròn xoay cầu vồng xoay 3D mượt' },
+      { id: 'mobius', grp: 'fun', badge: '♾️ Möbius', title: 'Dải Möbius 1 mặt (HĐTN L12)', sub: 'Kiệt tác tôpô chỉ 1 mặt & 1 đường biên' },
+      { id: 'saddle', grp: 'fun', badge: '🐎 Yên ngựa', title: 'Mặt Yên ngựa (Hyperbolic Paraboloid)', sub: 'z = (x² − y²)/a² • Mặt bậc hai kinh điển' },
+      { id: 'helix', grp: 'fun', badge: '🧬 DNA', title: 'Chuỗi Xoắn kép DNA (Helix 3D)', sub: 'Hai đường xoắn ốc 3D đối xứng neon' }
+    ];
+
+    const normVi = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+    let activeFlt = 'g10';
+    let searchQ = '';
+
+    const listEl = $('lab-2d-card-list');
+    const searchEl = $('lab-2d-search');
+    const clearEl = $('lab-2d-search-clear');
+    const fltBar = $('lab-2d-filter-bar');
+
+    const render2DCards = () => {
+      if (!listEl) return;
+      const q = normVi(searchQ.trim());
+      const items = LAB_2D_CATALOG.filter((it) => {
+        if (q) return normVi(`${it.badge} ${it.title} ${it.sub} ${it.kw}`).includes(q);
+        return it.grp === activeFlt;
+      });
+      if (!items.length) {
+        listEl.innerHTML = '<div class="text-[11px] text-slate-400 text-center py-4 italic">Không tìm thấy mô phỏng phù hợp.</div>';
+        return;
+      }
+      listEl.innerHTML = items.map((it) => {
+        const on = labState.preset2d === it.id;
+        return `<button type="button" class="lab-2d-card w-full text-left px-2 py-1.5 rounded-xl border transition cursor-pointer flex items-center gap-2 ${on ? 'bg-sky-50 border-sky-400 shadow-sm ring-1 ring-sky-300' : 'bg-white hover:bg-slate-50 border-slate-200'}" data-pid="${it.id}">
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-slate-100 text-sky-700 border border-slate-200">${it.badge}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[11.5px] font-bold ${on ? 'text-sky-800' : 'text-slate-800'} leading-tight truncate">${it.title}</div>
+            <div class="text-[10px] text-slate-500 truncate">${it.sub}</div>
+          </div>
+        </button>`;
+      }).join('');
+
+      listEl.querySelectorAll('.lab-2d-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pid = btn.dataset.pid;
+          labState.preset2d = pid;
+          if ($('lab-2d-preset')) $('lab-2d-preset').value = pid;
+          applyLabPresetMeta(pid);
+          renderLab();
+          render2DCards();
+        });
+      });
+    };
+
+    if (fltBar) {
+      fltBar.querySelectorAll('.lab-flt-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          activeFlt = b.dataset.flt || 'all';
+          fltBar.querySelectorAll('.lab-flt-btn').forEach((x) => {
+            const on = x.dataset.flt === activeFlt;
+            x.className = on
+              ? 'lab-flt-btn active py-1 px-1 rounded-lg text-[10px] font-bold bg-sky-100 text-sky-700 border border-sky-300 cursor-pointer transition'
+              : 'lab-flt-btn py-1 px-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 cursor-pointer transition';
+          });
+          render2DCards();
+        });
+      });
+    }
+
+    if (searchEl) {
+      searchEl.addEventListener('input', (e) => {
+        searchQ = e.target.value || '';
+        if (clearEl) clearEl.classList.toggle('hidden', !searchQ);
+        render2DCards();
+      });
+    }
+    if (clearEl) {
+      clearEl.addEventListener('click', () => {
+        searchQ = '';
+        if (searchEl) searchEl.value = '';
+        clearEl.classList.add('hidden');
+        render2DCards();
+      });
+    }
+
+    // Lab 3D Cards with Category Filter
+    const list3dEl = $('lab-3d-card-list');
+    const flt3dBar = $('lab-3d-filter-bar');
+    let activeFlt3d = 'all';
+
+    const render3DCards = () => {
+      if (!list3dEl) return;
+      const items = LAB_3D_CATALOG.filter((it) => activeFlt3d === 'all' || it.grp === activeFlt3d);
+      list3dEl.innerHTML = items.map((it) => {
+        const on = labState.preset3d === it.id;
+        return `<button type="button" class="lab-3d-card w-full text-left px-2 py-1.5 rounded-xl border transition cursor-pointer flex items-center gap-2 ${on ? 'bg-indigo-50 border-indigo-400 shadow-sm ring-1 ring-indigo-300' : 'bg-white hover:bg-slate-50 border-slate-200'}" data-p3="${it.id}">
+          <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 bg-indigo-50 text-indigo-700 border border-indigo-200">${it.badge}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-[11.5px] font-bold ${on ? 'text-indigo-800' : 'text-slate-800'} leading-tight truncate">${it.title}</div>
+            <div class="text-[10px] text-slate-500 truncate">${it.sub}</div>
+          </div>
+        </button>`;
+      }).join('');
+      list3dEl.querySelectorAll('.lab-3d-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p3 = btn.dataset.p3;
+          labState.preset3d = p3;
+          if ($('lab-3d-preset')) $('lab-3d-preset').value = p3;
+          renderLab();
+          render3DCards();
+        });
+      });
+    };
+
+    if (flt3dBar) {
+      flt3dBar.querySelectorAll('.lab-3d-flt').forEach((b) => {
+        b.addEventListener('click', () => {
+          activeFlt3d = b.dataset.f3 || 'all';
+          flt3dBar.querySelectorAll('.lab-3d-flt').forEach((x) => {
+            const on = x.dataset.f3 === activeFlt3d;
+            x.className = on
+              ? 'lab-3d-flt active py-1 px-1 rounded-lg text-[10px] font-bold bg-indigo-100 text-indigo-700 border border-indigo-300 cursor-pointer transition'
+              : 'lab-3d-flt py-1 px-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 cursor-pointer transition';
+          });
+          render3DCards();
+        });
+      });
+    }
+
+    render2DCards();
+    render3DCards();
+  })();
   $('lab-2d-tangent').addEventListener('change', (e) => { labState.showTangent = e.target.checked; renderLab(); });
   $('lab-2d-animate').addEventListener('click', () => {
     labState.anim2d = !labState.anim2d;
@@ -9601,60 +11813,65 @@
   })();
 
 
-  // --- Custom Pen Cursor Picker (8 Options, Saved in localStorage) ---
+  // --- Custom Pen Cursor Picker (48 Categorized Options, Saved in localStorage) ---
   (() => {
     const STORAGE_KEY = 'mathstage_cursor_style_v1';
     const svgCur = (svg, hx, hy) => `url("data:image/svg+xml;utf8,${encodeURIComponent(svg.trim())}") ${hx} ${hy}, crosshair`;
 
     const CURSORS = [
-      {
-        id: 'hand-pen',
-        label: 'Bàn tay viết',
-        icon: '✍️',
-        css: HAND_PEN_CURSOR
-      },
-      {
-        id: 'blue-pen',
-        label: 'Bút bi xanh',
-        icon: '🖊️',
-        css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 28l3.5-8.5L23.5 3.5a2.8 2.8 0 0 1 4 4L11.5 23.5Z" fill="#0284c7" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 19.5l5 5" stroke="#e0f2fe" stroke-width="1.5"/><path d="M4 28l4-1.5-2.5-2.5Z" fill="#fde047"/></svg>`, 4, 28)
-      },
-      {
-        id: 'fountain-gold',
-        label: 'Bút máy vàng',
-        icon: '✒️',
-        css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 28l6-14 14-10 4 4-10 14Z" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 28l8-8" stroke="#1e293b" stroke-width="1.5"/><circle cx="13" cy="19" r="1.8" fill="#1e293b"/></svg>`, 4, 28)
-      },
-      {
-        id: 'chalk',
-        label: 'Phấn trắng',
-        icon: '🤍',
-        css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 26L21 5l6 5L10 30Z" fill="#f8fafc" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 26l6 4" stroke="#94a3b8" stroke-width="1.5"/></svg>`, 4, 26)
-      },
-      {
-        id: 'highlighter',
-        label: 'Dạ quang vàng',
-        icon: '🖍️',
-        css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M6 27l2-7L22 5l6 6L13 25Z" fill="#facc15" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 28l4-1-3-3Z" fill="#fef08a" stroke="#0f172a" stroke-width="1"/></svg>`, 4, 28)
-      },
-      {
-        id: 'laser-red',
-        label: 'Laser đỏ',
-        icon: '🔴',
-        css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="9" fill="#ef4444" fill-opacity="0.28"/><circle cx="14" cy="14" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/></svg>`, 14, 14)
-      },
-      {
-        id: 'wand',
-        label: 'Đũa phép sao',
-        icon: '🪄',
-        css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M5 27L22 10" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round"/><path d="M23 3l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6Z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/></svg>`, 23, 9)
-      },
-      {
-        id: 'crosshair',
-        label: 'Tâm ngắm (+)',
-        icon: '➕',
-        css: 'crosshair'
-      }
+      // === BÚT & PHẤN (16) ===
+      { id: 'hand-pen', cat: 'pen', label: 'Bàn tay viết', icon: '✍️', css: HAND_PEN_CURSOR },
+      { id: 'blue-pen', cat: 'pen', label: 'Bút bi xanh', icon: '🖊️', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 28l3.5-8.5L23.5 3.5a2.8 2.8 0 0 1 4 4L11.5 23.5Z" fill="#0284c7" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 19.5l5 5" stroke="#e0f2fe" stroke-width="1.5"/><path d="M4 28l4-1.5-2.5-2.5Z" fill="#fde047"/></svg>`, 4, 28) },
+      { id: 'red-pen', cat: 'pen', label: 'Bút đỏ chấm', icon: '❤️', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 28l3.5-8.5L23.5 3.5a2.8 2.8 0 0 1 4 4L11.5 23.5Z" fill="#e11d48" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 19.5l5 5" stroke="#ffe4e6" stroke-width="1.5"/><path d="M4 28l4-1.5-2.5-2.5Z" fill="#ffffff"/></svg>`, 4, 28) },
+      { id: 'fountain-gold', cat: 'pen', label: 'Bút máy vàng', icon: '✒️', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 28l6-14 14-10 4 4-10 14Z" fill="#f59e0b" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 28l8-8" stroke="#1e293b" stroke-width="1.5"/><circle cx="13" cy="19" r="1.8" fill="#1e293b"/></svg>`, 4, 28) },
+      { id: 'apple-pencil', cat: 'pen', label: 'Apple Pencil', icon: '✏️', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M3 29l4-9L23 4a2.2 2.2 0 0 1 3.2 3.2L10.2 23.2Z" fill="#f8fafc" stroke="#334155" stroke-width="1.4" stroke-linejoin="round"/><path d="M21 6l3.2 3.2" stroke="#94a3b8" stroke-width="2"/><path d="M3 29l4.2-1.8-2.4-2.4Z" fill="#0f172a"/></svg>`, 3, 29) },
+      { id: 'stylus-pro', cat: 'pen', label: 'Bút cảm ứng', icon: '📱', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M3 29l4-9L23 4a2.2 2.2 0 0 1 3.2 3.2L10.2 23.2Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4" stroke-linejoin="round"/><path d="M3 29l4.2-1.8-2.4-2.4Z" fill="#38bdf8"/></svg>`, 3, 29) },
+      { id: 'wood-pencil', cat: 'pen', label: 'Bút chì 2B', icon: '📝', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 28l3-8L21 6l5 5L12 25Z" fill="#fbbf24" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/><path d="M21 6l3-3 5 5-3 3Z" fill="#fb7185" stroke="#1e293b" stroke-width="1.4"/><path d="M4 28l3.5-1.2-2.3-2.3Z" fill="#0f172a"/></svg>`, 4, 28) },
+      { id: 'chalk', cat: 'pen', label: 'Phấn trắng', icon: '🤍', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 26L21 5l6 5L10 30Z" fill="#f8fafc" stroke="#334155" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 26l6 4" stroke="#94a3b8" stroke-width="1.5"/></svg>`, 4, 26) },
+      { id: 'chalk-yellow', cat: 'pen', label: 'Phấn vàng', icon: '💛', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 26L21 5l6 5L10 30Z" fill="#fde047" stroke="#854d0e" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 26l6 4" stroke="#fef08a" stroke-width="1.5"/></svg>`, 4, 26) },
+      { id: 'chalk-pink', cat: 'pen', label: 'Phấn hồng', icon: '🌸', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 26L21 5l6 5L10 30Z" fill="#f472b6" stroke="#831843" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 26l6 4" stroke="#fbcfe8" stroke-width="1.5"/></svg>`, 4, 26) },
+      { id: 'chalk-cyan', cat: 'pen', label: 'Phấn xanh', icon: '💙', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 26L21 5l6 5L10 30Z" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 26l6 4" stroke="#bae6fd" stroke-width="1.5"/></svg>`, 4, 26) },
+      { id: 'highlighter', cat: 'pen', label: 'Dạ quang vàng', icon: '🖍️', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M6 27l2-7L22 5l6 6L13 25Z" fill="#facc15" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 28l4-1-3-3Z" fill="#fef08a" stroke="#0f172a" stroke-width="1"/></svg>`, 4, 28) },
+      { id: 'marker-black', cat: 'pen', label: 'Bút lông đen', icon: '🖤', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M6 26l2-6L22 5l6 6L13 25Z" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 28l4-1.5-2.5-2.5Z" fill="#0f172a" stroke="#ffffff" stroke-width="1"/></svg>`, 4, 28) },
+      { id: 'marker-emerald', cat: 'pen', label: 'Bút dạ xanh', icon: '💚', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M6 26l2-6L22 5l6 6L13 25Z" fill="#10b981" stroke="#064e3b" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 28l4-1.5-2.5-2.5Z" fill="#6ee7b7"/></svg>`, 4, 28) },
+      { id: 'quill-feather', cat: 'pen', label: 'Lông ngỗng', icon: '🪶', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 28C7 16 14 7 28 3c-2 11-9 18-19 20l-5 5Z" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 28L25 6" stroke="#e0f2fe" stroke-width="1.4"/></svg>`, 4, 28) },
+      { id: 'paintbrush', cat: 'pen', label: 'Cọ vẽ màu', icon: '🖌️', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M12 20L25 4l3 3-13 15Z" fill="#8b5cf6" stroke="#0f172a" stroke-width="1.4"/><path d="M12 20c-3 0-6 2-8 8 6-1 9-3 10-6Z" fill="#f97316" stroke="#0f172a" stroke-width="1.3"/></svg>`, 4, 28) },
+
+      // === TOÁN HỌC & LASER (12) ===
+      { id: 'laser-red', cat: 'math', label: 'Laser đỏ', icon: '🔴', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="9" fill="#ef4444" fill-opacity="0.28"/><circle cx="14" cy="14" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.5"/></svg>`, 14, 14) },
+      { id: 'laser-green', cat: 'math', label: 'Laser xanh lá', icon: '🟢', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="9" fill="#22c55e" fill-opacity="0.3"/><circle cx="14" cy="14" r="4.5" fill="#22c55e" stroke="#ffffff" stroke-width="1.5"/></svg>`, 14, 14) },
+      { id: 'laser-cyan', cat: 'math', label: 'Laser lam', icon: '🔵', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="9" fill="#06b6d4" fill-opacity="0.3"/><circle cx="14" cy="14" r="4.5" fill="#06b6d4" stroke="#ffffff" stroke-width="1.5"/></svg>`, 14, 14) },
+      { id: 'pointer-stick', cat: 'math', label: 'Que chỉ bảng', icon: '🥢', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 4l23 23" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/><circle cx="4" cy="4" r="3" fill="#ef4444" stroke="#ffffff" stroke-width="1"/></svg>`, 4, 4) },
+      { id: 'compass-tip', cat: 'math', label: 'Mũi compa', icon: '🧭', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M16 4L5 28M16 4l11 24" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round"/><circle cx="16" cy="5" r="3" fill="#f59e0b" stroke="#0f172a" stroke-width="1.2"/><path d="M9 19a9 9 0 0 0 14 0" fill="none" stroke="#334155" stroke-width="1.8"/></svg>`, 5, 28) },
+      { id: 'ruler-tip', cat: 'math', label: 'Góc Ê-ke', icon: '📐', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><polygon points="4,4 28,28 4,28" fill="#fde047" fill-opacity="0.88" stroke="#854d0e" stroke-width="1.6" stroke-linejoin="round"/><polygon points="9,15 17,23 9,23" fill="#ffffff" stroke="#854d0e" stroke-width="1.2"/></svg>`, 4, 4) },
+      { id: 'target-scope', cat: 'math', label: 'Hồng tâm', icon: '🎯', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" fill="none" stroke="#ef4444" stroke-width="2"/><circle cx="14" cy="14" r="5" fill="none" stroke="#f8fafc" stroke-width="1.8"/><circle cx="14" cy="14" r="2" fill="#ef4444"/><path d="M14 1v5M14 22v5M1 14h5M22 14h5" stroke="#ef4444" stroke-width="1.6"/></svg>`, 14, 14) },
+      { id: 'pi-symbol', cat: 'math', label: 'Ký hiệu π', icon: 'π', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#0284c7" stroke="#ffffff" stroke-width="1.5"/><text x="14" y="20" text-anchor="middle" font-size="18" font-weight="bold" font-family="Georgia,serif" fill="#ffffff">π</text></svg>`, 14, 14) },
+      { id: 'sigma-symbol', cat: 'math', label: 'Tổng ∑', icon: '∑', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#7c3aed" stroke="#ffffff" stroke-width="1.5"/><text x="14" y="20" text-anchor="middle" font-size="17" font-weight="bold" font-family="Georgia,serif" fill="#fde047">∑</text></svg>`, 14, 14) },
+      { id: 'integral-sym', cat: 'math', label: 'Tích phân ∫', icon: '∫', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#0d9488" stroke="#ffffff" stroke-width="1.5"/><text x="14" y="21" text-anchor="middle" font-size="20" font-weight="bold" font-family="Georgia,serif" fill="#ffffff">∫</text></svg>`, 14, 14) },
+      { id: 'infinity-sym', cat: 'math', label: 'Vô cực ∞', icon: '∞', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"/><text x="14" y="19.5" text-anchor="middle" font-size="17" font-weight="bold" fill="#ffffff">∞</text></svg>`, 14, 14) },
+      { id: 'crosshair', cat: 'math', label: 'Tâm ngắm (+)', icon: '➕', css: 'crosshair' },
+
+      // === VUI NHỘN & ĐỘNG VẬT (20) ===
+      { id: 'wand', cat: 'fun', label: 'Đũa phép sao', icon: '🪄', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M5 27L22 10" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round"/><path d="M23 3l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6Z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/></svg>`, 23, 9) },
+      { id: 'rocket', cat: 'fun', label: 'Tên lửa Toán', icon: '🚀', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M4 4c9 0 17 5 21 12l-9 9C9 21 4 13 4 4Z" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="13" cy="13" r="3" fill="#38bdf8" stroke="#0f172a" stroke-width="1.2"/><path d="M19 25l5 3-1-6Z" fill="#f97316"/><path d="M4 4l5 1-4 4Z" fill="#ef4444"/></svg>`, 4, 4) },
+      { id: 'star-gold', cat: 'fun', label: 'Ngôi sao vàng', icon: '⭐', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><polygon points="14,2 17.5,9.5 26,10.5 19.8,16.2 21.5,24.5 14,20.4 6.5,24.5 8.2,16.2 2,10.5 10.5,9.5" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/></svg>`, 14, 14) },
+      { id: 'lightning', cat: 'fun', label: 'Tia chớp', icon: '⚡', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><polygon points="18,2 6,17 15,17 13,30 26,14 17,14" fill="#fde047" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/></svg>`, 13, 30) },
+      { id: 'diamond', cat: 'fun', label: 'Kim cương', icon: '💎', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><polygon points="14,26 2,11 7,4 21,4 26,11" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5" stroke-linejoin="round"/><path d="M2 11h24M14 26L9 11l5-7 5 7Z" fill="none" stroke="#e0f2fe" stroke-width="1.2"/></svg>`, 14, 26) },
+      { id: 'flower', cat: 'fun', label: 'Hướng dương', icon: '🌻', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><g fill="#facc15" stroke="#ca8a04" stroke-width="1"><circle cx="14" cy="5" r="3.5"/><circle cx="21" cy="8" r="3.5"/><circle cx="23" cy="14" r="3.5"/><circle cx="21" cy="20" r="3.5"/><circle cx="14" cy="23" r="3.5"/><circle cx="7" cy="20" r="3.5"/><circle cx="5" cy="14" r="3.5"/><circle cx="7" cy="8" r="3.5"/></g><circle cx="14" cy="14" r="5" fill="#78350f"/></svg>`, 14, 14) },
+      { id: 'finger-point', cat: 'fun', label: 'Ngón tay chỉ', icon: '👆', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M12 3a2.4 2.4 0 0 1 2.4 2.4V13h1.6a2.2 2.2 0 0 1 2.2 2.2V16h1.6a2.2 2.2 0 0 1 2.2 2.2V22a7 7 0 0 1-7 7h-2.5a6.5 6.5 0 0 1-6.2-4.6L4.5 18a2.1 2.1 0 0 1 3.7-1.8l1.4 2V5.4A2.4 2.4 0 0 1 12 3Z" fill="#fde68a" stroke="#78350f" stroke-width="1.5" stroke-linejoin="round"/></svg>`, 12, 3) },
+      { id: 'cat-paw', cat: 'fun', label: 'Chân mèo', icon: '🐾', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><ellipse cx="14" cy="18" rx="6.5" ry="5" fill="#fb7185" stroke="#881337" stroke-width="1.3"/><circle cx="7" cy="11" r="2.6" fill="#fda4af" stroke="#881337" stroke-width="1.2"/><circle cx="11.5" cy="7.5" r="2.6" fill="#fda4af" stroke="#881337" stroke-width="1.2"/><circle cx="16.5" cy="7.5" r="2.6" fill="#fda4af" stroke="#881337" stroke-width="1.2"/><circle cx="21" cy="11" r="2.6" fill="#fda4af" stroke="#881337" stroke-width="1.2"/></svg>`, 14, 14) },
+      { id: 'owl-wise', cat: 'fun', label: 'Cú thông thái', icon: '🦉', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><ellipse cx="14" cy="15" rx="10" ry="10.5" fill="#92400e" stroke="#451a03" stroke-width="1.4"/><circle cx="10" cy="13" r="3.6" fill="#ffffff"/><circle cx="18" cy="13" r="3.6" fill="#ffffff"/><circle cx="10" cy="13" r="1.6" fill="#0f172a"/><circle cx="18" cy="13" r="1.6" fill="#0f172a"/><polygon points="14,15 12,18 16,18" fill="#f59e0b"/></svg>`, 14, 14) },
+      { id: 'bee-busy', cat: 'fun', label: 'Ong chăm chỉ', icon: '🐝', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><ellipse cx="11" cy="9" rx="4" ry="2.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1"/><ellipse cx="17" cy="9" rx="4" ry="2.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1"/><ellipse cx="14" cy="16" rx="8" ry="5.5" fill="#facc15" stroke="#0f172a" stroke-width="1.4"/><path d="M11 11v10M15 11v10" stroke="#0f172a" stroke-width="2.2"/></svg>`, 14, 16) },
+      { id: 'butterfly', cat: 'fun', label: 'Bướm màu', icon: '🦋', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><ellipse cx="8.5" cy="11" rx="6" ry="5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2"/><ellipse cx="19.5" cy="11" rx="6" ry="5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2"/><ellipse cx="9.5" cy="18.5" rx="4.5" ry="4" fill="#c084fc" stroke="#6b21a8" stroke-width="1.2"/><ellipse cx="18.5" cy="18.5" rx="4.5" ry="4" fill="#c084fc" stroke="#6b21a8" stroke-width="1.2"/><rect x="12.8" y="8" width="2.4" height="13" rx="1.2" fill="#0f172a"/></svg>`, 14, 14) },
+      { id: 'crown-gold', cat: 'fun', label: 'Vương miện', icon: '👑', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><polygon points="3,22 5,9 10,14 14,6 18,14 23,9 25,22" fill="#facc15" stroke="#a16207" stroke-width="1.5" stroke-linejoin="round"/><circle cx="14" cy="17" r="2" fill="#ef4444"/></svg>`, 14, 14) },
+      { id: 'trophy', cat: 'fun', label: 'Cúp vô địch', icon: '🏆', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path d="M8 5h12v7a6 6 0 0 1-12 0Z" fill="#facc15" stroke="#a16207" stroke-width="1.5"/><path d="M14 18v5M10 23h8" stroke="#a16207" stroke-width="2.2" stroke-linecap="round"/><path d="M8 7H5a2.5 2.5 0 0 0 3 4M20 7h3a2.5 2.5 0 0 1-3 4" fill="none" stroke="#a16207" stroke-width="1.5"/></svg>`, 14, 14) },
+      { id: 'fire-flame', cat: 'fun', label: 'Ngọn lửa', icon: '🔥', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path d="M14 2c4 5 8 8 8 14a8 8 0 1 1-16 0c0-4 2.5-7.5 4.5-9.5 0 2.5 1.5 3.5 2.5 3.5 0-3 1-5.5 1-8Z" fill="#f97316" stroke="#9a3412" stroke-width="1.3"/><path d="M14 13c2 2 3.5 4 3.5 6.5a3.5 3.5 0 1 1-7 0c0-2 1.5-4 3.5-6.5Z" fill="#fde047"/></svg>`, 14, 16) },
+      { id: 'heart-red', cat: 'fun', label: 'Trái tim', icon: '💖', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path d="M14 24.5S4 18 4 10.5A5.5 5.5 0 0 1 14 7a5.5 5.5 0 0 1 10 3.5C24 18 14 24.5 14 24.5Z" fill="#f43f5e" stroke="#881337" stroke-width="1.5" stroke-linejoin="round"/></svg>`, 14, 14) },
+      { id: 'music-note', cat: 'fun', label: 'Nốt nhạc', icon: '🎵', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><path d="M11 21V7l12-3v14" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="21" r="3.5" fill="#ec4899" stroke="#831843" stroke-width="1.2"/><circle cx="20" cy="18" r="3.5" fill="#ec4899" stroke="#831843" stroke-width="1.2"/></svg>`, 8, 21) },
+      { id: 'graduation', cat: 'fun', label: 'Mũ cử nhân', icon: '🎓', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><polygon points="14,5 26,11 14,17 2,11" fill="#1e293b" stroke="#38bdf8" stroke-width="1.3"/><path d="M7 14v5c0 2 3 3.5 7 3.5s7-1.5 7-3.5v-5" fill="#334155" stroke="#38bdf8" stroke-width="1.2"/><path d="M24 12v7" stroke="#facc15" stroke-width="2" stroke-linecap="round"/></svg>`, 14, 11) },
+      { id: 'planet-saturn', cat: 'fun', label: 'Sao Thổ', icon: '🪐', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="6.5" fill="#fb923c" stroke="#9a3412" stroke-width="1.3"/><ellipse cx="14" cy="14" rx="12" ry="3.5" transform="rotate(-22 14 14)" fill="none" stroke="#fde047" stroke-width="2"/></svg>`, 14, 14) },
+      { id: 'clover-lucky', cat: 'fun', label: 'Cỏ 4 lá', icon: '🍀', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="10.5" cy="10" r="4.5" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><circle cx="17.5" cy="10" r="4.5" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><circle cx="10.5" cy="16.5" r="4.5" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><circle cx="17.5" cy="16.5" r="4.5" fill="#22c55e" stroke="#14532d" stroke-width="1.2"/><path d="M14 17v9" stroke="#15803d" stroke-width="2.2" stroke-linecap="round"/></svg>`, 14, 14) },
+      { id: 'bamboo-pen', cat: 'fun', label: 'Cành trúc', icon: '🎋', css: svgCur(`<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M5 27L25 5" stroke="#16a34a" stroke-width="3.5" stroke-linecap="round"/><path d="M12 19l6-1M18 12l6-2" stroke="#4ade80" stroke-width="2" stroke-linecap="round"/><ellipse cx="22" cy="10" rx="5" ry="2" transform="rotate(-30 22 10)" fill="#22c55e"/></svg>`, 5, 27) }
     ];
 
     const btn = $('btn-cursor-picker');
@@ -9663,6 +11880,7 @@
     if (!btn || !menu || !grid) return;
 
     let currentId = 'hand-pen';
+    let currentCat = 'all';
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved && CURSORS.some((c) => c.id === saved)) currentId = saved;
@@ -9685,10 +11903,11 @@
     };
 
     const renderGrid = () => {
-      grid.innerHTML = CURSORS.map((c) => {
+      const list = currentCat === 'all' ? CURSORS : CURSORS.filter((c) => c.cat === currentCat);
+      grid.innerHTML = list.map((c) => {
         const active = c.id === currentId;
-        return `<button type="button" class="cur-opt-btn flex items-center gap-1.5 px-2 py-1.5 rounded-xl border text-left text-[11px] font-semibold cursor-pointer transition ${active ? 'bg-sky-50 border-sky-400 text-sky-700 ring-1 ring-sky-300' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'}" data-cid="${c.id}">
-          <span class="text-sm leading-none">${c.icon}</span>
+        return `<button type="button" class="cur-opt-btn flex items-center gap-1 px-1.5 py-1.5 rounded-xl border text-left text-[11px] font-semibold cursor-pointer transition ${active ? 'bg-sky-50 border-sky-400 text-sky-700 ring-1 ring-sky-300' : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700'}" data-cid="${c.id}">
+          <span class="text-sm leading-none shrink-0">${c.icon}</span>
           <span class="truncate">${c.label}</span>
         </button>`;
       }).join('');
@@ -9700,6 +11919,23 @@
         });
       });
     };
+
+    const catTabs = $('cursor-cat-tabs');
+    if (catTabs) {
+      catTabs.querySelectorAll('.cur-cat-btn').forEach((tb) => {
+        tb.addEventListener('click', (e) => {
+          e.stopPropagation();
+          currentCat = tb.dataset.cat || 'all';
+          catTabs.querySelectorAll('.cur-cat-btn').forEach((x) => {
+            const on = x.dataset.cat === currentCat;
+            x.className = on
+              ? 'cur-cat-btn active px-1.5 py-1 rounded-lg text-[10px] font-bold bg-sky-100 text-sky-700 cursor-pointer'
+              : 'cur-cat-btn px-1.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer';
+          });
+          renderGrid();
+        });
+      });
+    }
 
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
