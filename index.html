@@ -98,16 +98,27 @@
     }
     .katex { font-size: 1.08em; }
     .cursor-hand-pen { cursor: var(--active-pen-cursor, url("data:image/png;base64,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") 4 24, crosshair); }
-    #board-toolbar .tool-btn { min-width: 29px; min-height: 29px; padding: 0.26rem 0.3rem; border-radius: 9px; }
-    #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { flex-shrink: 0; width: 16px !important; height: 16px !important; }
-    #board-toolbar .color-dot { width: 17px; height: 17px; border-color: rgba(15, 23, 42, 0.22); }
+    #board-toolbar { padding-left: 6px !important; padding-right: 6px !important; }
+    #board-toolbar > div { gap: 3px !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+    #board-toolbar > div::-webkit-scrollbar { display: none; }
+    #board-toolbar > div > div { gap: 2px !important; padding: 2px 3px !important; }
+    #board-toolbar .tool-btn { min-width: 25px; min-height: 26px; padding: 0.18rem 0.22rem; border-radius: 8px; }
+    #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { flex-shrink: 0; width: 15px !important; height: 15px !important; }
+    #board-toolbar .color-dot { width: 15px; height: 15px; border-color: rgba(15, 23, 42, 0.22); }
     #board-toolbar .color-dot.active { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.3); transform: scale(1.12); }
-    #board-toolbar .size-preset { width: 22px; height: 22px; background: #e2e8f0; }
+    #board-toolbar .size-preset { width: 19px; height: 19px; background: #e2e8f0; }
     #board-toolbar .size-preset span { background: #334155 !important; }
     #board-toolbar .size-preset.active { background: #e0f2fe; border-color: #0284c7; }
-    header .tab-btn { padding: 5px 10px; font-size: 12.5px; }
-    header #header-board-tools .tool-btn { min-width: 30px; min-height: 30px; padding: 0.28rem 0.34rem; border-radius: 9px; }
-    header #header-board-tools .tool-btn i, header #header-board-tools .tool-btn svg { width: 16px !important; height: 16px !important; }
+    #board-toolbar input[type="range"] { width: 46px !important; }
+    #btn-cursor-picker { background: #eff6ff !important; border: 1px solid #93c5fd !important; color: #0284c7 !important; }
+    #btn-cursor-picker svg { color: #0284c7 !important; stroke: #0284c7 !important; }
+    header { padding-left: 8px !important; padding-right: 8px !important; gap: 6px !important; }
+    header .tab-btn { padding: 4px 8px !important; font-size: 12px !important; gap: 4px !important; white-space: nowrap; }
+    header nav { gap: 2px !important; }
+    header #header-board-tools { gap: 4px !important; }
+    header #header-board-tools > div { gap: 2px !important; padding: 2px !important; }
+    header #header-board-tools .tool-btn { min-width: 27px; min-height: 27px; padding: 0.2rem 0.24rem; border-radius: 8px; }
+    header #header-board-tools .tool-btn i, header #header-board-tools .tool-btn svg { width: 15px !important; height: 15px !important; }
 
     /* ==================== MODERN BRIGHT DAYLIGHT THEME ==================== */
     :root {
