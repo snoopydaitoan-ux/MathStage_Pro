@@ -334,6 +334,18 @@
       color: #0369a1 !important;
       border: 1px solid #7dd3fc !important;
     }
+    #board-stage-wrapper > div.bottom-3 #btn-switch-new-board {
+      background: linear-gradient(135deg, #059669, #0d9488) !important;
+      color: #ffffff !important;
+      border: 1px solid #047857 !important;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28) !important;
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-switch-new-board.is-return-pdf {
+      background: linear-gradient(135deg, #ea580c, #d97706) !important;
+      color: #ffffff !important;
+      border: 1px solid #c2410c !important;
+      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.30) !important;
+    }
     #board-stage-wrapper > div.bottom-3 .bg-slate-700 { background: #cbd5e1 !important; }
 
     /* Bright Modern Surfaces for Other Views (PDF Drop, Kho lớp, Lab 2D/3D, Sửa bài, Modals) */
@@ -1320,6 +1332,9 @@
           <div class="w-px h-4 bg-slate-700"></div>
           <button id="board-add-page" class="tool-btn bg-sky-500/20 text-sky-300 text-xs py-1 px-2" title="Chèn thêm 1 trang bảng nháp ngay sau trang này">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i> Trang nháp
+          </button>
+          <button id="btn-switch-new-board" type="button" class="tool-btn text-xs font-bold py-1 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500 shadow-sm cursor-pointer transition" title="Mở nhanh trang bảng trắng mới tách biệt (bấm lần nữa để quay lại đúng vị trí trang PDF đang viết)">
+            <span id="btn-switch-new-board-lbl">📋 Bảng mới</span>
           </button>
           <button id="board-toggle-img-edit" class="tool-btn text-xs py-1 px-2 text-slate-300" title="Bật/tắt di chuyển ảnh đã dán">
             <i data-lucide="move" class="w-3.5 h-3.5"></i> <span class="hidden md:inline">Sửa ảnh</span>
@@ -4992,12 +5007,108 @@
   $('board-add-page').addEventListener('click', () => {
     const insertAt = boardState.currentPage + 1;
     boardState.pages.splice(insertAt, 0, { strokes: [], redo: [], pdfImage: null, images: [] });
-    boardState.currentPage = insertAt;
-    boardState.zoom = 1; boardState.panX = 0; boardState.panY = 0;
+    boardState.zoom = 1; boardState.panX = 0;
     $('board-zoom-reset').textContent = '100%';
-    updatePageUI();
+    scrollToPage(insertAt);
     showToast(`Đã chèn trang nháp tại vị trí Trang ${insertAt + 1}`);
   });
+
+  // Quick 1-Tap Switcher: PDF Page <-> Separate Clean Whiteboard (Preserves exact PDF position!)
+  let pdfBoardSnapshot = null;
+  let scratchBoardCache = null;
+  let isViewingScratchBoard = false;
+
+  const updateSwitchNewBoardBtn = () => {
+    const btn = $('btn-switch-new-board');
+    const lbl = $('btn-switch-new-board-lbl');
+    if (!btn || !lbl) return;
+    if (isViewingScratchBoard && pdfBoardSnapshot) {
+      btn.classList.add('is-return-pdf');
+      lbl.textContent = '↩ Quay lại PDF';
+      btn.title = 'Quay lại đúng trang PDF và vị trí đang viết trước đó';
+    } else {
+      btn.classList.remove('is-return-pdf');
+      lbl.textContent = '📋 Bảng mới';
+      btn.title = 'Mở nhanh trang bảng trắng mới tách biệt (bấm lần nữa để quay lại đúng trang PDF)';
+    }
+  };
+
+  if ($('btn-switch-new-board')) {
+    $('btn-switch-new-board').addEventListener('click', () => {
+      if (isViewingScratchBoard && pdfBoardSnapshot) {
+        // Save current scratch board so teacher can toggle back again if needed
+        scratchBoardCache = {
+          pages: boardState.pages,
+          currentPage: boardState.currentPage,
+          zoom: boardState.zoom,
+          panX: boardState.panX,
+          panY: boardState.panY,
+          continuousMode: boardState.continuousMode
+        };
+        // Restore exact PDF session & scroll position
+        boardState.pages = pdfBoardSnapshot.pages;
+        boardState.currentPage = pdfBoardSnapshot.currentPage;
+        boardState.zoom = pdfBoardSnapshot.zoom;
+        boardState.panX = pdfBoardSnapshot.panX;
+        boardState.panY = pdfBoardSnapshot.panY;
+        boardState.continuousMode = pdfBoardSnapshot.continuousMode;
+        if ($('board-fit-width')) $('board-fit-width').classList.toggle('active', boardState.continuousMode);
+        if ($('board-zoom-reset')) $('board-zoom-reset').textContent = Math.round(boardState.zoom * 100) + '%';
+        if ($('board-doc-name')) $('board-doc-name').textContent = pdfBoardSnapshot.docName || '';
+        if ($('board-doc-badge')) $('board-doc-badge').classList.toggle('hidden', !!pdfBoardSnapshot.docBadgeHidden);
+        isViewingScratchBoard = false;
+        clearBoardSelection();
+        updatePageUI();
+        updateSwitchNewBoardBtn();
+        return;
+      }
+
+      const hasPdfInCurrent = boardState.pages.some((p) => !!p.pdfImage);
+      if (hasPdfInCurrent) {
+        // Snapshot exact PDF session & switch to clean separate whiteboard
+        pdfBoardSnapshot = {
+          pages: boardState.pages,
+          currentPage: boardState.currentPage,
+          zoom: boardState.zoom,
+          panX: boardState.panX,
+          panY: boardState.panY,
+          continuousMode: boardState.continuousMode,
+          docName: $('board-doc-name') ? $('board-doc-name').textContent : '',
+          docBadgeHidden: $('board-doc-badge') ? $('board-doc-badge').classList.contains('hidden') : true
+        };
+        if (scratchBoardCache && scratchBoardCache.pages && scratchBoardCache.pages.length) {
+          boardState.pages = scratchBoardCache.pages;
+          boardState.currentPage = scratchBoardCache.currentPage;
+          boardState.zoom = scratchBoardCache.zoom;
+          boardState.panX = scratchBoardCache.panX;
+          boardState.panY = scratchBoardCache.panY;
+          boardState.continuousMode = scratchBoardCache.continuousMode;
+        } else {
+          boardState.pages = Array.from({ length: 10 }, () => ({ strokes: [], redo: [], pdfImage: null, images: [] }));
+          boardState.currentPage = 0;
+          boardState.zoom = 1;
+          boardState.panX = 0;
+          boardState.panY = 0;
+          boardState.continuousMode = true;
+        }
+        if ($('board-fit-width')) $('board-fit-width').classList.toggle('active', boardState.continuousMode);
+        if ($('board-zoom-reset')) $('board-zoom-reset').textContent = Math.round(boardState.zoom * 100) + '%';
+        if ($('board-doc-name')) $('board-doc-name').textContent = 'Bảng giảng mới';
+        if ($('board-doc-badge')) $('board-doc-badge').classList.remove('hidden');
+        isViewingScratchBoard = true;
+        clearBoardSelection();
+        updatePageUI();
+        updateSwitchNewBoardBtn();
+      } else {
+        // Already on a regular whiteboard -> insert a fresh blank page right next & jump straight to it
+        const insertAt = boardState.currentPage + 1;
+        boardState.pages.splice(insertAt, 0, { strokes: [], redo: [], pdfImage: null, images: [] });
+        boardState.zoom = 1; boardState.panX = 0;
+        if ($('board-zoom-reset')) $('board-zoom-reset').textContent = '100%';
+        scrollToPage(insertAt);
+      }
+    });
+  }
 
   // Pasted / Uploaded Images Layer
   function toggleImgEditMode(force) {
