@@ -1214,7 +1214,7 @@
         <!-- Main Ink Layer -->
         <canvas id="board-ink-canvas" class="absolute inset-0 w-full h-full cursor-hand-pen"></canvas>
         <!-- Preview / Laser Layer -->
-        <canvas id="board-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <canvas id="board-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
         <!-- Vertical Scrollbar Track for Continuous Multi-Page Mode -->
         <!-- Floating Touch-Friendly Scroll Up / Down Buttons (No Mouse Drag Needed) -->
         <div id="board-scroll-btns" class="absolute right-5 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-25 pointer-events-auto">
@@ -4124,6 +4124,7 @@
     }
     inkCanvas.setPointerCapture(e.pointerId);
     boardState.isDrawing = true;
+    boardState.currentStroke = null;
     const _snapTools = new Set(['line', 'dashed', 'arrow', 'dbl-arrow']);
     if (_snapTools.has(boardState.tool)) {
       const sp = snapToPageEndpoint(boardState.pages[target.idx] || getCurPage(), lpt);
@@ -4288,8 +4289,11 @@
       drawStroke(inkCtx, boardState.currentStroke);
       inkCtx.restore();
     } else if (boardState.startPt) {
+      const _dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCtx.setTransform(_dpr, 0, 0, _dpr, 0, 0);
       fxCtx.clearRect(0, 0, fxCanvas.clientWidth, fxCanvas.clientHeight);
       fxCtx.save();
+      try {
       fxCtx.translate(boardState.panX, boardState.panY);
       fxCtx.scale(boardState.zoom, boardState.zoom);
       fxCtx.translate(0, oy);
@@ -4306,7 +4310,6 @@
               else { st.x2 = px; st.y2 = py; }
               const b = getStrokeBounds(st);
               if (b) boardState.selBox = b;
-              fxCtx.restore();
               redrawBoardInk();
               renderSelectionOverlay();
               return;
@@ -4317,7 +4320,6 @@
           boardState.selBox.minX += dx; boardState.selBox.maxX += dx;
           boardState.selBox.minY += dy; boardState.selBox.maxY += dy;
           boardState.selDragLast = lpt;
-          fxCtx.restore();
           redrawBoardInk();
           renderSelectionOverlay();
           return;
@@ -4353,10 +4355,11 @@
         fxCtx.strokeRect(rx, ry, rw, rh);
       } else {
         const _snapTools = new Set(['line', 'dashed', 'arrow', 'dbl-arrow']);
+        const activePage = boardState.pages[boardState.activeStrokePage] || getCurPage();
         let endPt = lpt;
         if (_snapTools.has(boardState.tool)) {
           if (e.shiftKey || boardState.angleLock) endPt = applyAngleLock(boardState.startPt, lpt);
-          const ep = snapToPageEndpoint(page, endPt);
+          const ep = snapToPageEndpoint(activePage, endPt);
           endPt = { x: ep.x, y: ep.y };
           if (boardState.startPt.snapped) drawSnapRing(fxCtx, boardState.startPt.x, boardState.startPt.y, boardState.startPt.type || 'end');
           if (ep.snapped) drawSnapRing(fxCtx, ep.x, ep.y, ep.type);
@@ -4367,7 +4370,9 @@
           x1: boardState.startPt.x, y1: boardState.startPt.y, x2: endPt.x, y2: endPt.y
         });
       }
-      fxCtx.restore();
+      } finally {
+        fxCtx.restore();
+      }
     }
   });
 
@@ -4458,6 +4463,7 @@
         });
         page.redo = [];
       }
+      boardState.startPt = null;
     }
     redrawBoardInk();
     if (typeof scheduleVaultAutoSave === 'function') scheduleVaultAutoSave();
