@@ -525,6 +525,52 @@
     }
     .cw-mode-pill.active { background: #0f172a !important; color: #dbe6d7 !important; }
 
+  
+    /* === SINGLE-ROW FULL-VISIBILITY TOOLBAR CALIBRATION === */
+    #board-toolbar { padding: 3px 6px !important; }
+    #board-toolbar > div {
+      gap: 4px !important;
+      flex-wrap: nowrap !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      overflow: visible !important;
+      width: 100% !important;
+    }
+    #board-toolbar > div > div {
+      gap: 2.5px !important;
+      padding: 2.5px 4px !important;
+      min-width: 0;
+    }
+    #board-toolbar .tool-btn {
+      min-width: 26px !important;
+      min-height: 28px !important;
+      padding: 0.18rem 0.22rem !important;
+      border-radius: 8px !important;
+    }
+    #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg {
+      width: 16.5px !important;
+      height: 16.5px !important;
+    }
+    #board-toolbar .color-dot { width: 16px !important; height: 16px !important; }
+    #stroke-size-popover .size-preset { width: 32px !important; height: 32px !important; border-radius: 10px !important; }
+    #stroke-size-popover input[type="range"] { width: 100% !important; }
+
+    @media (max-width: 1380px) {
+      #board-toolbar { padding: 3px 4px !important; }
+      #board-toolbar > div { gap: 3px !important; }
+      #board-toolbar > div > div { gap: 2px !important; padding: 2px 3px !important; }
+      #board-toolbar .tool-btn { min-width: 24px !important; min-height: 26px !important; padding: 0.14rem 0.16rem !important; }
+      #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { width: 15px !important; height: 15px !important; }
+      #board-toolbar .color-dot { width: 15px !important; height: 15px !important; }
+    }
+    @media (max-width: 1220px) {
+      #board-toolbar > div { gap: 2px !important; }
+      #board-toolbar > div > div { gap: 1.5px !important; padding: 1.5px 2.5px !important; }
+      #board-toolbar .tool-btn { min-width: 22px !important; min-height: 25px !important; padding: 0.1rem 0.12rem !important; }
+      #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { width: 14px !important; height: 14px !important; }
+      #board-toolbar .color-dot { width: 14px !important; height: 14px !important; }
+    }
+
   </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden">
@@ -1040,12 +1086,33 @@
             </button>
             <button id="btn-reset-palette" type="button" class="w-6 h-6 rounded-md hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer transition shrink-0 text-xs font-bold" title="Khôi phục 8 màu mặc định">↺</button>
             <div class="w-px h-5 bg-slate-300/60 mx-0.5"></div>
-            <button class="size-preset" data-size="2" title="2px"><span class="w-1.5 h-1.5 rounded-full bg-slate-200"></span></button>
-            <button class="size-preset active" data-size="4" title="4px"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span></button>
-            <button class="size-preset" data-size="8" title="8px"><span class="w-3.5 h-3.5 rounded-full bg-slate-200"></span></button>
-            <button class="size-preset" data-size="14" title="14px"><span class="w-4 h-4 rounded-full bg-slate-200"></span></button>
-            <input id="board-size" type="range" min="1" max="28" value="4" class="w-11 accent-sky-500 cursor-pointer" title="Cỡ nét (1–28px)" />
-            <span id="board-size-label" class="text-[11px] font-mono font-semibold text-slate-600 w-5 text-right">4</span>
+            <div class="relative shrink-0" id="stroke-size-wrap">
+              <button id="btn-stroke-size-toggle" type="button" class="h-7 px-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-300/90 flex items-center gap-1 cursor-pointer transition shadow-xs" title="Chọn cỡ nét vẽ (1–28px)">
+                <span class="w-4 h-4 flex items-center justify-center shrink-0">
+                  <span id="stroke-size-pill-dot" class="rounded-full bg-slate-800 block transition-all" style="width:7px;height:7px;"></span>
+                </span>
+                <span id="stroke-size-pill-num" class="text-[11px] font-mono font-bold text-slate-700 leading-none">4</span>
+                <span class="text-[9px] text-slate-400 leading-none">▾</span>
+              </button>
+              <div id="stroke-size-popover" class="hidden absolute right-0 top-9 bg-white/98 backdrop-blur-xl border border-slate-300 rounded-2xl p-3 shadow-2xl z-[999] w-[225px] space-y-2.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
+                  <span>Cỡ nét vẽ (px)</span>
+                  <span id="board-size-label" class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 font-mono font-extrabold">4</span>
+                </div>
+                <div class="flex items-center justify-between gap-1.5">
+                  <button class="size-preset" data-size="2" title="2px"><span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span></button>
+                  <button class="size-preset active" data-size="4" title="4px"><span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span></button>
+                  <button class="size-preset" data-size="8" title="8px"><span class="w-3.5 h-3.5 rounded-full bg-slate-700"></span></button>
+                  <button class="size-preset" data-size="14" title="14px"><span class="w-4 h-4 rounded-full bg-slate-700"></span></button>
+                  <button class="size-preset" data-size="22" title="22px"><span class="w-4 h-4 rounded-full bg-slate-900 ring-2 ring-slate-300"></span></button>
+                </div>
+                <div class="flex items-center gap-2 pt-0.5">
+                  <span class="text-[10px] font-mono text-slate-400">1</span>
+                  <input id="board-size" type="range" min="1" max="28" value="4" class="flex-1 accent-sky-500 cursor-pointer" title="Cỡ nét (1–28px)" />
+                  <span class="text-[10px] font-mono text-slate-400">28</span>
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Direct 1-Tap Geometry Instruments -->
@@ -4532,6 +4599,14 @@
     boardState.size = Number(val);
     $('board-size').value = val;
     $('board-size-label').textContent = val;
+      const pillNum = $('stroke-size-pill-num');
+      if (pillNum) pillNum.textContent = val;
+      const pillDot = $('stroke-size-pill-dot');
+      if (pillDot) {
+        const px = Math.max(4, Math.min(14, Math.round(3 + Number(val) * 0.45)));
+        pillDot.style.width = px + 'px';
+        pillDot.style.height = px + 'px';
+      }
     document.querySelectorAll('.size-preset').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.size) === Number(val));
     });
@@ -12869,6 +12944,27 @@
   })();
 
 })();
-</script>
+
+    // Compact stroke-width popover toggle (single-row toolbar)
+    (function initStrokeSizePopover() {
+      const btn = document.getElementById('btn-stroke-size-toggle');
+      const pop = document.getElementById('stroke-size-popover');
+      const wrap = document.getElementById('stroke-size-wrap');
+      if (!btn || !pop || !wrap) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pop.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) pop.classList.add('hidden');
+      });
+      pop.querySelectorAll('.size-preset').forEach((b) => {
+        b.addEventListener('click', () => {
+          setTimeout(() => pop.classList.add('hidden'), 120);
+        });
+      });
+    })();
+
+  </script>
 </body>
 </html>
