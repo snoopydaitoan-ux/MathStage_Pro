@@ -15078,7 +15078,7 @@
     '∀': '\\forall ', '∃': '\\exists ', '⇒': '\\Rightarrow ', '⇔': '\\Leftrightarrow ',
     '→': '\\to ', '←': '\\leftarrow ', '↔': '\\leftrightarrow ', '↦': '\\mapsto ', '⟶': '\\longrightarrow ',
     '∫': '\\int ', '∬': '\\iint ', '∑': '\\sum ', '∏': '\\prod ', '∂': '\\partial ',
-    '√': '\\sqrt{}', '∠': '\\angle ', '⊥': '\\perp ', '∥': '\\parallel ', '△': '\\triangle ', '∆': '\\Delta ',
+    '√': '\\surd ', '∠': '\\angle ', '⊥': '\\perp ', '∥': '\\parallel ', '△': '\\triangle ', '∆': '\\Delta ',
     '°': '^\\circ ', '′': "'", '″': "''", '−': '-', '–': '-', '—': '-',
     'α': '\\alpha ', 'β': '\\beta ', 'γ': '\\gamma ', 'δ': '\\delta ', 'ε': '\\varepsilon ',
     'ϵ': '\\epsilon ', 'θ': '\\theta ', 'λ': '\\lambda ', 'μ': '\\mu ', 'π': '\\pi ',
@@ -15365,13 +15365,65 @@
     return s;
   };
 
-  const renderOmmlToHtml = (oMathNode, displayMode = false) => {
-    const rawLatex = ommlToLatex(oMathNode).trim();
-    if (!rawLatex) return '';
-    const latex = sanitizeLatexForKatex(rawLatex);
+  // Load MathJax 3 SVG (fontCache: 'none' -> 100% self-contained vector <svg> per formula -> ZERO html2canvas shift/clip!)
+  const ensureMathJaxSvg = async () => {
+    if (window.MathJax && typeof window.MathJax.tex2svg === 'function') return true;
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']], packages: { '[+]': ['ams'] } },
+        svg: { fontCache: 'none', scale: 1.04 },
+        startup: { typeset: false },
+      };
+    }
+    try {
+      await loadScriptOnce('https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js');
+      if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+        await window.MathJax.startup.promise;
+      }
+      return !!(window.MathJax && typeof window.MathJax.tex2svg === 'function');
+    } catch (_) {
+      return false;
+    }
+  };
+
+  // Render ANY LaTeX string to a self-contained crisp vector SVG <img> (100% immune to html2canvas CSS bugs!)
+  const renderLatexToCrispHtml = (rawLatex, displayMode = false, fallbackText = '') => {
+    const clean = sanitizeLatexForKatex(rawLatex || '')
+      .replace(/\\surd\s*\(([^()]+)\)/g, '\\sqrt{$1}')
+      .replace(/\\surd\s*([A-Za-z0-9]+)/g, '\\sqrt{$1}')
+      .trim();
+    if (!clean) return '';
+
+    // Primary: MathJax 3 self-contained Vector SVG -> inline <img> (pixel-perfect fractions, roots, limits, cases, vectors, subscripts!)
+    if (window.MathJax && typeof window.MathJax.tex2svg === 'function') {
+      try {
+        const mjxNode = window.MathJax.tex2svg(clean, { display: displayMode });
+        const svgEl = mjxNode && mjxNode.querySelector ? mjxNode.querySelector('svg') : null;
+        if (svgEl) {
+          svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          svgEl.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+          const styleAttr = svgEl.getAttribute('style') || '';
+          const vaMatch = styleAttr.match(/vertical-align:\s*([^;]+)/i);
+          const vaCss = vaMatch ? vaMatch[1].trim() : '-0.18ex';
+          const wEx = svgEl.getAttribute('width') || '';
+          const hEx = svgEl.getAttribute('height') || '';
+          // Force pure textbook black ink (#000000) instead of currentColor for standalone data URI rendering
+          let svgStr = new XMLSerializer().serializeToString(svgEl);
+          svgStr = svgStr.replace(/currentColor/g, '#000000');
+          const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+          const sizeStyle = `${hEx ? `height:${hEx};` : ''}${wEx ? `width:${wEx};` : ''}vertical-align:${vaCss};display:inline-block;max-width:100%;`;
+          const imgHtml = `<img class="ms-math-svg" src="${dataUri}" style="${sizeStyle}" alt="" />`;
+          return displayMode
+            ? `<div class="ms-docx-math-block" style="text-align:center;margin:6px 0;">${imgHtml}</div>`
+            : `<span class="ms-docx-math-inline" style="display:inline;margin:0 1px;">${imgHtml}</span>`;
+        }
+      } catch (_) {}
+    }
+
+    // Fallback (offline): KaTeX HTML
     if (window.katex) {
       try {
-        const out = window.katex.renderToString(latex, {
+        const out = window.katex.renderToString(clean, {
           throwOnError: true,
           strict: 'ignore',
           displayMode,
@@ -15379,17 +15431,18 @@
         return displayMode
           ? `<div class="ms-docx-math-block" style="text-align:center;margin:6px 0;">${out}</div>`
           : `<span class="ms-docx-math-inline" style="display:inline;vertical-align:baseline;margin:0 1px;">${out}</span>`;
-      } catch (_) {
-        // Fallback: render readable plain-text math from OMML XML text nodes (never red raw LaTeX)
-        const fallbackTxt = (oMathNode.textContent || '').replace(/\s+/g, ' ').trim();
-        if (fallbackTxt) {
-          const esc = fallbackTxt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-          return `<span class="ms-docx-math-fallback" style="font-family:'Times New Roman',serif;font-style:italic;color:#0f172a;margin:0 1px;">${esc}</span>`;
-        }
-      }
+      } catch (_) {}
     }
-    const esc = (oMathNode.textContent || rawLatex).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return `<span style="font-family:'Times New Roman',serif;font-style:italic;color:#0f172a;">${esc}</span>`;
+
+    const fb = (fallbackText || clean).replace(/\s+/g, ' ').trim();
+    const esc = fb.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<span class="ms-docx-math-fallback" style="font-family:'Times New Roman',serif;font-style:italic;color:#000000;margin:0 1px;">${esc}</span>`;
+  };
+
+  const renderOmmlToHtml = (oMathNode, displayMode = false) => {
+    const rawLatex = ommlToLatex(oMathNode).trim();
+    if (!rawLatex) return '';
+    return renderLatexToCrispHtml(rawLatex, displayMode, oMathNode.textContent || '');
   };
 
   const escapeHtmlStr = (s) => (s || '')
@@ -15801,59 +15854,77 @@
     }
   };
 
-  // ==================== EVEN ANSWER-CHOICE GRID ALIGNER (A. B. C. D. & a) b) c) d)) ====================
+  // ==================== BỘ GD&ĐT EVEN ANSWER-CHOICE GRID ALIGNER (A. B. C. D. & a) b) c) d)) ====================
   const alignAnswerChoicesInBlocks = (blocks) => {
     if (!blocks || !blocks.length) return blocks;
     const tmpDiv = document.createElement('div');
     const stripTags = (h) => { tmpDiv.innerHTML = h || ''; return (tmpDiv.textContent || '').replace(/\s+/g, ' ').trim(); };
 
-    const splitChoicesFromHtml = (htmlStr) => {
-      const inner = (htmlStr || '').replace(/^<p[^>]*>/i, '').replace(/<\/p>$/i, '');
-      const markerRe = /(?:^|(?:\s|<span[^>]*width:\s*\d+px[^>]*><\/span>|<br\s*\/?>)+)(?:<span[^>]*>\s*)*([A-D])\.(?:\s*<\/span>)*/g;
+    // Estimate visual width of a choice (counting embedded MathJax SVG widths in ex!)
+    const estimateChoiceWidth = (h) => {
+      let w = stripTags(h).length;
+      const svgs = (h || '').match(/width:([0-9.]+)ex/gi) || [];
+      for (const m of svgs) {
+        const val = parseFloat(m.replace(/[^0-9.]/g, '')) || 0;
+        w += Math.ceil(val * 0.95);
+      }
+      return w;
+    };
+
+    const splitChoicesFromInner = (inner) => {
+      // Matches A. / B. / C. / D. even if letter and dot are in separate <span> tags (e.g. <span>A</span>.)
+      const markerRe = /(?:^|(?:\s|<span[^>]*width:\s*\d+px[^>]*><\/span>|<br\s*\/?>)+)(?:<span[^>]*>\s*)*([A-D])(?:\s*<\/span>)*\s*(?:<span[^>]*>\s*)*\.(?:\s*<\/span>)*/g;
       const hits = [];
       let m;
       while ((m = markerRe.exec(inner)) !== null) {
-        const letter = m[1];
         const prefix = inner.slice(0, m.index);
-        if (prefix.lastIndexOf('class="katex') > prefix.lastIndexOf('ms-docx-math-')) {
-          const openM = (prefix.match(/ms-docx-math-/g) || []).length;
-          const closeM = (prefix.match(/<\/span><\/span><\/span>/g) || []).length;
-          if (openM > closeM) continue;
-        }
-        hits.push({ letter, start: m.index, end: m.index + m[0].length });
+        // Never match inside an SVG data URI or inline math span
+        const lastImgOpen = prefix.lastIndexOf('<img ');
+        const lastImgClose = prefix.lastIndexOf('/>');
+        if (lastImgOpen > lastImgClose) continue;
+        hits.push({ letter: m[1], start: m.index, end: m.index + m[0].length });
       }
       if (!hits.length) return null;
       const beforeFirst = stripTags(inner.slice(0, hits[0].start));
-      if (beforeFirst.length > 0) return null;
-      const out = [];
-      for (let i = 0; i < hits.length; i++) {
-        const bodyHtml = inner.slice(hits[i].end, i + 1 < hits.length ? hits[i + 1].start : inner.length).trim();
-        out.push({ letter: hits[i].letter, html: bodyHtml, textLen: stripTags(bodyHtml).length });
+      // Allow splitting if stem is separated by <br/> before A., or if paragraph starts directly with A./B./C./D.
+      let stemHtml = '';
+      if (beforeFirst.length > 0) {
+        const pre = inner.slice(0, hits[0].start);
+        if (hits[0].letter === 'A' && /<br\s*\/?>\s*$/i.test(pre)) {
+          stemHtml = pre.replace(/<br\s*\/?>\s*$/i, '').trim();
+        } else {
+          return null;
+        }
       }
-      return out;
+      const choices = [];
+      for (let i = 0; i < hits.length; i++) {
+        const bodyHtml = inner.slice(hits[i].end, i + 1 < hits.length ? hits[i + 1].start : inner.length)
+          .replace(/(?:<span[^>]*width:\s*\d+px[^>]*><\/span>|\s|<br\s*\/?>)+$/gi, '').trim();
+        choices.push({ letter: hits[i].letter, html: bodyHtml, visW: estimateChoiceWidth(bodyHtml) });
+      }
+      return { stemHtml, choices };
     };
 
     const buildAlignedChoiceGrid = (choices) => {
-      const maxLen = Math.max(...choices.map((c) => c.textLen));
-      const hasTall = choices.some((c) => /\\begin\{array\}|mfrac|ms-docx-math-block|<img/i.test(c.html));
+      const maxW = Math.max(...choices.map((c) => c.visW));
       let cols = 4;
-      if (maxLen > 52) cols = 1;
-      else if (maxLen > 22 || (hasTall && maxLen > 16)) cols = 2;
+      if (maxW > 56) cols = 1;
+      else if (maxW > 20) cols = 2;
 
       const colCss = cols === 4
-        ? 'grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px;'
+        ? 'grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;'
         : (cols === 2
-          ? 'grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;'
+          ? 'grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px;'
           : 'grid-template-columns:1fr;gap:6px;');
 
       const cells = choices.map((c) =>
-        `<div style="display:grid;grid-template-columns:26px minmax(0,1fr);align-items:baseline;column-gap:4px;line-height:1.48;">` +
-        `<span style="font-weight:700;color:#0f172a;white-space:nowrap;">${c.letter}.</span>` +
-        `<div style="min-width:0;word-break:break-word;">${c.html}</div>` +
+        `<div style="display:grid;grid-template-columns:25px minmax(0,1fr);align-items:baseline;column-gap:4px;line-height:1.45;">` +
+        `<span style="font-weight:700;color:#000000;white-space:nowrap;">${c.letter}.</span>` +
+        `<div style="min-width:0;word-break:break-word;color:#000000;">${c.html}</div>` +
         `</div>`
       ).join('');
       return {
-        html: `<div class="ms-mcq-grid" style="display:grid;${colCss}margin:8px 0 4px 0;padding-left:6px;">${cells}</div>`,
+        html: `<div class="ms-mcq-grid" style="display:grid;${colCss}margin:8px 0 6px 0;padding-left:4px;">${cells}</div>`,
         text: choices.map((c) => `${c.letter}. ${stripTags(c.html)}`).join(' '),
       };
     };
@@ -15862,33 +15933,68 @@
     let i = 0;
     while (i < blocks.length) {
       const b = blocks[i];
+      // Case A: Borderless Word table containing A. B. C. D. choices -> extract & re-align into equal grid!
+      if (b && b.html && /^<table\b/i.test(b.html) && /border:none/i.test(b.html)) {
+        tmpDiv.innerHTML = b.html;
+        const tds = Array.from(tmpDiv.querySelectorAll('td'));
+        const extracted = [];
+        let okTbl = tds.length === 4;
+        if (okTbl) {
+          for (let k = 0; k < 4; k++) {
+            const cellInner = tds[k].innerHTML.replace(/^<p[^>]*>/i, '').replace(/<\/p>$/i, '').trim();
+            const parsed = splitChoicesFromInner(cellInner);
+            if (!parsed || parsed.stemHtml || parsed.choices.length !== 1 || parsed.choices[0].letter !== ['A', 'B', 'C', 'D'][k]) {
+              okTbl = false;
+              break;
+            }
+            extracted.push(parsed.choices[0]);
+          }
+        }
+        if (okTbl && extracted.length === 4) {
+          result.push(buildAlignedChoiceGrid(extracted));
+          i++;
+          continue;
+        }
+      }
+
+      // Case B: Paragraph(s) with A. B. C. D. choices
       if (b && b.html && /^<p\b/i.test(b.html)) {
-        const firstChoices = splitChoicesFromHtml(b.html);
-        if (firstChoices && firstChoices[0].letter === 'A') {
-          let collected = [...firstChoices];
+        const inner = b.html.replace(/^<p[^>]*>/i, '').replace(/<\/p>$/i, '');
+        const parsedFirst = splitChoicesFromInner(inner);
+        if (parsedFirst && parsedFirst.choices[0].letter === 'A') {
+          let collected = [...parsedFirst.choices];
           let j = i + 1;
           while (collected.length < 4 && j < blocks.length) {
             const nxt = blocks[j];
             if (!nxt || !nxt.html) break;
             if (!nxt.text) { j++; continue; }
             if (!/^<p\b/i.test(nxt.html)) break;
-            const more = splitChoicesFromHtml(nxt.html);
-            if (!more) break;
+            const nxtInner = nxt.html.replace(/^<p[^>]*>/i, '').replace(/<\/p>$/i, '');
+            const more = splitChoicesFromInner(nxtInner);
+            if (!more || more.stemHtml) break;
             const expectedNext = ['A', 'B', 'C', 'D'][collected.length];
-            if (more[0].letter !== expectedNext) break;
-            collected.push(...more);
+            if (more.choices[0].letter !== expectedNext) break;
+            collected.push(...more.choices);
             j++;
           }
           if (collected.length === 4 && collected.map((c) => c.letter).join('') === 'ABCD') {
+            if (parsedFirst.stemHtml) {
+              result.push({
+                html: `<p style="margin:2px 0 4px 0;text-align:justify;line-height:1.45;color:#000000;">${parsedFirst.stemHtml}</p>`,
+                text: stripTags(parsedFirst.stemHtml),
+              });
+            }
             result.push(buildAlignedChoiceGrid(collected));
             i = j;
             continue;
           }
         }
-        const tfMatch = b.html.match(/^<p[^>]*>\s*(?:<span[^>]*>\s*)*([a-d]\))(?:\s*<\/span>)*\s*([\s\S]*?)<\/p>$/i);
+
+        // Case C: True/False sub-items a) b) c) d) -> uniform Bộ GD&ĐT hanging indent
+        const tfMatch = inner.match(/^\s*(?:<span[^>]*>\s*)*([a-d])(?:\s*<\/span>)*\s*(?:<span[^>]*>\s*)*\)(?:\s*<\/span>)*\s*([\s\S]*)$/i);
         if (tfMatch) {
           result.push({
-            html: `<div style="display:grid;grid-template-columns:26px minmax(0,1fr);align-items:baseline;column-gap:4px;margin:4px 0;padding-left:10px;line-height:1.48;"><span style="font-weight:700;color:#0f172a;">${tfMatch[1]}</span><div style="min-width:0;word-break:break-word;">${tfMatch[2]}</div></div>`,
+            html: `<div style="display:grid;grid-template-columns:26px minmax(0,1fr);align-items:baseline;column-gap:4px;margin:4px 0;padding-left:10px;line-height:1.45;text-align:justify;color:#000000;"><span style="font-weight:700;color:#000000;">${tfMatch[1]})</span><div style="min-width:0;word-break:break-word;">${tfMatch[2]}</div></div>`,
             text: b.text,
           });
           i++;
@@ -15955,12 +16061,12 @@
         const oleRId = xmlAttr(oles[0], 'id') || xmlAttr(oles[0], 'relid');
         const oleTarget = relsMap[oleRId];
         const oleLatex = oleTarget ? oleMathMap[oleTarget] : null;
-        if (oleLatex && window.katex) {
-          try {
-            const out = window.katex.renderToString(oleLatex, { throwOnError: true, strict: 'ignore', displayMode: false });
+        if (oleLatex) {
+          const out = renderLatexToCrispHtml(oleLatex, false, oleLatex);
+          if (out) {
             hasContent = true;
-            return `<span class="ms-docx-math-inline" style="display:inline;vertical-align:baseline;margin:0 1px;">${out}</span>`;
-          } catch (_) {}
+            return out;
+          }
         }
       }
       const imgs = pictNode.getElementsByTagNameNS('*', 'imagedata');
@@ -16127,8 +16233,11 @@
   };
 
   window.loadWordDocxIntoBoard = async (file, name, finalizeFn) => {
-    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
-    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await Promise.all([
+      loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'),
+      loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+      ensureMathJaxSvg(),
+    ]);
 
     const buf = await file.arrayBuffer();
     const zip = await window.JSZip.loadAsync(buf);
@@ -16284,7 +16393,7 @@
     }
 
     const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;left:-99999px;top:0;width:820px;background:#ffffff;color:#0f172a;font-family:"Times New Roman",Times,Georgia,serif;font-size:17px;line-height:1.48;padding:24px 36px;box-sizing:border-box;z-index:-1;';
+    host.style.cssText = 'position:fixed;left:-99999px;top:0;width:820px;background:#ffffff;color:#000000;font-family:"Times New Roman",Times,Georgia,serif;font-size:17.3px;line-height:1.44;padding:26px 40px;box-sizing:border-box;z-index:-1;';
     document.body.appendChild(host);
 
     const newPages = [];
@@ -16381,10 +16490,10 @@
         });
         // Ensure all embedded images are decoded
         const imgs = Array.from(host.querySelectorAll('img'));
-        await Promise.all(imgs.map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; })));
+        await Promise.all(imgs.map((im) => (im.complete && im.naturalWidth > 0) ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; setTimeout(r, 1500); })));
 
         const canvas = await window.html2canvas(host, {
-          scale: 2,
+          scale: 2.4,
           backgroundColor: '#ffffff',
           useCORS: true,
           logging: false,
