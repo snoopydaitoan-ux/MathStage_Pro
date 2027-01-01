@@ -407,6 +407,10 @@
       background: linear-gradient(135deg, #0284c7, #0ea5e9);
       box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
     }
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-group {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+    }
     #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-toggle,
     #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-menu {
       background: transparent !important;
@@ -419,8 +423,18 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      line-height: 1.25;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+      line-height: 1.2;
       transition: background 0.12s ease;
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-switch-new-board,
+    #board-stage-wrapper > div.bottom-3 #btn-freeze-top,
+    #board-stage-wrapper > div.bottom-3 #board-fit-width,
+    #board-stage-wrapper > div.bottom-3 #board-add-page,
+    #board-stage-wrapper > div.bottom-3 #board-toggle-img-edit {
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
     }
     #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-menu {
       padding: 4px 5px;
@@ -1979,7 +1993,7 @@
             <span id="btn-freeze-top-lbl">📌 Ghim đề</span>
           </button>
           <div id="btn-pdf-lines-group" title="Bật/tắt kẻ hàng nét mờ trên trang PDF để viết chữ thẳng hàng">
-            <button id="btn-pdf-lines-toggle" type="button">≡ Kẻ hàng</button>
+            <button id="btn-pdf-lines-toggle" type="button">≡&nbsp;Kẻ&nbsp;hàng</button>
             <button id="btn-pdf-lines-menu" type="button" title="Chỉnh khoảng cách dòng, độ mờ và màu nét kẻ">▾</button>
           </div>
           <button id="board-toggle-img-edit" class="tool-btn text-xs py-1 px-2 text-slate-300" title="Bật/tắt di chuyển ảnh đã dán">
@@ -2036,7 +2050,7 @@
             </button>
             <div class="flex flex-wrap items-center justify-center gap-2 text-[11px]">
               <span class="px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold">.PDF (tối đa 40 trang)</span>
-              <span class="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-700 font-bold">.DOCX (Word)</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-700 font-bold">.DOCX (Chuẩn OMML → KaTeX, bảng, hình)</span>
               <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-700 font-bold">Cuộn liên tiếp</span>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-[12px] text-slate-700" onclick="event.stopPropagation()">
@@ -6458,12 +6472,12 @@
         showToast('Không thể đọc file PDF này. Vui lòng kiểm tra lại tệp.');
       }
     } else if (lower.endsWith('.docx') || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
-      showToast(`Đang nạp file Word "${name}"...`);
+      showToast(`Đang đọc file Word "${name}" (giải mã công thức Toán OMML, bảng & hình vẽ)...`);
       try {
         await window.loadWordDocxIntoBoard(file, name, finalizeDocLoad);
       } catch (err) {
-        console.error(err);
-        showToast('Không thể chuyển file Word trực tiếp. Hãy lưu Word sang PDF (⌘P → Save as PDF) rồi chèn lại để giữ 100% công thức!');
+        console.error('DOCX import error:', err);
+        showToast('Không thể đọc tệp Word này. Hãy thử lưu sang PDF (⌘P → Save as PDF) rồi chèn lại.');
       }
     } else {
       showToast('Vui lòng chọn tệp PDF (.pdf) hoặc Word (.docx).');
@@ -14559,16 +14573,16 @@
     document.head.appendChild(s);
   });
 
-  // Map common Unicode math symbols to crisp LaTeX for KaTeX rendering
+  // ==================== NATIVE WORD (.DOCX) OMML -> KaTeX + TABLES + IMAGES ENGINE ====================
   const UNI_TO_LATEX = {
     '≤': '\\le ', '≥': '\\ge ', '≠': '\\ne ', '≈': '\\approx ', '≡': '\\equiv ',
-    '±': '\\pm ', '∓': '\\mp ', '×': '\\times ', '÷': '\\div ', '·': '\\cdot ', '∙': '\\cdot ',
+    '±': '\\pm ', '∓': '\\mp ', '×': '\\times ', '÷': '\\div ', '·': '\\cdot ', '∙': '\\cdot ', '⋅': '\\cdot ',
     '∞': '\\infty ', '∈': '\\in ', '∉': '\\notin ', '⊂': '\\subset ', '⊃': '\\supset ',
     '⊆': '\\subseteq ', '⊇': '\\supseteq ', '∪': '\\cup ', '∩': '\\cap ', '∅': '\\varnothing ',
     '∀': '\\forall ', '∃': '\\exists ', '⇒': '\\Rightarrow ', '⇔': '\\Leftrightarrow ',
-    '→': '\\to ', '←': '\\leftarrow ', '↔': '\\leftrightarrow ', '↦': '\\mapsto ',
+    '→': '\\to ', '←': '\\leftarrow ', '↔': '\\leftrightarrow ', '↦': '\\mapsto ', '⟶': '\\longrightarrow ',
     '∫': '\\int ', '∬': '\\iint ', '∑': '\\sum ', '∏': '\\prod ', '∂': '\\partial ',
-    '√': '\\sqrt{}', '∠': '\\angle ', '⊥': '\\perp ', '∥': '\\parallel ', '△': '\\triangle ',
+    '√': '\\sqrt{}', '∠': '\\angle ', '⊥': '\\perp ', '∥': '\\parallel ', '△': '\\triangle ', '∆': '\\Delta ',
     '°': '^\\circ ', '′': "'", '″': "''", '−': '-', '–': '-', '—': '-',
     'α': '\\alpha ', 'β': '\\beta ', 'γ': '\\gamma ', 'δ': '\\delta ', 'ε': '\\varepsilon ',
     'ϵ': '\\epsilon ', 'θ': '\\theta ', 'λ': '\\lambda ', 'μ': '\\mu ', 'π': '\\pi ',
@@ -14576,243 +14590,660 @@
     'Δ': '\\Delta ', 'Γ': '\\Gamma ', 'Λ': '\\Lambda ', 'Σ': '\\Sigma ', 'Φ': '\\Phi ', 'Ω': '\\Omega ',
     'ℝ': '\\mathbb{R}', 'ℕ': '\\mathbb{N}', 'ℤ': '\\mathbb{Z}', 'ℚ': '\\mathbb{Q}', 'ℂ': '\\mathbb{C}',
     '…': '\\dots ', '⋯': '\\cdots ', '⋮': '\\vdots ', '⋱': '\\ddots ',
-    '{': '\\{', '}': '\\}', '%': '\\%', '∖': '\\setminus ',
+    '\\': '\\setminus ', '∖': '\\setminus ', '{': '\\{', '}': '\\}', '%': '\\%',
+    '∪': '\\cup ', '∩': '\\cap ', '∣': '\\mid ', '│': '\\mid ',
   };
 
-  const escapeLatexText = (str) => {
+  const KNOWN_MATH_FUNCS = new Set([
+    'sin', 'cos', 'tan', 'cot', 'csc', 'sec', 'arcsin', 'arccos', 'arctan',
+    'sinh', 'cosh', 'tanh', 'lim', 'log', 'ln', 'lg', 'exp', 'max', 'min', 'sup', 'inf', 'gcd', 'det', 'deg'
+  ]);
+
+  const mapMathCharsToLatex = (raw) => {
+    const str = (raw || '').replace(/\u00a0/g, ' ');
+    if (KNOWN_MATH_FUNCS.has(str.trim())) return '\\' + str.trim() + ' ';
     let out = '';
-    for (const ch of (str || '')) {
+    for (const ch of str) {
       if (UNI_TO_LATEX[ch]) out += UNI_TO_LATEX[ch];
       else out += ch;
     }
     return out;
   };
 
-  const mmlChildren = (el) => Array.from(el.children || []);
-
-  const mmlToLatex = (node) => {
-    if (!node) return '';
-    if (node.nodeType === 3) {
-      return escapeLatexText((node.nodeValue || '').replace(/\u00a0/g, ' '));
+  const xmlKids = (el, localName) => {
+    if (!el) return [];
+    const arr = Array.from(el.childNodes || []).filter((n) => n.nodeType === 1);
+    return localName ? arr.filter((n) => n.localName === localName) : arr;
+  };
+  const xmlFirst = (el, localName) => xmlKids(el, localName)[0] || null;
+  const xmlAttr = (el, localName) => {
+    if (!el || !el.attributes) return null;
+    for (let i = 0; i < el.attributes.length; i++) {
+      const a = el.attributes[i];
+      if (a.localName === localName || a.name === localName || a.name.endsWith(':' + localName)) return a.value;
     }
-    if (node.nodeType !== 1) return '';
-    const tag = (node.localName || node.tagName || '').toLowerCase();
-    const ch = mmlChildren(node);
+    return null;
+  };
+  const xmlVal = (el, childLocalName, attrName = 'val') => {
+    const c = xmlFirst(el, childLocalName);
+    return c ? xmlAttr(c, attrName) : null;
+  };
 
-    switch (tag) {
-      case 'math':
-      case 'mrow':
-      case 'mstyle':
-      case 'mpadded':
-      case 'semantics':
-        return ch.map(mmlToLatex).join('');
-      case 'mi':
-      case 'mn':
-      case 'mo': {
-        const txt = (node.textContent || '').trim();
-        if (!txt) return '';
-        if (['sin', 'cos', 'tan', 'cot', 'lim', 'log', 'ln', 'exp', 'max', 'min', 'sup', 'inf', 'gcd', 'det'].includes(txt)) {
-          return '\\' + txt + ' ';
-        }
-        return escapeLatexText(txt);
-      }
-      case 'mtext': {
-        const txt = (node.textContent || '').replace(/\\/g, '').replace(/[{}]/g, '');
-        return txt ? `\\text{${txt}}` : '';
-      }
-      case 'mspace':
-        return '\\,';
-      case 'mfrac': {
-        const num = mmlToLatex(ch[0]);
-        const den = mmlToLatex(ch[1]);
-        return `\\frac{${num}}{${den}}`;
-      }
-      case 'msqrt':
-        return `\\sqrt{${ch.map(mmlToLatex).join('')}}`;
-      case 'mroot': {
-        const base = mmlToLatex(ch[0]);
-        const idx = mmlToLatex(ch[1]);
-        return `\\sqrt[${idx}]{${base}}`;
-      }
-      case 'msup': {
-        const base = mmlToLatex(ch[0]);
-        const exp = mmlToLatex(ch[1]);
-        return `{${base}}^{${exp}}`;
-      }
-      case 'msub': {
-        const base = mmlToLatex(ch[0]);
-        const sub = mmlToLatex(ch[1]);
-        return `{${base}}_{${sub}}`;
-      }
-      case 'msubsup': {
-        const base = mmlToLatex(ch[0]);
-        const sub = mmlToLatex(ch[1]);
-        const exp = mmlToLatex(ch[2]);
-        return `{${base}}_{${sub}}^{${exp}}`;
-      }
-      case 'mover': {
-        const base = mmlToLatex(ch[0]);
-        const over = (ch[1]?.textContent || '').trim();
-        if (over === '→' || over === '⃗' || over === '⟶' || over === '⇀') return `\\overrightarrow{${base}}`;
-        if (over === '¯' || over === '‾' || over === '−' || over === '-') return `\\overline{${base}}`;
-        if (over === '^' || over === 'ˆ') return `\\widehat{${base}}`;
-        if (over === '˜' || over === '~') return `\\widetilde{${base}}`;
-        return `\\overset{${mmlToLatex(ch[1])}}{${base}}`;
-      }
-      case 'munder': {
-        const base = mmlToLatex(ch[0]);
-        const under = mmlToLatex(ch[1]);
-        const bTxt = (ch[0]?.textContent || '').trim();
-        if (bTxt === 'lim' || bTxt === '∑' || bTxt === '∏' || bTxt === '∫') {
-          return `${base}_{${under}}`;
-        }
-        return `\\underset{${under}}{${base}}`;
-      }
-      case 'munderover': {
-        const base = mmlToLatex(ch[0]);
-        const under = mmlToLatex(ch[1]);
-        const over = mmlToLatex(ch[2]);
-        return `${base}_{${under}}^{${over}}`;
-      }
-      case 'mfenced': {
-        const open = node.getAttribute('open') ?? '(';
-        const close = node.getAttribute('close') ?? ')';
-        const sep = node.getAttribute('separators') ?? ',';
-        const lo = open === '{' ? '\\{' : (open === '' ? '.' : open);
-        const lc = close === '}' ? '\\}' : (close === '' ? '.' : close);
-        const inner = ch.map(mmlToLatex).join(sep);
-        return `\\left${lo}${inner}\\right${lc}`;
-      }
-      case 'mtable': {
-        const rows = ch.map((tr) => {
-          const cells = mmlChildren(tr).map(mmlToLatex);
-          return cells.join(' & ');
+  // Recursive OMML (<m:oMath>) XML -> LaTeX converter
+  const ommlToLatex = (node) => {
+    if (!node) return '';
+    if (node.nodeType === 3) return '';
+    if (node.nodeType !== 1) return '';
+    const ln = node.localName;
+
+    switch (ln) {
+      case 'oMath':
+      case 'oMathPara':
+      case 'e':
+      case 'num':
+      case 'den':
+      case 'deg':
+      case 'sup':
+      case 'sub':
+      case 'lim':
+      case 'fName':
+        return xmlKids(node).map(ommlToLatex).join('');
+
+      case 'r': {
+        const rPr = xmlFirst(node, 'rPr');
+        const isNormal = rPr && (xmlFirst(rPr, 'nor') !== null || xmlVal(rPr, 'sty') === 'p');
+        const scr = rPr ? xmlVal(rPr, 'scr') : null;
+        let txt = '';
+        xmlKids(node).forEach((c) => {
+          if (c.localName === 't') txt += c.textContent || '';
         });
+        if (!txt) return '';
+        if (scr === 'double-struck') {
+          const clean = txt.trim();
+          if (/^[A-Za-z]+$/.test(clean)) return `\\mathbb{${clean}}`;
+        }
+        if (isNormal && /\s|[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(txt)) {
+          return `\\text{${txt.replace(/[{}]/g, '')}}`;
+        }
+        return mapMathCharsToLatex(txt);
+      }
+
+      case 'f': {
+        const fPr = xmlFirst(node, 'fPr');
+        const fType = fPr ? xmlVal(fPr, 'type') : null;
+        const num = ommlToLatex(xmlFirst(node, 'num'));
+        const den = ommlToLatex(xmlFirst(node, 'den'));
+        if (fType === 'noBar') return `\\binom{${num}}{${den}}`;
+        if (fType === 'lin') return `{${num}}/{${den}}`;
+        return `\\dfrac{${num}}{${den}}`;
+      }
+
+      case 'rad': {
+        const degNode = xmlFirst(node, 'deg');
+        const deg = degNode ? ommlToLatex(degNode).trim() : '';
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        return deg ? `\\sqrt[${deg}]{${e}}` : `\\sqrt{${e}}`;
+      }
+
+      case 'sSup': {
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        const sup = ommlToLatex(xmlFirst(node, 'sup'));
+        return `{${e}}^{${sup}}`;
+      }
+
+      case 'sSub': {
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        const sub = ommlToLatex(xmlFirst(node, 'sub'));
+        return `{${e}}_{${sub}}`;
+      }
+
+      case 'sSubSup': {
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        const sub = ommlToLatex(xmlFirst(node, 'sub'));
+        const sup = ommlToLatex(xmlFirst(node, 'sup'));
+        return `{${e}}_{${sub}}^{${sup}}`;
+      }
+
+      case 'sPre': {
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        const sub = ommlToLatex(xmlFirst(node, 'sub'));
+        const sup = ommlToLatex(xmlFirst(node, 'sup'));
+        return `{}_{${sub}}^{${sup}}{${e}}`;
+      }
+
+      case 'nary': {
+        const pr = xmlFirst(node, 'naryPr');
+        const chr = (pr && xmlVal(pr, 'chr')) || '∫';
+        const opMap = { '∫': '\\int', '∬': '\\iint', '∭': '\\iiint', '∮': '\\oint', '∑': '\\sum', '∏': '\\prod', '⋃': '\\bigcup', '⋂': '\\bigcap', '∪': '\\bigcup', '∩': '\\bigcap' };
+        const op = opMap[chr] || mapMathCharsToLatex(chr) || '\\int';
+        const sub = ommlToLatex(xmlFirst(node, 'sub')).trim();
+        const sup = ommlToLatex(xmlFirst(node, 'sup')).trim();
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        let res = op;
+        if (sub) res += `_{${sub}}`;
+        if (sup) res += `^{${sup}}`;
+        return `${res} ${e}`;
+      }
+
+      case 'limLow': {
+        const e = ommlToLatex(xmlFirst(node, 'e')).trim();
+        const lim = ommlToLatex(xmlFirst(node, 'lim')).trim();
+        if (/^\\?lim\b/.test(e)) return `\\lim\\limits_{${lim}} `;
+        return `\\underset{${lim}}{${e}}`;
+      }
+
+      case 'limUpp': {
+        const e = ommlToLatex(xmlFirst(node, 'e')).trim();
+        const lim = ommlToLatex(xmlFirst(node, 'lim')).trim();
+        return `\\overset{${lim}}{${e}}`;
+      }
+
+      case 'func': {
+        const fn = ommlToLatex(xmlFirst(node, 'fName')).trim();
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        return `${fn} ${e}`;
+      }
+
+      case 'd': {
+        const dPr = xmlFirst(node, 'dPr');
+        const beg = dPr && xmlFirst(dPr, 'begChr') ? (xmlVal(dPr, 'begChr') ?? '(') : '(';
+        const end = dPr && xmlFirst(dPr, 'endChr') ? (xmlVal(dPr, 'endChr') ?? ')') : ')';
+        const sep = dPr && xmlFirst(dPr, 'sepChr') ? (xmlVal(dPr, 'sepChr') ?? '|') : '|';
+        const es = xmlKids(node, 'e');
+        const mapDelim = (ch) => {
+          if (!ch || ch === '') return '.';
+          if (ch === '{') return '\\{';
+          if (ch === '}') return '\\}';
+          if (ch === '‖' || ch === '∥') return '\\|';
+          if (ch === '⟨') return '\\langle';
+          if (ch === '⟩') return '\\rangle';
+          if (ch === '⌊') return '\\lfloor';
+          if (ch === '⌋') return '\\rfloor';
+          if (ch === '⌈') return '\\lceil';
+          if (ch === '⌉') return '\\rceil';
+          return ch;
+        };
+        const sepLatex = sep === '|' ? ' \\mid ' : (sep === ',' ? ', ' : ` ${mapMathCharsToLatex(sep)} `);
+        const inner = es.map(ommlToLatex).join(sepLatex);
+        return `\\left${mapDelim(beg)}${inner}\\right${mapDelim(end)}`;
+      }
+
+      case 'm': {
+        const rows = xmlKids(node, 'mr').map((mr) =>
+          xmlKids(mr, 'e').map(ommlToLatex).join(' & ')
+        );
         return `\\begin{matrix}${rows.join(' \\\\ ')}\\end{matrix}`;
       }
-      case 'mtr':
-      case 'mtd':
-        return ch.map(mmlToLatex).join('');
-      case 'mmultiscripts':
-        return ch.map(mmlToLatex).join('');
+
+      case 'eqArr': {
+        const rows = xmlKids(node, 'e').map(ommlToLatex);
+        return `\\begin{aligned}${rows.join(' \\\\ ')}\\end{aligned}`;
+      }
+
+      case 'acc': {
+        const accPr = xmlFirst(node, 'accPr');
+        const chr = (accPr && xmlVal(accPr, 'chr')) || 'ˆ';
+        const e = ommlToLatex(xmlFirst(node, 'e')).trim();
+        if (['→', '⃗', '⟶', '⇀', '\u20d7'].includes(chr)) {
+          return e.length === 1 ? `\\vec{${e}}` : `\\overrightarrow{${e}}`;
+        }
+        if (['¯', '‾', '−', '-', '\u0304', '\u0305'].includes(chr)) return `\\overline{${e}}`;
+        if (['^', 'ˆ', '\u0302'].includes(chr)) return `\\widehat{${e}}`;
+        if (['~', '˜', '\u0303'].includes(chr)) return `\\widetilde{${e}}`;
+        if (['˙', '.', '\u0307'].includes(chr)) return `\\dot{${e}}`;
+        return `\\widehat{${e}}`;
+      }
+
+      case 'bar': {
+        const barPr = xmlFirst(node, 'barPr');
+        const pos = (barPr && xmlVal(barPr, 'pos')) || 'top';
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        return pos === 'bot' ? `\\underline{${e}}` : `\\overline{${e}}`;
+      }
+
+      case 'groupChr': {
+        const gPr = xmlFirst(node, 'groupChrPr');
+        const chr = (gPr && xmlVal(gPr, 'chr')) || '⏟';
+        const e = ommlToLatex(xmlFirst(node, 'e'));
+        if (chr === '⏞' || chr === '︷') return `\\overbrace{${e}}`;
+        return `\\underbrace{${e}}`;
+      }
+
+      case 'box':
+      case 'borderBox':
+      case 'phant':
+        return ommlToLatex(xmlFirst(node, 'e'));
+
       default:
-        return ch.map(mmlToLatex).join('');
+        return xmlKids(node).map(ommlToLatex).join('');
     }
   };
 
-  // Convert all MathML <math> nodes in rendered docx-preview DOM to crisp KaTeX HTML
-  const upgradeMathNodesToKatex = (root) => {
-    if (!window.katex) return 0;
-    const mathNodes = Array.from(root.querySelectorAll('math'));
-    let converted = 0;
-    mathNodes.forEach((m) => {
+  window.__testOmmlToLatex = ommlToLatex;
+
+  const renderOmmlToHtml = (oMathNode, displayMode = false) => {
+    const latex = ommlToLatex(oMathNode).trim();
+    if (!latex) return '';
+    if (window.katex) {
       try {
-        const isDisplay = m.getAttribute('display') === 'block';
-        let latex = mmlToLatex(m).trim();
-        if (!latex) return;
-        // Clean common double-brace or empty operator edge cases
-        latex = latex.replace(/\\overrightarrow\{([A-Za-z])\}/g, '\\vec{$1}');
-        const htmlStr = window.katex.renderToString(latex, {
+        const out = window.katex.renderToString(latex, {
           throwOnError: false,
           strict: false,
-          displayMode: isDisplay,
+          displayMode,
         });
-        const span = document.createElement(isDisplay ? 'div' : 'span');
-        span.innerHTML = htmlStr;
-        span.style.display = isDisplay ? 'block' : 'inline-block';
-        span.style.verticalAlign = 'middle';
-        span.style.margin = isDisplay ? '4px 0' : '0 1px';
-        m.replaceWith(span);
-        converted++;
+        return displayMode
+          ? `<div class="ms-docx-math-block" style="text-align:center;margin:6px 0;">${out}</div>`
+          : `<span class="ms-docx-math-inline" style="display:inline-block;vertical-align:middle;margin:0 1px;">${out}</span>`;
       } catch (_) {}
+    }
+    return `<span>${latex}</span>`;
+  };
+
+  const escapeHtmlStr = (s) => (s || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  const guessMime = (path) => {
+    const lp = (path || '').toLowerCase();
+    if (lp.endsWith('.png')) return 'image/png';
+    if (lp.endsWith('.jpg') || lp.endsWith('.jpeg')) return 'image/jpeg';
+    if (lp.endsWith('.gif')) return 'image/gif';
+    if (lp.endsWith('.webp')) return 'image/webp';
+    if (lp.endsWith('.svg')) return 'image/svg+xml';
+    if (lp.endsWith('.bmp')) return 'image/bmp';
+    return 'application/octet-stream';
+  };
+
+  // Convert a Word XML paragraph (<w:p>) to crisp styled HTML with KaTeX math & embedded images
+  const renderWordParagraph = (pNode, relsMap, mediaMap) => {
+    const pPr = xmlFirst(pNode, 'pPr');
+    let align = 'left';
+    let marginTop = 2, marginBottom = 4;
+    if (pPr) {
+      const jc = xmlVal(pPr, 'jc');
+      if (jc === 'center') align = 'center';
+      else if (jc === 'right' || jc === 'end') align = 'right';
+      else if (jc === 'both' || jc === 'distribute') align = 'justify';
+      const sp = xmlFirst(pPr, 'spacing');
+      if (sp) {
+        const bef = parseInt(xmlAttr(sp, 'before') || '0', 10);
+        const aft = parseInt(xmlAttr(sp, 'after') || '0', 10);
+        if (bef > 0) marginTop = Math.min(20, Math.round(bef / 20));
+        if (aft > 0) marginBottom = Math.min(20, Math.round(aft / 20));
+      }
+    }
+
+    let innerHtml = '';
+    let plainText = '';
+    let hasContent = false;
+
+    const renderDrawing = (drawNode) => {
+      // Find <a:blip r:embed="rId..."/>
+      const blips = drawNode.getElementsByTagNameNS('*', 'blip');
+      if (!blips || !blips.length) return '';
+      const rId = xmlAttr(blips[0], 'embed') || xmlAttr(blips[0], 'link');
+      const target = relsMap[rId];
+      const dataUrl = target ? mediaMap[target] : null;
+      if (!dataUrl) return '';
+      // Extract dimensions in EMUs if available
+      let style = 'max-width:100%;height:auto;display:inline-block;vertical-align:middle;margin:4px 2px;';
+      const extents = drawNode.getElementsByTagNameNS('*', 'extent');
+      if (extents && extents.length) {
+        const cx = parseInt(xmlAttr(extents[0], 'cx') || '0', 10);
+        const cy = parseInt(xmlAttr(extents[0], 'cy') || '0', 10);
+        if (cx > 0) {
+          const pxW = Math.min(760, Math.max(24, Math.round(cx / 9525)));
+          const pxH = cy > 0 ? Math.max(16, Math.round(cy / 9525)) : null;
+          style = `width:${pxW}px;max-width:100%;${pxH ? `max-height:${pxH}px;` : ''}height:auto;display:inline-block;vertical-align:middle;margin:4px 2px;`;
+        }
+      }
+      hasContent = true;
+      return `<img src="${dataUrl}" style="${style}" />`;
+    };
+
+    const renderPict = (pictNode) => {
+      const imgs = pictNode.getElementsByTagNameNS('*', 'imagedata');
+      if (!imgs || !imgs.length) return '';
+      const rId = xmlAttr(imgs[0], 'id') || xmlAttr(imgs[0], 'relid');
+      const target = relsMap[rId];
+      const dataUrl = target ? mediaMap[target] : null;
+      if (!dataUrl) return '';
+      hasContent = true;
+      return `<img src="${dataUrl}" style="max-width:100%;height:auto;display:inline-block;vertical-align:middle;margin:2px;" />`;
+    };
+
+    const walkChildren = (parent) => {
+      xmlKids(parent).forEach((child) => {
+        const ln = child.localName;
+        if (ln === 'pPr') return;
+        if (ln === 'oMath') {
+          hasContent = true;
+          innerHtml += renderOmmlToHtml(child, false);
+          return;
+        }
+        if (ln === 'oMathPara') {
+          hasContent = true;
+          xmlKids(child, 'oMath').forEach((om) => {
+            innerHtml += renderOmmlToHtml(om, true);
+          });
+          return;
+        }
+        if (ln === 'hyperlink' || ln === 'ins' || ln === 'smartTag' || ln === 'sdt' || ln === 'sdtContent') {
+          walkChildren(child);
+          return;
+        }
+        if (ln === 'r') {
+          const rPr = xmlFirst(child, 'rPr');
+          let styles = [];
+          let isSup = false, isSub = false;
+          if (rPr) {
+            const b = xmlFirst(rPr, 'b');
+            if (b && xmlAttr(b, 'val') !== '0' && xmlAttr(b, 'val') !== 'false') styles.push('font-weight:700');
+            const it = xmlFirst(rPr, 'i');
+            if (it && xmlAttr(it, 'val') !== '0' && xmlAttr(it, 'val') !== 'false') styles.push('font-style:italic');
+            const u = xmlFirst(rPr, 'u');
+            if (u && xmlAttr(u, 'val') !== 'none') styles.push('text-decoration:underline');
+            const col = xmlVal(rPr, 'color');
+            if (col && col !== 'auto' && /^[0-9a-fA-F]{6}$/.test(col)) styles.push(`color:#${col}`);
+            const hl = xmlVal(rPr, 'highlight');
+            if (hl && hl !== 'none') {
+              const hlMap = { yellow: '#fef08a', cyan: '#a5f3fc', green: '#bbf7d0', magenta: '#f5d0fe', red: '#fecaca', lightGray: '#e2e8f0' };
+              if (hlMap[hl]) styles.push(`background:${hlMap[hl]};padding:0 2px;border-radius:3px`);
+            }
+            const sz = parseInt(xmlVal(rPr, 'sz') || '0', 10);
+            if (sz > 0) {
+              const pt = Math.max(9, Math.min(28, sz / 2));
+              styles.push(`font-size:${(pt * 1.333).toFixed(1)}px`);
+            }
+            const va = xmlVal(rPr, 'vertAlign');
+            if (va === 'superscript') isSup = true;
+            if (va === 'subscript') isSub = true;
+          }
+
+          let runHtml = '';
+          xmlKids(child).forEach((rc) => {
+            const rln = rc.localName;
+            if (rln === 't') {
+              const t = rc.textContent || '';
+              if (t) hasContent = true;
+              plainText += t;
+              runHtml += escapeHtmlStr(t);
+            } else if (rln === 'tab') {
+              plainText += ' ';
+              runHtml += '<span style="display:inline-block;width:28px;"></span>';
+            } else if (rln === 'br') {
+              runHtml += '<br/>';
+            } else if (rln === 'drawing') {
+              runHtml += renderDrawing(rc);
+            } else if (rln === 'pict' || rln === 'object') {
+              runHtml += renderPict(rc);
+            } else if (rln === 'sym') {
+              const chCode = xmlAttr(rc, 'char');
+              if (chCode) runHtml += `&#x${chCode};`;
+            }
+          });
+
+          if (runHtml) {
+            if (isSup) runHtml = `<sup>${runHtml}</sup>`;
+            else if (isSub) runHtml = `<sub>${runHtml}</sub>`;
+            if (styles.length) runHtml = `<span style="${styles.join(';')}">${runHtml}</span>`;
+            innerHtml += runHtml;
+          }
+        }
+      });
+    };
+
+    walkChildren(pNode);
+
+    if (!hasContent && !innerHtml.trim()) {
+      return { html: '<div style="height:6px;"></div>', text: '' };
+    }
+    return {
+      html: `<p style="margin:${marginTop}px 0 ${marginBottom}px 0;text-align:${align};line-height:1.48;word-break:break-word;">${innerHtml}</p>`,
+      text: plainText.replace(/\s+/g, ' ').trim(),
+    };
+  };
+
+  // Convert a Word XML table (<w:tbl>) with borders, shading, colspan, rowspan, math & images
+  const renderWordTable = (tblNode, relsMap, mediaMap) => {
+    const tblPr = xmlFirst(tblNode, 'tblPr');
+    let hasBorders = true;
+    if (tblPr) {
+      const tb = xmlFirst(tblPr, 'tblBorders');
+      if (tb) {
+        const vals = ['top', 'bottom', 'left', 'right', 'insideH', 'insideV'].map((k) => xmlVal(tb, k));
+        if (vals.every((v) => v === 'none' || v === 'nil' || !v)) hasBorders = false;
+      }
+    }
+    const rows = xmlKids(tblNode, 'tr');
+    const borderCss = hasBorders ? '1px solid #334155' : 'none';
+    let html = `<table style="width:100%;border-collapse:collapse;margin:6px 0 8px 0;font-size:15.5px;">`;
+    let allText = '';
+
+    rows.forEach((tr) => {
+      html += '<tr>';
+      xmlKids(tr, 'tc').forEach((tc) => {
+        const tcPr = xmlFirst(tc, 'tcPr');
+        let colspan = 1;
+        let bgStyle = '';
+        let cellBorder = borderCss;
+        if (tcPr) {
+          const gs = parseInt(xmlVal(tcPr, 'gridSpan') || '1', 10);
+          if (gs > 1) colspan = gs;
+          const shd = xmlFirst(tcPr, 'shd');
+          if (shd) {
+            const fill = xmlAttr(shd, 'fill');
+            if (fill && fill !== 'auto' && /^[0-9a-fA-F]{6}$/.test(fill)) {
+              bgStyle = `background:#${fill};`;
+            }
+          }
+          const tcB = xmlFirst(tcPr, 'tcBorders');
+          if (tcB) {
+            const bTop = xmlVal(tcB, 'top');
+            if (bTop === 'none' || bTop === 'nil') cellBorder = 'none';
+            else if (bTop) cellBorder = '1px solid #334155';
+          }
+        }
+        let cellHtml = '';
+        xmlKids(tc).forEach((child) => {
+          if (child.localName === 'p') {
+            const res = renderWordParagraph(child, relsMap, mediaMap);
+            cellHtml += res.html;
+            allText += ' ' + res.text;
+          } else if (child.localName === 'tbl') {
+            const sub = renderWordTable(child, relsMap, mediaMap);
+            cellHtml += sub.html;
+            allText += ' ' + sub.text;
+          }
+        });
+        html += `<td colspan="${colspan}" style="border:${cellBorder};padding:5px 8px;vertical-align:top;${bgStyle}">${cellHtml}</td>`;
+      });
+      html += '</tr>';
     });
-    return converted;
+
+    html += '</table>';
+    return { html, text: allText.trim() };
   };
 
   window.loadWordDocxIntoBoard = async (file, name, finalizeFn) => {
-    // Load JSZip, docx-preview, and html2canvas on demand
     await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
-    await loadScriptOnce('https://unpkg.com/docx-preview@0.3.3/dist/docx-preview.min.js');
     await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
 
     const buf = await file.arrayBuffer();
+    const zip = await window.JSZip.loadAsync(buf);
 
-    // Quick inspection: detect legacy MathType OLE / WMF / EMF inside the .docx zip
-    let legacyMetafileCount = 0;
-    let oleCount = 0;
-    try {
-      const zip = await window.JSZip.loadAsync(buf);
-      zip.forEach((relPath) => {
-        const lp = relPath.toLowerCase();
-        if (lp.startsWith('word/media/') && (lp.endsWith('.wmf') || lp.endsWith('.emf'))) legacyMetafileCount++;
-        if (lp.startsWith('word/embeddings/') && lp.endsWith('.bin')) oleCount++;
+    const docFile = zip.file('word/document.xml');
+    if (!docFile) throw new Error('Không tìm thấy word/document.xml');
+    const docXmlStr = await docFile.async('string');
+
+    // Parse relationships (images)
+    const relsMap = {};
+    const relsFile = zip.file('word/_rels/document.xml.rels');
+    if (relsFile) {
+      const relsStr = await relsFile.async('string');
+      const rDoc = new DOMParser().parseFromString(relsStr, 'application/xml');
+      Array.from(rDoc.getElementsByTagName('Relationship')).forEach((rel) => {
+        const id = rel.getAttribute('Id');
+        let target = rel.getAttribute('Target') || '';
+        if (target && !target.startsWith('http')) {
+          target = target.replace(/^\/+/, '');
+          if (!target.startsWith('word/')) target = 'word/' + target;
+          relsMap[id] = target;
+        }
       });
-    } catch (_) {}
+    }
+
+    // Load embedded images as base64 data URLs & detect any legacy WMF/EMF
+    const mediaMap = {};
+    let legacyMetafileCount = 0;
+    const mediaEntries = [];
+    zip.forEach((relPath, entry) => {
+      const lp = relPath.toLowerCase();
+      if (lp.startsWith('word/media/')) {
+        if (lp.endsWith('.wmf') || lp.endsWith('.emf')) {
+          legacyMetafileCount++;
+        } else if (!entry.dir) {
+          mediaEntries.push({ relPath, entry });
+        }
+      }
+    });
+    for (const item of mediaEntries) {
+      try {
+        const b64 = await item.entry.async('base64');
+        mediaMap[item.relPath] = `data:${guessMime(item.relPath)};base64,${b64}`;
+      } catch (_) {}
+    }
+
+    const xmlDoc = new DOMParser().parseFromString(docXmlStr, 'application/xml');
+    const body = xmlDoc.getElementsByTagNameNS('*', 'body')[0];
+    if (!body) throw new Error('Không tìm thấy nội dung tài liệu Word.');
+
+    // Parse top-level blocks (paragraphs & tables)
+    const blocks = [];
+    xmlKids(body).forEach((el) => {
+      if (el.localName === 'p') {
+        blocks.push(renderWordParagraph(el, relsMap, mediaMap));
+      } else if (el.localName === 'tbl') {
+        blocks.push(renderWordTable(el, relsMap, mediaMap));
+      }
+    });
+
+    if (!blocks.length) throw new Error('Tệp Word trống.');
+
+    const splitOn = !!document.getElementById('doc-split-questions')?.checked;
+    const extraRatio = parseFloat(document.getElementById('doc-extra-space')?.value || '0.55') || 0;
+    const qRegex = /^(Câu|Bài)\s*\d+\s*[\.:\)\-–—]?/i;
+
+    // Group blocks by question if splitOn is checked, otherwise pack into neat A4 chunks
+    let groups = [];
+    if (splitOn) {
+      let cur = [];
+      let qCount = 0;
+      blocks.forEach((b) => {
+        if (qRegex.test(b.text)) {
+          qCount++;
+          if (cur.length && qCount > 1) {
+            groups.push(cur);
+            cur = [b];
+          } else {
+            cur.push(b);
+          }
+        } else {
+          cur.push(b);
+        }
+      });
+      if (cur.length) groups.push(cur);
+      // If fewer than 2 questions detected, keep together and paginate below
+      if (qCount < 2) groups = [blocks];
+    } else {
+      groups = [blocks];
+    }
+
+    // Wait for KaTeX fonts to be ready before rasterizing
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
 
     const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;left:-99999px;top:0;width:860px;background:#ffffff;color:#000000;z-index:-1;padding:0;margin:0;';
+    host.style.cssText = 'position:fixed;left:-99999px;top:0;width:820px;background:#ffffff;color:#0f172a;font-family:"Times New Roman",Times,Georgia,serif;font-size:17px;line-height:1.48;padding:24px 36px;box-sizing:border-box;z-index:-1;';
     document.body.appendChild(host);
 
+    const newPages = [];
     try {
-      await window.docx.renderAsync(buf, host, null, {
-        className: 'docx-ms',
-        inWrapper: true,
-        ignoreWidth: false,
-        ignoreHeight: false,
-        breakPages: true,
-        useBase64URL: true,
-      });
+      const renderChunkToPages = async (htmlBlocks, isSingleQuestion) => {
+        host.innerHTML = htmlBlocks.map((b) => b.html).join('');
+        // Ensure all embedded images are decoded
+        const imgs = Array.from(host.querySelectorAll('img'));
+        await Promise.all(imgs.map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; })));
 
-      // Upgrade all OMML/MathML equations to crisp KaTeX before html2canvas rasterization!
-      const katexCount = upgradeMathNodesToKatex(host);
-      if (document.fonts && document.fonts.ready) {
-        try { await document.fonts.ready; } catch (_) {}
-      }
-
-      const sections = Array.from(host.querySelectorAll('section.docx-ms'));
-      const targets = sections.length ? sections : [host];
-      const extraRatio = parseFloat(document.getElementById('doc-extra-space')?.value || '0') || 0;
-      const maxPages = Math.min(targets.length, 30);
-      const newPages = [];
-
-      for (let i = 0; i < maxPages; i++) {
-        const el = targets[i];
-        const canvas = await window.html2canvas(el, {
-          scale: 2.2,
+        const canvas = await window.html2canvas(host, {
+          scale: 2,
           backgroundColor: '#ffffff',
           useCORS: true,
           logging: false,
         });
-        let finalCanvas = canvas;
-        if (extraRatio > 0) {
-          const ext = document.createElement('canvas');
-          ext.width = canvas.width;
-          ext.height = Math.round(canvas.height * (1 + extraRatio));
-          const ectx = ext.getContext('2d');
-          ectx.fillStyle = '#ffffff';
-          ectx.fillRect(0, 0, ext.width, ext.height);
-          ectx.drawImage(canvas, 0, 0);
-          finalCanvas = ext;
+
+        if (isSingleQuestion) {
+          const blankH = extraRatio > 0 ? Math.max(260, Math.round(canvas.height * Math.max(0.35, extraRatio) * 1.1)) : 0;
+          const out = document.createElement('canvas');
+          out.width = canvas.width;
+          out.height = canvas.height + blankH;
+          const ctx = out.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, out.width, out.height);
+          ctx.drawImage(canvas, 0, 0);
+          if (blankH > 0) {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx.setLineDash([10, 7]);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(44, canvas.height + 12);
+            ctx.lineTo(out.width - 44, canvas.height + 12);
+            ctx.stroke();
+          }
+          const im = new Image();
+          im.src = out.toDataURL('image/png');
+          await new Promise((r) => { im.onload = r; });
+          newPages.push({ strokes: [], redo: [], pdfImage: im, images: [] });
+        } else {
+          // Paginate tall full-document canvas into crisp A4-proportioned sheets
+          const pageH = Math.round(canvas.width * 1.38);
+          for (let y = 0; y < canvas.height; y += pageH) {
+            const sliceH = Math.min(pageH, canvas.height - y);
+            const blankH = extraRatio > 0 ? Math.round(sliceH * extraRatio) : 0;
+            const out = document.createElement('canvas');
+            out.width = canvas.width;
+            out.height = sliceH + blankH;
+            const ctx = out.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, out.width, out.height);
+            ctx.drawImage(canvas, 0, y, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+            const im = new Image();
+            im.src = out.toDataURL('image/png');
+            await new Promise((r) => { im.onload = r; });
+            newPages.push({ strokes: [], redo: [], pdfImage: im, images: [] });
+            if (newPages.length >= 40) break;
+          }
         }
-        const img = new Image();
-        img.src = finalCanvas.toDataURL('image/png');
-        await new Promise((res) => { img.onload = res; });
-        newPages.push({ strokes: [], redo: [], pdfImage: img, images: [] });
+      };
+
+      const isSplit = groups.length > 1;
+      for (let g = 0; g < Math.min(groups.length, 40); g++) {
+        await renderChunkToPages(groups[g], isSplit);
       }
 
-      let note = `Đã nạp ${newPages.length} trang Word "${name}"`;
-      if (katexCount > 0) note += ` (đã chuyển ${katexCount} công thức sang KaTeX)`;
-      if (legacyMetafileCount > 0 || oleCount > 0) {
-        note += ` — ⚠️ Phát hiện ${legacyMetafileCount + oleCount} công thức MathType OLE/.wmf/.emf. Hãy lưu nhanh Word sang PDF (⌘P → Save as PDF) rồi chèn lại để chuẩn 100%!`;
-      } else {
-        note += '!';
+      let msg = isSplit
+        ? `Đã nạp file Word "${name}" và tách thành ${newPages.length} khung câu hỏi chuẩn KaTeX kèm khoảng trắng!`
+        : `Đã nạp ${newPages.length} trang Word "${name}" chuẩn công thức Toán KaTeX, bảng & hình vẽ!`;
+      if (legacyMetafileCount > 0) {
+        msg += ` (Lưu ý: có ${legacyMetafileCount} ảnh công thức MathType .wmf/.emf cũ; lưu sang PDF nếu cần giữ nguyên 100%.)`;
       }
-      finalizeFn(newPages, name, note);
+      finalizeFn(newPages, name, msg);
     } finally {
       host.remove();
     }
   };
-
 
   // Auto-slice a rendered high-DPI PDF page by "Câu 1", "Câu 2", "Bài 1"... headings
   // Crops exact 100%-faithful pixels from the PDF and appends blank white writing space under each question!
@@ -14990,6 +15421,49 @@
       }
     });
   }
+})();
+</script>
+  <!-- Clean Word -> PDF 2-Second Guidance Modal -->
+  <div id="word-pdf-guide-modal" class="hidden fixed inset-0 z-[9999] bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full p-5 text-slate-800 space-y-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg font-bold shrink-0">⚠️</span>
+          <div>
+            <h3 class="font-extrabold text-[15px] text-slate-900 leading-tight">Không nên mở trực tiếp file Word (.docx)</h3>
+            <p id="wpg-filename" class="text-[12px] text-slate-500 truncate max-w-[270px]"></p>
+          </div>
+        </div>
+        <button id="wpg-close" type="button" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-500 font-bold cursor-pointer">×</button>
+      </div>
+      <p class="text-[13px] text-slate-700 leading-relaxed">
+        Trình duyệt không có bộ dựng <b>MathType / Equation của Word</b>, nên khi đọc trực tiếp file <code class="font-mono bg-slate-100 px-1 rounded">.docx</code> sẽ bị <b>mất hoặc lệch ký hiệu Toán</b>.
+      </p>
+      <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 space-y-1.5 text-[13px] text-sky-900">
+        <div class="font-bold text-sky-800">Cách chuẩn 100% (chỉ mất 2 giây trên MacBook):</div>
+        <ol class="list-decimal list-inside space-y-1 text-[12.5px]">
+          <li>Mở file trong <b>Word</b> → nhấn <b>⌘ + P</b></li>
+          <li>Ở góc dưới trái hộp in, chọn <b>PDF → Save as PDF</b></li>
+          <li>Kéo file PDF đó vào đây — app sẽ <b>tự tách từng Câu 1, Câu 2… nguyên bản 100% và chừa khoảng trắng giải bài!</b></li>
+        </ol>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="wpg-ok" type="button" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-[13px] cursor-pointer">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+<script>
+(() => {
+  const modal = document.getElementById('word-pdf-guide-modal');
+  const fnEl = document.getElementById('wpg-filename');
+  const closeFn = () => { if (modal) modal.classList.add('hidden'); };
+  document.getElementById('wpg-close')?.addEventListener('click', closeFn);
+  document.getElementById('wpg-ok')?.addEventListener('click', closeFn);
+  modal?.addEventListener('click', (e) => { if (e.target === modal) closeFn(); });
+  window.showWordToPdfGuide = (name) => {
+    if (fnEl) fnEl.textContent = name || '';
+    if (modal) modal.classList.remove('hidden');
+  };
 })();
 </script>
 </body>
