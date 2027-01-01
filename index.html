@@ -6893,7 +6893,9 @@
         const buf = await file.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
         const maxPages = Math.min(pdf.numPages, 40);
-        const newPages = [];
+        const extraRatio = parseFloat($('doc-extra-space')?.value || '0') || 0;
+        const splitOn = !!$('doc-split-questions')?.checked;
+        const renderedPdfPages = [];
         for (let i = 1; i <= maxPages; i++) {
           const page = await pdf.getPage(i);
           const vp = page.getViewport({ scale: 2.8 });
@@ -6908,7 +6910,6 @@
             const lut = new Uint8ClampedArray(256);
             for (let v = 0; v < 256; v++) {
               if (v >= 244) { lut[v] = 255; continue; }
-              // Darken mid/dark tones (gamma 1.42) + boost contrast while keeping white paper crisp
               let nv = Math.pow(v / 255, 1.42) * 255;
               nv = (nv - 180) * 1.16 + 180;
               lut[v] = nv < 0 ? 0 : (nv > 255 ? 255 : Math.round(nv));
@@ -6925,31 +6926,38 @@
             }
             tctx.putImageData(imgData, 0, 0);
           } catch {}
-          const extraRatio = parseFloat($('doc-extra-space')?.value || '0') || 0;
-          let finalCanvas = tmp;
-          if (extraRatio > 0) {
-            const ext = document.createElement('canvas');
-            ext.width = tmp.width;
-            ext.height = Math.round(tmp.height * (1 + extraRatio));
-            const ectx = ext.getContext('2d');
-            ectx.fillStyle = '#ffffff';
-            ectx.fillRect(0, 0, ext.width, ext.height);
-            ectx.drawImage(tmp, 0, 0);
-            finalCanvas = ext;
+          const tc = splitOn ? await page.getTextContent() : null;
+          renderedPdfPages.push({ canvas: tmp, tc, vp });
+        }
+
+        const newPages = [];
+        let docSliced = false;
+        if (splitOn && typeof window.slicePdfDocumentByQuestions === 'function') {
+          const stitchedPages = await window.slicePdfDocumentByQuestions(renderedPdfPages, extraRatio);
+          if (stitchedPages && stitchedPages.length > 0) {
+            stitchedPages.forEach((im) => newPages.push({ strokes: [], redo: [], pdfImage: im, images: [] }));
+            docSliced = true;
           }
-          const splitOn = !!$('doc-split-questions')?.checked;
-          if (splitOn && typeof window.slicePdfPageByQuestions === 'function') {
-            const tc = await page.getTextContent();
-            const qPages = await window.slicePdfPageByQuestions(tmp, tc, vp, extraRatio);
-            if (qPages && qPages.length > 0) {
-              qPages.forEach((im) => newPages.push({ strokes: [], redo: [], pdfImage: im, images: [] }));
-              continue;
+        }
+        if (!docSliced) {
+          for (const rp of renderedPdfPages) {
+            const tmp = rp.canvas;
+            let finalCanvas = tmp;
+            if (extraRatio > 0) {
+              const ext = document.createElement('canvas');
+              ext.width = tmp.width;
+              ext.height = Math.round(tmp.height * (1 + extraRatio));
+              const ectx = ext.getContext('2d');
+              ectx.fillStyle = '#ffffff';
+              ectx.fillRect(0, 0, ext.width, ext.height);
+              ectx.drawImage(tmp, 0, 0);
+              finalCanvas = ext;
             }
+            const img = new Image();
+            img.src = finalCanvas.toDataURL('image/png');
+            await new Promise((res) => { img.onload = res; });
+            newPages.push({ strokes: [], redo: [], pdfImage: img, images: [] });
           }
-          const img = new Image();
-          img.src = finalCanvas.toDataURL('image/png');
-          await new Promise((res) => { img.onload = res; });
-          newPages.push({ strokes: [], redo: [], pdfImage: img, images: [] });
         }
         const splitUsed = !!$('doc-split-questions')?.checked && newPages.length > maxPages;
         const doneMsg = splitUsed
@@ -15321,23 +15329,63 @@
 
   window.__testOmmlToLatex = ommlToLatex;
 
+  const sanitizeLatexForKatex = (src) => {
+    if (!src) return '';
+    let s = src;
+    // Unwrap Unicode math symbols trapped inside \text{...} so KaTeX never errors or turns red
+    const uniMap = {
+      '≠': '\\neq ', '≤': '\\le ', '≥': '\\ge ', '±': '\\pm ', '∓': '\\mp ',
+      '×': '\\times ', '÷': '\\div ', '·': '\\cdot ', '∙': '\\cdot ', '⋅': '\\cdot ',
+      '∞': '\\infty ', '∈': '\\in ', '∉': '\\notin ', '⊂': '\\subset ', '⊃': '\\supset ',
+      '⊆': '\\subseteq ', '⊇': '\\supseteq ', '∪': '\\cup ', '∩': '\\cap ', '∅': '\\emptyset ',
+      '∀': '\\forall ', '∃': '\\exists ', '⇒': '\\Rightarrow ', '⇔': '\\Leftrightarrow ',
+      '→': '\\to ', '←': '\\leftarrow ', '↔': '\\leftrightarrow ', '°': '^\\circ ',
+      '≈': '\\approx ', '≡': '\\equiv ', '⊥': '\\perp ', '∥': '\\parallel ', '△': '\\triangle ',
+      'ℝ': '\\mathbb{R}', 'ℕ': '\\mathbb{N}', 'ℤ': '\\mathbb{Z}', 'ℚ': '\\mathbb{Q}', 'ℂ': '\\mathbb{C}'
+    };
+    const uniRegex = /[≠≤≥±∓×÷·∙⋅∞∈∉⊂⊃⊆⊇∪∩∅∀∃⇒⇔→←↔°≈≡⊥∥△ℝℕℤℚℂ]/g;
+    s = s.replace(/\\text\{([^{}]*)\}/g, (_, inner) => {
+      if (!uniRegex.test(inner)) return `\\text{${inner}}`;
+      return inner.split(/([≠≤≥±∓×÷·∙⋅∞∈∉⊂⊃⊆⊇∪∩∅∀∃⇒⇔→←↔°≈≡⊥∥△ℝℕℤℚℂ=<>+\-])/).map((part) => {
+        if (!part) return '';
+        if (uniMap[part]) return uniMap[part];
+        if (/^[=<>+\-\s0-9.,;()]+$/.test(part)) return part;
+        return `\\text{${part}}`;
+      }).join('');
+    });
+    s = s.replace(uniRegex, (ch) => uniMap[ch] || ch);
+    // Balance unclosed \left / \right delimiters safely
+    const lefts = (s.match(/\\left\b/g) || []).length;
+    const rights = (s.match(/\\right\b/g) || []).length;
+    if (lefts > rights) s += ' \\right.'.repeat(lefts - rights);
+    return s;
+  };
+
   const renderOmmlToHtml = (oMathNode, displayMode = false) => {
-    const latex = ommlToLatex(oMathNode).trim();
-    if (!latex) return '';
+    const rawLatex = ommlToLatex(oMathNode).trim();
+    if (!rawLatex) return '';
+    const latex = sanitizeLatexForKatex(rawLatex);
     if (window.katex) {
       try {
         const out = window.katex.renderToString(latex, {
-          throwOnError: false,
-          strict: false,
-          errorColor: '#0f172a',
+          throwOnError: true,
+          strict: 'ignore',
           displayMode,
         });
         return displayMode
           ? `<div class="ms-docx-math-block" style="text-align:center;margin:6px 0;">${out}</div>`
           : `<span class="ms-docx-math-inline" style="display:inline;vertical-align:baseline;margin:0 1px;">${out}</span>`;
-      } catch (_) {}
+      } catch (_) {
+        // Fallback: render readable plain-text math from OMML XML text nodes (never red raw LaTeX)
+        const fallbackTxt = (oMathNode.textContent || '').replace(/\s+/g, ' ').trim();
+        if (fallbackTxt) {
+          const esc = fallbackTxt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return `<span class="ms-docx-math-fallback" style="font-family:'Times New Roman',serif;font-style:italic;color:#0f172a;margin:0 1px;">${esc}</span>`;
+        }
+      }
     }
-    return `<span>${latex}</span>`;
+    const esc = (oMathNode.textContent || rawLatex).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return `<span style="font-family:'Times New Roman',serif;font-style:italic;color:#0f172a;">${esc}</span>`;
   };
 
   const escapeHtmlStr = (s) => (s || '')
@@ -15634,31 +15682,70 @@
 
     const splitOn = !!document.getElementById('doc-split-questions')?.checked;
     const extraRatio = parseFloat(document.getElementById('doc-extra-space')?.value || '0.55') || 0;
-    const qRegex = /^(Câu|Bài)\s*\d+\s*[\.:\)\-–—]?/i;
+    const qRegex = /^(Câu|Bài|Question)\s*\d+\s*[\.:\)\-–—]?/i;
+    const partRegex = /^PHẦN\s+(I|II|III|IV|V|VI|1|2|3|4|5|A|B|C)\b/i;
+    const footerRegex = /^Trang\s+\d+\s*([\/–\-]|$)/i;
 
-    // Group blocks by question if splitOn is checked, otherwise pack into neat A4 chunks
+    // Follow teacher's exact universal blueprint for ANY Word exam:
+    // - Frame 1: Original Header (Tiêu đề) + clean gap + PHẦN I + Câu 1 + generous blank space
+    // - Frame 2+: Câu 2 + generous blank space, ..., keeping PHẦN II/III/IV glued on TOP of its Câu 1!
     let groups = [];
     if (splitOn) {
+      const cleanBlocks = blocks.filter((b) => !footerRegex.test((b.text || '').trim()));
+      let headerBlocks = [];
       let cur = [];
+      let seenFirstQ = false;
+      let pendingPartBlocks = [];
       let qCount = 0;
-      blocks.forEach((b) => {
-        if (qRegex.test(b.text)) {
-          qCount++;
-          if (cur.length && qCount > 1) {
-            groups.push(cur);
-            cur = [b];
-          } else {
-            cur.push(b);
+
+      for (const b of cleanBlocks) {
+        const txt = (b.text || '').trim();
+        const isPart = partRegex.test(txt);
+        const isQ = qRegex.test(txt);
+
+        if (!seenFirstQ && !isPart && !isQ) {
+          headerBlocks.push(b);
+          continue;
+        }
+        if (isPart) {
+          if (cur.length) {
+            groups.push({ header: null, blocks: cur });
+            cur = [];
           }
+          pendingPartBlocks.push(b);
+          continue;
+        }
+        if (isQ) {
+          qCount++;
+          seenFirstQ = true;
+          if (cur.length) {
+            groups.push({ header: null, blocks: cur });
+            cur = [];
+          }
+          if (pendingPartBlocks.length) {
+            cur.push(...pendingPartBlocks);
+            pendingPartBlocks = [];
+          }
+          cur.push(b);
+          continue;
+        }
+        // Regular continuation block (options A/B/C/D, sub-items a/b/c/d, tables, diagrams)
+        if (pendingPartBlocks.length && !cur.length) {
+          pendingPartBlocks.push(b);
         } else {
           cur.push(b);
         }
-      });
-      if (cur.length) groups.push(cur);
-      // If fewer than 2 questions detected, keep together and paginate below
-      if (qCount < 2) groups = [blocks];
+      }
+      if (pendingPartBlocks.length) cur.push(...pendingPartBlocks);
+      if (cur.length) groups.push({ header: null, blocks: cur });
+
+      if (qCount >= 2 && groups.length >= 2) {
+        if (headerBlocks.length) groups[0].header = headerBlocks;
+      } else {
+        groups = [{ header: null, blocks: cleanBlocks }];
+      }
     } else {
-      groups = [blocks];
+      groups = [{ header: null, blocks }];
     }
 
     // Wait for KaTeX fonts to be ready before rasterizing
@@ -15672,8 +15759,12 @@
 
     const newPages = [];
     try {
-      const renderChunkToPages = async (htmlBlocks, isSingleQuestion) => {
-        host.innerHTML = htmlBlocks.map((b) => b.html).join('');
+      const renderChunkToPages = async (groupObj, isSingleQuestion) => {
+        const hdrHtml = (groupObj.header && groupObj.header.length)
+          ? `<div style="padding-bottom:14px;margin-bottom:18px;border-bottom:1.5px solid #e2e8f0;">${groupObj.header.map((b) => b.html).join('')}</div>`
+          : '';
+        const bodyHtml = (groupObj.blocks || []).map((b) => b.html).join('');
+        host.innerHTML = hdrHtml + bodyHtml;
         // Fix html2canvas KaTeX fraction-bar upward shift bug: convert .mfrac to rock-solid inline-flex column
         host.querySelectorAll('.katex .mfrac').forEach((mf) => {
           try {
@@ -15715,7 +15806,8 @@
         });
 
         if (isSingleQuestion) {
-          const blankH = extraRatio > 0 ? Math.max(260, Math.round(canvas.height * Math.max(0.35, extraRatio) * 1.1)) : 0;
+          const minBlank = extraRatio > 0 ? Math.round(520 * Math.max(0.65, extraRatio / 0.55)) : 0;
+          const blankH = extraRatio > 0 ? Math.max(minBlank, Math.round(canvas.height * Math.max(0.55, extraRatio) * 1.25)) : 0;
           const out = document.createElement('canvas');
           out.width = canvas.width;
           out.height = canvas.height + blankH;
@@ -15759,7 +15851,7 @@
       };
 
       const isSplit = groups.length > 1;
-      for (let g = 0; g < Math.min(groups.length, 40); g++) {
+      for (let g = 0; g < Math.min(groups.length, 60); g++) {
         await renderChunkToPages(groups[g], isSplit);
       }
 
@@ -15779,6 +15871,211 @@
   // 1) Keep Page Header intact (SỞ GD&ĐT ... Họ tên / SBD / Lớp / Mã đề)
   // 2) Keep PHẦN I/II/III/IV heading attached right above its Câu 1
   // 3) Crop each Câu 1, Câu 2... at 100% original PDF pixels + generous multi-line blank space underneath!
+  // Universal cross-page PDF exam slicer (follows teacher's exact blueprint for ANY exam):
+  // - Stitches questions that split across two PDF pages into 1 seamless 100%-original-pixel crop
+  // - Keeps Page 1 Header (Tiêu đề) cleanly above PHẦN I + Câu 1
+  // - Keeps PHẦN I/II/III/IV headings glued on TOP of their Câu 1 (even across page breaks!)
+  // - Strips bottom page footers (Trang X – Mã đề...) and appends generous multi-line blank writing space
+  window.slicePdfDocumentByQuestions = async (renderedPages, extraRatio) => {
+    try {
+      if (!renderedPages || !renderedPages.length) return null;
+      const qRegex = /^(Câu|Bài|Question)\s*\d+\s*[\.:\)\-–—]?/i;
+      const partRegex = /^PHẦN\s+(I|II|III|IV|V|VI|1|2|3|4|5|A|B|C)\b/i;
+      const footerRegex = /^Trang\s+\d+\b/i;
+
+      const trimCanvasBand = (canvas, y0, rawH) => {
+        const pw = canvas.width;
+        if (rawH <= 4) return null;
+        try {
+          const ctxP = canvas.getContext('2d');
+          const scan = ctxP.getImageData(0, y0, pw, rawH).data;
+          let firstInk = -1;
+          for (let r = 0; r < rawH; r += 2) {
+            const rowBase = r * pw * 4;
+            for (let c = 0; c < pw; c += 6) {
+              const k = rowBase + c * 4;
+              if (scan[k + 3] > 20 && (scan[k] < 245 || scan[k + 1] < 245 || scan[k + 2] < 245)) {
+                firstInk = Math.max(0, r - 10);
+                break;
+              }
+            }
+            if (firstInk >= 0) break;
+          }
+          if (firstInk < 0) return null; // pure white band
+          let lastInk = rawH - 1;
+          for (let r = rawH - 1; r >= firstInk; r -= 2) {
+            let hasInk = false;
+            const rowBase = r * pw * 4;
+            for (let c = 0; c < pw; c += 6) {
+              const k = rowBase + c * 4;
+              if (scan[k + 3] > 20 && (scan[k] < 245 || scan[k + 1] < 245 || scan[k + 2] < 245)) {
+                hasInk = true;
+                break;
+              }
+            }
+            if (hasInk) { lastInk = Math.min(rawH - 1, r + 14); break; }
+          }
+          const h = lastInk - firstInk + 1;
+          if (h < 18) return null;
+          return { canvas, srcY: y0 + firstInk, srcH: h };
+        } catch (_) {
+          return { canvas, srcY: y0, srcH: rawH };
+        }
+      };
+
+      const headerBands = [];
+      const items = []; // [{ bands: [{canvas, srcY, srcH}], isPartOnly: bool }]
+      let seenAnyMarker = false;
+      let pendingPartBands = [];
+
+      for (let pIdx = 0; pIdx < renderedPages.length; pIdx++) {
+        const { canvas, tc, vp } = renderedPages[pIdx];
+        const rawItems = (tc && tc.items) || [];
+        const lines = [];
+        for (const it of rawItems) {
+          const str = (it.str || '').trim();
+          if (!str) continue;
+          const tx = window.pdfjsLib.Util.transform(vp.transform, it.transform);
+          const x = tx[4], y = tx[5];
+          const h = Math.max(10, Math.hypot(tx[2], tx[3]) || 16);
+          let line = lines.find((ln) => Math.abs(ln.y - y) < Math.max(10, h * 0.55));
+          if (!line) {
+            line = { y, minX: x, top: y - h * 1.15, bot: y + h * 0.35, parts: [] };
+            lines.push(line);
+          }
+          line.minX = Math.min(line.minX, x);
+          line.top = Math.min(line.top, y - h * 1.15);
+          line.bot = Math.max(line.bot, y + h * 0.35);
+          line.parts.push({ x, str });
+        }
+        lines.sort((a, b) => a.y - b.y);
+
+        // Determine content bottom (strip bottom page number footer if present)
+        let pageBottom = canvas.height;
+        const lastLn = lines[lines.length - 1];
+        if (lastLn) {
+          const lastTxt = lastLn.parts.sort((a, b) => a.x - b.x).map((p) => p.str).join(' ').trim();
+          if (footerRegex.test(lastTxt) && lastLn.top > canvas.height * 0.88) {
+            pageBottom = Math.max(100, Math.floor(lastLn.top - 12));
+          }
+        }
+
+        const maxLeftX = canvas.width * 0.26;
+        const markers = [];
+        for (const ln of lines) {
+          ln.parts.sort((a, b) => a.x - b.x);
+          const joined = ln.parts.map((p) => p.str).join(' ').replace(/\s+/g, ' ').trim();
+          if (footerRegex.test(joined) && ln.y > canvas.height * 0.88) continue;
+          if (partRegex.test(joined) && ln.minX < maxLeftX) {
+            markers.push({ kind: 'part', y: Math.max(0, Math.floor(ln.top - 14)) });
+          } else if (qRegex.test(joined) && ln.minX < maxLeftX) {
+            markers.push({ kind: 'q', y: Math.max(0, Math.floor(ln.top - 14)) });
+          }
+        }
+
+        // Content above the first marker on this page:
+        const firstY = markers.length ? markers[0].y : pageBottom;
+        if (firstY > 24) {
+          const band = trimCanvasBand(canvas, 0, firstY);
+          if (band) {
+            if (!seenAnyMarker) {
+              headerBands.push(band);
+            } else if (pendingPartBands.length) {
+              pendingPartBands.push(band);
+            } else if (items.length) {
+              // Seamless continuation of the last question from previous page!
+              items[items.length - 1].bands.push(band);
+            }
+          }
+        }
+
+        // Process markers on this page
+        for (let m = 0; m < markers.length; m++) {
+          seenAnyMarker = true;
+          const y0 = markers[m].y;
+          const y1 = m + 1 < markers.length ? markers[m + 1].y : pageBottom;
+          const band = trimCanvasBand(canvas, y0, y1 - y0);
+          if (!band) continue;
+          if (markers[m].kind === 'part') {
+            pendingPartBands.push(band);
+          } else {
+            const qBands = pendingPartBands.length ? [...pendingPartBands, band] : [band];
+            pendingPartBands = [];
+            items.push({ bands: qBands });
+          }
+        }
+      }
+
+      if (pendingPartBands.length) {
+        items.push({ bands: pendingPartBands });
+      }
+      if (items.length < 2) return null;
+
+      // Render each question item onto a clean white board image with generous multi-line blank space
+      const ratio = Math.max(0.45, Number(extraRatio) || 0.55);
+      const outImages = [];
+
+      for (let idx = 0; idx < items.length; idx++) {
+        const useHeader = idx === 0 && headerBands.length > 0;
+        const bands = items[idx].bands;
+        const pw = Math.max(
+          ...bands.map((b) => b.canvas.width),
+          ...(useHeader ? headerBands.map((b) => b.canvas.width) : [0])
+        );
+        const padTop = 28;
+        const bandGap = 14;
+        const hdrGap = useHeader ? 28 : 0;
+        const hdrTotalH = useHeader
+          ? headerBands.reduce((s, b) => s + b.srcH, 0) + Math.max(0, headerBands.length - 1) * bandGap
+          : 0;
+        const qTotalH = bands.reduce((s, b) => s + b.srcH, 0) + Math.max(0, bands.length - 1) * bandGap;
+        const contentH = padTop + hdrTotalH + hdrGap + qTotalH;
+        const minBlank = Math.round(580 * Math.max(0.65, ratio / 0.55));
+        const blankH = extraRatio > 0 ? Math.max(minBlank, Math.round(qTotalH * ratio * 1.35)) : 0;
+
+        const c = document.createElement('canvas');
+        c.width = pw;
+        c.height = contentH + blankH;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        let curY = padTop;
+        if (useHeader) {
+          for (const hb of headerBands) {
+            ctx.drawImage(hb.canvas, 0, hb.srcY, hb.canvas.width, hb.srcH, 0, curY, hb.canvas.width, hb.srcH);
+            curY += hb.srcH + bandGap;
+          }
+          curY = padTop + hdrTotalH + hdrGap;
+        }
+        for (const qb of bands) {
+          ctx.drawImage(qb.canvas, 0, qb.srcY, qb.canvas.width, qb.srcH, 0, curY, qb.canvas.width, qb.srcH);
+          curY += qb.srcH + bandGap;
+        }
+
+        if (blankH > 0) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+          ctx.setLineDash([10, 7]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(44, contentH + 14);
+          ctx.lineTo(pw - 44, contentH + 14);
+          ctx.stroke();
+        }
+
+        const img = new Image();
+        img.src = c.toDataURL('image/png');
+        await new Promise((res) => { img.onload = res; });
+        outImages.push(img);
+      }
+
+      return outImages.length ? outImages : null;
+    } catch (err) {
+      console.warn('slicePdfDocumentByQuestions fallback:', err);
+      return null;
+    }
+  };
+
   window.slicePdfPageByQuestions = async (pageCanvas, textContent, viewport, extraRatio) => {
     try {
       const items = (textContent && textContent.items) || [];
