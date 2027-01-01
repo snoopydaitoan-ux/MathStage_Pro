@@ -2295,7 +2295,7 @@
               </div>
             </div>
             <div class="text-[11px] text-slate-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 max-w-lg leading-snug">
-              <b>Mẹo giữ chuẩn 100% công thức MathType/OMML:</b> trên Word nhấn <kbd class="font-mono font-bold text-amber-800">⌘P → Save as PDF</kbd> rồi kéo PDF vào đây, hoặc chụp ảnh từng câu ở thẻ bên phải để tự chừa khoảng trắng giải bài.
+              <b>Chuẩn 100% nguyên bản (chụp trực tiếp không đổi ký hiệu):</b> trên Word nhấn <kbd class="font-mono font-bold text-amber-800">⌘P → Save as PDF</kbd> rồi thả file PDF vào đây — app sẽ <b>chụp nguyên ảnh gốc từng Câu 1, Câu 2…</b> và tự chừa khoảng trắng giải bài, không bao giờ lỗi ký hiệu Toán!
             </div>
           </div>
 
@@ -15150,8 +15150,20 @@
           const clean = txt.trim();
           if (/^[A-Za-z]+$/.test(clean)) return `\\mathbb{${clean}}`;
         }
-        if (isNormal && /\s|[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(txt)) {
+        const hasMathOp = /[≤≥≠≈≡±∓×÷·∙⋅∞∈∉⊂⊃⊆⊇∪∩∅∀∃⇒⇔→←↔↦∫∑∏∂√∠⊥∥△∆°′″αβγδεϵθλμπρσφϕωΔΓΛΣΦΩℝℕℤℚℂ…⋯\\]/.test(txt);
+        const hasViWord = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđA-Za-z]{2,}/i.test(txt);
+        if (isNormal && hasViWord && !hasMathOp) {
           return `\\text{${txt.replace(/[{}]/g, '')}}`;
+        }
+        if (isNormal && hasViWord && hasMathOp) {
+          // Split text runs vs math operator tokens so KaTeX never errors on Unicode symbols inside \text{}
+          return txt.split(/([≤≥≠≈≡±∓×÷·∙⋅∞∈∉⊂⊃⊆⊇∪∩∅∀∃⇒⇔→←↔↦∫∑∏∂√∠⊥∥△∆°′″αβγδεϵθλμπρσφϕωΔΓΛΣΦΩℝℕℤℚℂ…⋯=+\-<>])/).map((part) => {
+            if (!part) return '';
+            if (/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđA-Za-z]{2,}/i.test(part)) {
+              return `\\text{${part.replace(/[{}]/g, '')}}`;
+            }
+            return mapMathCharsToLatex(part);
+          }).join('');
         }
         return mapMathCharsToLatex(txt);
       }
@@ -15317,6 +15329,7 @@
         const out = window.katex.renderToString(latex, {
           throwOnError: false,
           strict: false,
+          errorColor: '#0f172a',
           displayMode,
         });
         return displayMode
