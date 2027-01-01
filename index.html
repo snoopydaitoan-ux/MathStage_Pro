@@ -15187,9 +15187,11 @@
       }
 
       case 'rad': {
+        const radPr = xmlFirst(node, 'radPr');
+        const degHide = radPr ? xmlVal(radPr, 'degHide') : null;
         const degNode = xmlFirst(node, 'deg');
-        const deg = degNode ? ommlToLatex(degNode).trim() : '';
-        const e = ommlToLatex(xmlFirst(node, 'e'));
+        const deg = (degHide === '1' || degHide === 'true' || !degNode) ? '' : ommlToLatex(degNode).trim();
+        const e = ommlToLatex(xmlFirst(node, 'e')) || ' ';
         return deg ? `\\sqrt[${deg}]{${e}}` : `\\sqrt{${e}}`;
       }
 
@@ -15236,7 +15238,9 @@
       case 'limLow': {
         const e = ommlToLatex(xmlFirst(node, 'e')).trim();
         const lim = ommlToLatex(xmlFirst(node, 'lim')).trim();
-        if (/^\\?lim\b/.test(e)) return `\\lim\\limits_{${lim}} `;
+        const eClean = e.replace(/^\\text\{([^{}]+)\}$/, '$1').trim();
+        if (/^\\?lim\b/i.test(eClean)) return `\\lim\\limits_{${lim}} `;
+        if (/^\\?(max|min|sup|inf)\b/i.test(eClean)) return `\\${eClean.replace(/^\\/, '').toLowerCase()}\\limits_{${lim}} `;
         return `\\underset{${lim}}{${e}}`;
       }
 
@@ -15284,8 +15288,8 @@
       }
 
       case 'eqArr': {
-        const rows = xmlKids(node, 'e').map(ommlToLatex);
-        return `\\begin{aligned}${rows.join(' \\\\ ')}\\end{aligned}`;
+        const rows = xmlKids(node, 'e').map((eNode) => ommlToLatex(eNode).replace(/&/g, ' '));
+        return `\\begin{array}{l}${rows.join(' \\\\ ')}\\end{array}`;
       }
 
       case 'acc': {
@@ -15404,8 +15408,501 @@
     return 'application/octet-stream';
   };
 
+
+  // ==================== PURE-JS OLE2 + MATHTYPE MTEF (v3/v5) -> LaTeX DECODER ====================
+  // Decodes MathType Equation Native binary streams inside word/embeddings/oleObject*.bin
+  const extractOleEquationNative = (u8) => {
+    try {
+      if (!u8 || u8.length < 512) return null;
+      if (u8[0] !== 0xD0 || u8[1] !== 0xCF || u8[2] !== 0x11 || u8[3] !== 0xE0) return null;
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      const secShift = dv.getUint16(30, true);
+      const miniShift = dv.getUint16(32, true);
+      const secSize = 1 << secShift;
+      const miniSize = 1 << miniShift;
+      const firstDirSec = dv.getInt32(48, true);
+      const miniCutoff = dv.getUint32(56, true) || 4096;
+      const firstMiniFatSec = dv.getInt32(60, true);
+      const firstDifatSec = dv.getInt32(68, true);
+
+      const secOffset = (s) => (s + 1) * secSize;
+      const readSec = (s) => {
+        const off = secOffset(s);
+        if (off < 0 || off + secSize > u8.length) return null;
+        return u8.subarray(off, off + secSize);
+      };
+
+      const fatSecs = [];
+      for (let i = 0; i < 109; i++) {
+        const s = dv.getInt32(76 + i * 4, true);
+        if (s >= 0) fatSecs.push(s);
+      }
+      let difatSec = firstDifatSec;
+      let guard = 0;
+      while (difatSec >= 0 && guard++ < 64) {
+        const buf = readSec(difatSec);
+        if (!buf) break;
+        const ddv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+        const cnt = (secSize / 4) - 1;
+        for (let i = 0; i < cnt; i++) {
+          const s = ddv.getInt32(i * 4, true);
+          if (s >= 0) fatSecs.push(s);
+        }
+        difatSec = ddv.getInt32(cnt * 4, true);
+      }
+
+      const fat = [];
+      for (const fs of fatSecs) {
+        const buf = readSec(fs);
+        if (!buf) continue;
+        const fdv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+        for (let i = 0; i < secSize / 4; i++) fat.push(fdv.getInt32(i * 4, true));
+      }
+
+      const readChain = (startSec, maxLen) => {
+        const chunks = [];
+        let cur = startSec, total = 0, g = 0;
+        while (cur >= 0 && g++ < 2048) {
+          const b = readSec(cur);
+          if (!b) break;
+          chunks.push(b);
+          total += b.length;
+          if (maxLen && total >= maxLen) break;
+          cur = fat[cur];
+        }
+        const out = new Uint8Array(maxLen ? Math.min(total, maxLen) : total);
+        let pos = 0;
+        for (const c of chunks) {
+          const take = Math.min(c.length, out.length - pos);
+          out.set(c.subarray(0, take), pos);
+          pos += take;
+          if (pos >= out.length) break;
+        }
+        return out;
+      };
+
+      const dirBytes = readChain(firstDirSec, 0);
+      const entries = [];
+      for (let off = 0; off + 128 <= dirBytes.length; off += 128) {
+        const edv = new DataView(dirBytes.buffer, dirBytes.byteOffset + off, 128);
+        const nameLen = edv.getUint16(64, true);
+        if (nameLen < 2 || nameLen > 64) continue;
+        let name = '';
+        for (let i = 0; i < nameLen - 2; i += 2) {
+          name += String.fromCharCode(edv.getUint16(i, true));
+        }
+        const type = dirBytes[off + 66];
+        const startSec = edv.getInt32(116, true);
+        const size = edv.getUint32(120, true);
+        entries.push({ name, type, startSec, size });
+      }
+
+      const target = entries.find((e) => e.name.toLowerCase() === 'equation native');
+      if (!target || target.size < 8) return null;
+      if (target.size >= miniCutoff) {
+        return readChain(target.startSec, target.size);
+      }
+      const root = entries.find((e) => e.type === 5) || entries[0];
+      if (!root) return null;
+      const miniStream = readChain(root.startSec, root.size);
+      const miniFatBytes = readChain(firstMiniFatSec, 0);
+      const mfdv = new DataView(miniFatBytes.buffer, miniFatBytes.byteOffset, miniFatBytes.byteLength);
+      const miniFat = [];
+      for (let i = 0; i < miniFatBytes.length / 4; i++) miniFat.push(mfdv.getInt32(i * 4, true));
+
+      const out = new Uint8Array(target.size);
+      let cur = target.startSec, pos = 0, g = 0;
+      while (cur >= 0 && pos < target.size && g++ < 2048) {
+        const mOff = cur * miniSize;
+        if (mOff + miniSize > miniStream.length) break;
+        const take = Math.min(miniSize, target.size - pos);
+        out.set(miniStream.subarray(mOff, mOff + take), pos);
+        pos += take;
+        cur = miniFat[cur];
+      }
+      return out;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const SYMBOL_FONT_MAP = {
+    0x22: '\\forall ', 0x24: '\\exists ', 0x27: '\\ni ', 0x2A: '*', 0x2D: '-',
+    0x40: '\\cong ', 0x41: 'A', 0x42: 'B', 0x43: 'X', 0x44: '\\Delta ', 0x45: 'E',
+    0x46: '\\Phi ', 0x47: '\\Gamma ', 0x48: 'H', 0x49: 'I', 0x4B: 'K', 0x4C: '\\Lambda ',
+    0x4D: 'M', 0x4E: 'N', 0x4F: 'O', 0x50: '\\Pi ', 0x51: '\\Theta ', 0x52: 'P',
+    0x53: '\\Sigma ', 0x54: 'T', 0x55: '\\Upsilon ', 0x57: '\\Omega ', 0x58: '\\Xi ', 0x59: '\\Psi ', 0x5A: 'Z',
+    0x5C: '\\therefore ', 0x5E: '\\perp ', 0x61: '\\alpha ', 0x62: '\\beta ', 0x63: '\\chi ',
+    0x64: '\\delta ', 0x65: '\\varepsilon ', 0x66: '\\varphi ', 0x67: '\\gamma ', 0x68: '\\eta ',
+    0x69: '\\iota ', 0x6A: '\\phi ', 0x6B: '\\kappa ', 0x6C: '\\lambda ', 0x6D: '\\mu ',
+    0x6E: '\\nu ', 0x6F: 'o', 0x70: '\\pi ', 0x71: '\\theta ', 0x72: '\\rho ', 0x73: '\\sigma ',
+    0x74: '\\tau ', 0x75: '\\upsilon ', 0x76: '\\varpi ', 0x77: '\\omega ', 0x78: '\\xi ', 0x79: '\\psi ', 0x7A: '\\zeta ',
+    0xA3: '\\le ', 0xA5: '\\infty ', 0xAB: '\\leftrightarrow ', 0xAC: '\\leftarrow ', 0xAE: '\\to ',
+    0xB0: '^\\circ ', 0xB1: '\\pm ', 0xB2: "''", 0xB3: '\\ge ', 0xB4: '\\times ', 0xB5: '\\propto ',
+    0xB6: '\\partial ', 0xB7: '\\cdot ', 0xB8: '\\div ', 0xB9: '\\neq ', 0xBA: '\\equiv ', 0xBB: '\\approx ',
+    0xBC: '\\dots ', 0xC5: '\\oplus ', 0xC6: '\\emptyset ', 0xC7: '\\cap ', 0xC8: '\\cup ',
+    0xC9: '\\supset ', 0xCA: '\\supseteq ', 0xCB: '\\not\\subset ', 0xCC: '\\subset ', 0xCD: '\\subseteq ',
+    0xCE: '\\in ', 0xCF: '\\notin ', 0xD0: '\\angle ', 0xD1: '\\nabla ', 0xD6: '\\sqrt{}', 0xD7: '\\cdot ',
+    0xD8: '\\neg ', 0xD9: '\\wedge ', 0xDA: '\\vee ', 0xDB: '\\Leftrightarrow ', 0xDC: '\\Leftarrow ', 0xDE: '\\Rightarrow ',
+  };
+
+  const decodeMtefToLatex = (eqStream) => {
+    try {
+      if (!eqStream || eqStream.length < 34) return '';
+      const dv = new DataView(eqStream.buffer, eqStream.byteOffset, eqStream.byteLength);
+      const cbHdr = dv.getUint16(0, true);
+      let pos = (cbHdr >= 16 && cbHdr <= 64) ? cbHdr : 28;
+      if (pos + 5 >= eqStream.length) return '';
+
+      const ver = eqStream[pos++];
+      if (ver !== 3 && ver !== 5) return '';
+      pos += 4;
+      if (ver === 5) {
+        while (pos < eqStream.length && eqStream[pos] !== 0) pos++;
+        pos++;
+        pos++;
+      }
+
+      const readByte = () => (pos < eqStream.length ? eqStream[pos++] : 0);
+      const readU16 = () => {
+        if (pos + 2 > eqStream.length) return 0;
+        const v = dv.getUint16(pos, true);
+        pos += 2;
+        return v;
+      };
+      const readSignedInt = () => {
+        const b = readByte();
+        if (b !== 0xFF) return b - 128;
+        const lo = readByte(), hi = readByte();
+        const v = (hi << 8) | lo;
+        return v >= 0x8000 ? v - 0x10000 : v;
+      };
+      const readNudge = () => {
+        const dx = readByte(), dy = readByte();
+        if (dx === 128 && dy === 128) { readU16(); readU16(); }
+      };
+      const readNullStr = () => {
+        let s = '';
+        while (pos < eqStream.length) {
+          const c = eqStream[pos++];
+          if (c === 0) break;
+          s += String.fromCharCode(c);
+        }
+        return s;
+      };
+
+      const readEmbellList = () => {
+        const embs = [];
+        let g = 0;
+        while (pos < eqStream.length && g++ < 16) {
+          const rec = readByte();
+          const tag = rec & 0x0F;
+          if (tag === 0) break;
+          if (tag === 6) {
+            const opts = rec & 0xF0;
+            if (opts & 0x08) readNudge();
+            embs.push(readByte());
+          } else {
+            break;
+          }
+        }
+        return embs;
+      };
+
+      const applyEmbell = (ch, embs) => {
+        let out = ch;
+        for (const e of embs) {
+          if (e === 2) out = `\\dot{${out}}`;
+          else if (e === 3) out = `\\ddot{${out}}`;
+          else if (e === 5) out = `${out}'`;
+          else if (e === 6) out = `${out}''`;
+          else if (e === 8) out = `\\tilde{${out}}`;
+          else if (e === 9) out = `\\hat{${out}}`;
+          else if (e === 11) out = `\\vec{${out}}`;
+          else if (e === 17) out = `\\overline{${out}}`;
+          else if (e === 18) out = `\\underline{${out}}`;
+          else if (e === 25) out = `\\not ${out}`;
+        }
+        return out;
+      };
+
+      const readList = (depth = 0) => {
+        if (depth > 24) return '';
+        let out = '';
+        let g = 0;
+        while (pos < eqStream.length && g++ < 600) {
+          const raw = readByte();
+          const tag = raw & 0x0F;
+          const opts = raw & 0xF0;
+
+          if (tag === 0) break;
+
+          if (tag === 1) { // LINE
+            if (opts & 0x08) readNudge();
+            if (opts & 0x04) readU16();
+            if (opts & 0x02) {
+              const nStops = readByte();
+              for (let i = 0; i < nStops; i++) { readByte(); readU16(); }
+            }
+            if (!(opts & 0x01)) {
+              out += readList(depth + 1);
+            }
+          } else if (tag === 2) { // CHAR
+            if (opts & 0x08) readNudge();
+            const typeface = readSignedInt();
+            let chCode = 0;
+            if (ver === 5) {
+              if (!(opts & 0x20)) chCode = readU16();
+              if (opts & 0x40) readByte();
+              if (opts & 0x80) readU16();
+            } else {
+              chCode = readU16();
+            }
+            let chStr = '';
+            if (chCode >= 0x20 && chCode < 0xFFFE) {
+              if ((typeface === 6 || typeface === 10 || typeface === 11) && SYMBOL_FONT_MAP[chCode & 0xFF]) {
+                chStr = SYMBOL_FONT_MAP[chCode & 0xFF];
+              } else {
+                const uni = String.fromCharCode(chCode);
+                chStr = UNI_TO_LATEX[uni] || uni;
+              }
+            }
+            if (opts & 0x02) {
+              const embs = readEmbellList();
+              chStr = applyEmbell(chStr, embs);
+            }
+            out += chStr;
+          } else if (tag === 3) { // TMPL
+            if (opts & 0x08) readNudge();
+            const sel = readByte();
+            let vari = readByte();
+            if (vari & 0x80) vari = (vari & 0x7F) | (readByte() << 8);
+            readByte();
+            const slots = [];
+            let sg = 0;
+            while (pos < eqStream.length && sg++ < 12) {
+              const peek = eqStream[pos];
+              if ((peek & 0x0F) === 0) { pos++; break; }
+              slots.push(readList(depth + 1));
+            }
+            const s0 = slots[0] || '', s1 = slots[1] || '', s2 = slots[2] || '';
+            if (sel === 0) out += `\\langle ${s0} \\rangle`;
+            else if (sel === 1) out += `\\left(${s0}\\right)`;
+            else if (sel === 2) out += `\\left\\{${s0}\\right\\}`;
+            else if (sel === 3) out += `\\left[${s0}\\right]`;
+            else if (sel === 4) out += `\\left|${s0}\\right|`;
+            else if (sel === 5) out += `\\left\\|${s0}\\right\\|`;
+            else if (sel === 6) out += `\\lfloor ${s0} \\rfloor`;
+            else if (sel === 7) out += `\\lceil ${s0} \\rceil`;
+            else if (sel === 10) out += s1 ? `\\sqrt[${s1}]{${s0}}` : `\\sqrt{${s0}}`;
+            else if (sel === 11) out += `\\dfrac{${s0}}{${s1}}`;
+            else if (sel === 12) out += `\\underline{${s0}}`;
+            else if (sel === 13) out += `\\overline{${s0}}`;
+            else if (sel === 14) out += `\\overrightarrow{${s0}}`;
+            else if (sel === 15) out += `\\int${s1 ? `_{${s1}}` : ''}${s2 ? `^{${s2}}` : ''} ${s0}`;
+            else if (sel === 16) out += `\\sum${s1 ? `_{${s1}}` : ''}${s2 ? `^{${s2}}` : ''} ${s0}`;
+            else if (sel === 17) out += `\\prod${s1 ? `_{${s1}}` : ''}${s2 ? `^{${s2}}` : ''} ${s0}`;
+            else if (sel === 21) out += `\\bigcup${s1 ? `_{${s1}}` : ''}${s2 ? `^{${s2}}` : ''} ${s0}`;
+            else if (sel === 22) out += `\\bigcap${s1 ? `_{${s1}}` : ''}${s2 ? `^{${s2}}` : ''} ${s0}`;
+            else if (sel === 23) out += `\\lim\\limits_{${s1 || s0}} ${s1 ? s0 : ''}`;
+            else if (sel === 27) out += `_{${s0}}`;
+            else if (sel === 28) out += `^{${s0}}`;
+            else if (sel === 29) out += `_{${s0}}^{${s1}}`;
+            else if (sel === 31) out += `\\widehat{${s0}}`;
+            else if (sel === 32) out += `\\widetilde{${s0}}`;
+            else if (sel === 33) out += `\\overrightarrow{${s0}}`;
+            else if (sel === 34) out += `\\overleftarrow{${s0}}`;
+            else if (sel === 35) out += `\\overleftrightarrow{${s0}}`;
+            else if (sel === 36) out += `\\widehat{${s0}}`;
+            else if (sel === 42) out += `\\left\\{${s0}\\right.`;
+            else out += slots.join(' ');
+          } else if (tag === 4) { // PILE
+            if (opts & 0x08) readNudge();
+            readByte(); readByte();
+            if (opts & 0x02) {
+              const nStops = readByte();
+              for (let i = 0; i < nStops; i++) { readByte(); readU16(); }
+            }
+            const lines = [];
+            let pg = 0;
+            while (pos < eqStream.length && pg++ < 16) {
+              if ((eqStream[pos] & 0x0F) === 0) { pos++; break; }
+              lines.push(readList(depth + 1));
+            }
+            out += lines.length > 1 ? `\\begin{array}{l}${lines.join(' \\\\ ')}\\end{array}` : (lines[0] || '');
+          } else if (tag === 5) { // MATRIX
+            if (opts & 0x08) readNudge();
+            readByte(); readByte(); readByte();
+            const rows = readByte(), cols = readByte();
+            const rBytes = Math.ceil((rows + 1) * 2 / 8);
+            const cBytes = Math.ceil((cols + 1) * 2 / 8);
+            pos += rBytes + cBytes;
+            const cells = [];
+            let mg = 0;
+            while (pos < eqStream.length && mg++ < rows * cols + 2) {
+              if ((eqStream[pos] & 0x0F) === 0) { pos++; break; }
+              cells.push(readList(depth + 1));
+            }
+            const rowStrs = [];
+            for (let r = 0; r < rows; r++) {
+              rowStrs.push(cells.slice(r * cols, (r + 1) * cols).join(' & '));
+            }
+            out += `\\begin{matrix}${rowStrs.join(' \\\\ ')}\\end{matrix}`;
+          } else if (tag === 7) {
+            const nStops = readByte();
+            for (let i = 0; i < nStops; i++) { readByte(); readU16(); }
+          } else if (tag === 8) {
+            if (ver === 5) { readU16(); readByte(); }
+            else { readByte(); readNullStr(); }
+          } else if (tag === 9) {
+            const b = readByte();
+            if (b === 100) { readByte(); readU16(); }
+            else if (b === 101) { readU16(); }
+            else { readByte(); }
+          } else if (tag >= 10 && tag <= 14) {
+            // size flags — no payload
+          } else if (tag === 15) {
+            readU16();
+          } else if (tag === 16) {
+            const cOpts = readByte();
+            if (cOpts & 0x01) pos += 8; else pos += 6;
+            if (cOpts & 0x04) readNullStr();
+          } else if (tag === 17) {
+            readByte(); readNullStr();
+          } else if (tag === 18) {
+            readByte();
+            const skipNibbles = (cnt) => {
+              let n = 0;
+              while (n < cnt && pos < eqStream.length) {
+                const byte = readByte();
+                if ((byte >> 4) === 0x0F) n++;
+                if (n < cnt && (byte & 0x0F) === 0x0F) n++;
+              }
+            };
+            skipNibbles(readByte());
+            skipNibbles(readByte());
+            const nStyles = readByte();
+            for (let i = 0; i < nStyles; i++) {
+              const fd = readByte();
+              if (fd !== 0) readByte();
+            }
+          } else if (tag === 19) {
+            readNullStr();
+          } else {
+            break;
+          }
+        }
+        return out;
+      };
+
+      return readList(0).replace(/\s+/g, ' ').trim();
+    } catch (_) {
+      return '';
+    }
+  };
+
+  // ==================== EVEN ANSWER-CHOICE GRID ALIGNER (A. B. C. D. & a) b) c) d)) ====================
+  const alignAnswerChoicesInBlocks = (blocks) => {
+    if (!blocks || !blocks.length) return blocks;
+    const tmpDiv = document.createElement('div');
+    const stripTags = (h) => { tmpDiv.innerHTML = h || ''; return (tmpDiv.textContent || '').replace(/\s+/g, ' ').trim(); };
+
+    const splitChoicesFromHtml = (htmlStr) => {
+      const inner = (htmlStr || '').replace(/^<p[^>]*>/i, '').replace(/<\/p>$/i, '');
+      const markerRe = /(?:^|(?:\s|<span[^>]*width:\s*\d+px[^>]*><\/span>|<br\s*\/?>)+)(?:<span[^>]*>\s*)*([A-D])\.(?:\s*<\/span>)*/g;
+      const hits = [];
+      let m;
+      while ((m = markerRe.exec(inner)) !== null) {
+        const letter = m[1];
+        const prefix = inner.slice(0, m.index);
+        if (prefix.lastIndexOf('class="katex') > prefix.lastIndexOf('ms-docx-math-')) {
+          const openM = (prefix.match(/ms-docx-math-/g) || []).length;
+          const closeM = (prefix.match(/<\/span><\/span><\/span>/g) || []).length;
+          if (openM > closeM) continue;
+        }
+        hits.push({ letter, start: m.index, end: m.index + m[0].length });
+      }
+      if (!hits.length) return null;
+      const beforeFirst = stripTags(inner.slice(0, hits[0].start));
+      if (beforeFirst.length > 0) return null;
+      const out = [];
+      for (let i = 0; i < hits.length; i++) {
+        const bodyHtml = inner.slice(hits[i].end, i + 1 < hits.length ? hits[i + 1].start : inner.length).trim();
+        out.push({ letter: hits[i].letter, html: bodyHtml, textLen: stripTags(bodyHtml).length });
+      }
+      return out;
+    };
+
+    const buildAlignedChoiceGrid = (choices) => {
+      const maxLen = Math.max(...choices.map((c) => c.textLen));
+      const hasTall = choices.some((c) => /\\begin\{array\}|mfrac|ms-docx-math-block|<img/i.test(c.html));
+      let cols = 4;
+      if (maxLen > 52) cols = 1;
+      else if (maxLen > 22 || (hasTall && maxLen > 16)) cols = 2;
+
+      const colCss = cols === 4
+        ? 'grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 14px;'
+        : (cols === 2
+          ? 'grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;'
+          : 'grid-template-columns:1fr;gap:6px;');
+
+      const cells = choices.map((c) =>
+        `<div style="display:grid;grid-template-columns:26px minmax(0,1fr);align-items:baseline;column-gap:4px;line-height:1.48;">` +
+        `<span style="font-weight:700;color:#0f172a;white-space:nowrap;">${c.letter}.</span>` +
+        `<div style="min-width:0;word-break:break-word;">${c.html}</div>` +
+        `</div>`
+      ).join('');
+      return {
+        html: `<div class="ms-mcq-grid" style="display:grid;${colCss}margin:8px 0 4px 0;padding-left:6px;">${cells}</div>`,
+        text: choices.map((c) => `${c.letter}. ${stripTags(c.html)}`).join(' '),
+      };
+    };
+
+    const result = [];
+    let i = 0;
+    while (i < blocks.length) {
+      const b = blocks[i];
+      if (b && b.html && /^<p\b/i.test(b.html)) {
+        const firstChoices = splitChoicesFromHtml(b.html);
+        if (firstChoices && firstChoices[0].letter === 'A') {
+          let collected = [...firstChoices];
+          let j = i + 1;
+          while (collected.length < 4 && j < blocks.length) {
+            const nxt = blocks[j];
+            if (!nxt || !nxt.html) break;
+            if (!nxt.text) { j++; continue; }
+            if (!/^<p\b/i.test(nxt.html)) break;
+            const more = splitChoicesFromHtml(nxt.html);
+            if (!more) break;
+            const expectedNext = ['A', 'B', 'C', 'D'][collected.length];
+            if (more[0].letter !== expectedNext) break;
+            collected.push(...more);
+            j++;
+          }
+          if (collected.length === 4 && collected.map((c) => c.letter).join('') === 'ABCD') {
+            result.push(buildAlignedChoiceGrid(collected));
+            i = j;
+            continue;
+          }
+        }
+        const tfMatch = b.html.match(/^<p[^>]*>\s*(?:<span[^>]*>\s*)*([a-d]\))(?:\s*<\/span>)*\s*([\s\S]*?)<\/p>$/i);
+        if (tfMatch) {
+          result.push({
+            html: `<div style="display:grid;grid-template-columns:26px minmax(0,1fr);align-items:baseline;column-gap:4px;margin:4px 0;padding-left:10px;line-height:1.48;"><span style="font-weight:700;color:#0f172a;">${tfMatch[1]}</span><div style="min-width:0;word-break:break-word;">${tfMatch[2]}</div></div>`,
+            text: b.text,
+          });
+          i++;
+          continue;
+        }
+      }
+      result.push(b);
+      i++;
+    }
+    return result;
+  };
+
   // Convert a Word XML paragraph (<w:p>) to crisp styled HTML with KaTeX math & embedded images
-  const renderWordParagraph = (pNode, relsMap, mediaMap) => {
+  const renderWordParagraph = (pNode, relsMap, mediaMap, oleMathMap = {}) => {
     const pPr = xmlFirst(pNode, 'pPr');
     let align = 'left';
     let marginTop = 2, marginBottom = 4;
@@ -15452,6 +15949,20 @@
     };
 
     const renderPict = (pictNode) => {
+      // First check if this <w:object> has a decoded MathType OLE2 formula (100% crisp KaTeX!)
+      const oles = pictNode.getElementsByTagNameNS('*', 'OLEObject');
+      if (oles && oles.length) {
+        const oleRId = xmlAttr(oles[0], 'id') || xmlAttr(oles[0], 'relid');
+        const oleTarget = relsMap[oleRId];
+        const oleLatex = oleTarget ? oleMathMap[oleTarget] : null;
+        if (oleLatex && window.katex) {
+          try {
+            const out = window.katex.renderToString(oleLatex, { throwOnError: true, strict: 'ignore', displayMode: false });
+            hasContent = true;
+            return `<span class="ms-docx-math-inline" style="display:inline;vertical-align:baseline;margin:0 1px;">${out}</span>`;
+          } catch (_) {}
+        }
+      }
       const imgs = pictNode.getElementsByTagNameNS('*', 'imagedata');
       if (!imgs || !imgs.length) return '';
       const rId = xmlAttr(imgs[0], 'id') || xmlAttr(imgs[0], 'relid');
@@ -15555,7 +16066,7 @@
   };
 
   // Convert a Word XML table (<w:tbl>) with borders, shading, colspan, rowspan, math & images
-  const renderWordTable = (tblNode, relsMap, mediaMap) => {
+  const renderWordTable = (tblNode, relsMap, mediaMap, oleMathMap = {}) => {
     const tblPr = xmlFirst(tblNode, 'tblPr');
     let hasBorders = true;
     if (tblPr) {
@@ -15597,11 +16108,11 @@
         let cellHtml = '';
         xmlKids(tc).forEach((child) => {
           if (child.localName === 'p') {
-            const res = renderWordParagraph(child, relsMap, mediaMap);
+            const res = renderWordParagraph(child, relsMap, mediaMap, oleMathMap);
             cellHtml += res.html;
             allText += ' ' + res.text;
           } else if (child.localName === 'tbl') {
-            const sub = renderWordTable(child, relsMap, mediaMap);
+            const sub = renderWordTable(child, relsMap, mediaMap, oleMathMap);
             cellHtml += sub.html;
             allText += ' ' + sub.text;
           }
@@ -15643,24 +16154,43 @@
       });
     }
 
-    // Load embedded images as base64 data URLs & detect any legacy WMF/EMF
+    // Load embedded images as base64 data URLs AND decode MathType OLE2 embeddings (oleObject*.bin)
     const mediaMap = {};
+    const oleMathMap = {};
     let legacyMetafileCount = 0;
+    let decodedOleCount = 0;
     const mediaEntries = [];
+    const oleEntries = [];
     zip.forEach((relPath, entry) => {
+      if (entry.dir) return;
       const lp = relPath.toLowerCase();
       if (lp.startsWith('word/media/')) {
         if (lp.endsWith('.wmf') || lp.endsWith('.emf')) {
           legacyMetafileCount++;
-        } else if (!entry.dir) {
+        } else {
           mediaEntries.push({ relPath, entry });
         }
+      } else if (lp.startsWith('word/embeddings/') && lp.endsWith('.bin')) {
+        oleEntries.push({ relPath, entry });
       }
     });
     for (const item of mediaEntries) {
       try {
         const b64 = await item.entry.async('base64');
         mediaMap[item.relPath] = `data:${guessMime(item.relPath)};base64,${b64}`;
+      } catch (_) {}
+    }
+    for (const item of oleEntries) {
+      try {
+        const u8 = await item.entry.async('uint8array');
+        const eqStream = extractOleEquationNative(u8);
+        if (eqStream) {
+          const latex = sanitizeLatexForKatex(decodeMtefToLatex(eqStream));
+          if (latex) {
+            oleMathMap[item.relPath] = latex;
+            decodedOleCount++;
+          }
+        }
       } catch (_) {}
     }
 
@@ -15672,9 +16202,9 @@
     const blocks = [];
     xmlKids(body).forEach((el) => {
       if (el.localName === 'p') {
-        blocks.push(renderWordParagraph(el, relsMap, mediaMap));
+        blocks.push(renderWordParagraph(el, relsMap, mediaMap, oleMathMap));
       } else if (el.localName === 'tbl') {
-        blocks.push(renderWordTable(el, relsMap, mediaMap));
+        blocks.push(renderWordTable(el, relsMap, mediaMap, oleMathMap));
       }
     });
 
@@ -15760,12 +16290,44 @@
     const newPages = [];
     try {
       const renderChunkToPages = async (groupObj, isSingleQuestion) => {
+        const alignedBlocks = alignAnswerChoicesInBlocks(groupObj.blocks || []);
         const hdrHtml = (groupObj.header && groupObj.header.length)
           ? `<div style="padding-bottom:14px;margin-bottom:18px;border-bottom:1.5px solid #e2e8f0;">${groupObj.header.map((b) => b.html).join('')}</div>`
           : '';
-        const bodyHtml = (groupObj.blocks || []).map((b) => b.html).join('');
-        host.innerHTML = hdrHtml + bodyHtml;
-        // Fix html2canvas KaTeX fraction-bar upward shift bug: convert .mfrac to rock-solid inline-flex column
+        const bodyHtml = alignedBlocks.map((b) => b.html).join('');
+        host.innerHTML = `<style>.katex{font-size:1.06em !important;color:#0f172a !important;}.katex svg{overflow:visible !important;}sub{font-size:0.74em;vertical-align:-0.22em;line-height:0;}sup{font-size:0.74em;vertical-align:0.35em;line-height:0;}</style>` + hdrHtml + bodyHtml;
+
+        // 1) Normalize KaTeX .sqrt (square & n-th roots) so html2canvas NEVER clips or shifts the radical bar
+        host.querySelectorAll('.katex .sqrt').forEach((sq) => {
+          try {
+            const rootSpan = sq.querySelector('.root');
+            const vlist = sq.querySelector('.vlist-t > .vlist-r > .vlist');
+            if (!vlist) return;
+            const innerSpans = Array.from(vlist.children).filter((el) => el.tagName === 'SPAN' && !el.querySelector('.svg-align'));
+            const contentSpan = innerSpans[0];
+            if (!contentSpan) return;
+            const innerContent = contentSpan.querySelector('.mord') || contentSpan.lastElementChild || contentSpan;
+            const wrap = document.createElement('span');
+            wrap.style.cssText = 'display:inline-flex;align-items:baseline;margin:0 1px;white-space:nowrap;';
+            if (rootSpan && rootSpan.textContent.trim()) {
+              const degEl = document.createElement('sup');
+              degEl.style.cssText = 'font-size:0.65em;margin-right:-3px;vertical-align:0.55em;';
+              degEl.innerHTML = rootSpan.innerHTML;
+              wrap.appendChild(degEl);
+            }
+            const sym = document.createElement('span');
+            sym.textContent = '√';
+            sym.style.cssText = 'font-size:1.12em;line-height:1;margin-right:0px;font-family:"Times New Roman",serif;';
+            const rad = document.createElement('span');
+            rad.style.cssText = 'display:inline-block;border-top:1.3px solid #0f172a;padding:1px 3px 0 2px;line-height:1.12;';
+            rad.innerHTML = innerContent.innerHTML;
+            wrap.appendChild(sym);
+            wrap.appendChild(rad);
+            sq.replaceWith(wrap);
+          } catch (_) {}
+        });
+
+        // 2) Normalize KaTeX .mfrac (fractions) into tight, zero-gap inline-flex columns
         host.querySelectorAll('.katex .mfrac').forEach((mf) => {
           try {
             const vlist = mf.querySelector('.vlist-t > .vlist-r > .vlist');
@@ -15779,19 +16341,42 @@
             const denContent = denSpan.lastElementChild || denSpan;
             const numContent = numSpan.lastElementChild || numSpan;
             const box = document.createElement('span');
-            box.style.cssText = 'display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:-0.42em;margin:0 2px;line-height:1.15;text-align:center;';
+            box.style.cssText = 'display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:-0.36em;margin:0 2px;line-height:1.05;text-align:center;font-size:0.92em;';
             const topEl = document.createElement('span');
-            topEl.style.cssText = 'display:block;padding:0 3px 2px 3px;';
+            topEl.style.cssText = 'display:block;padding:0 3px 1px 3px;line-height:1.08;';
             topEl.innerHTML = numContent.innerHTML;
             const lineEl = document.createElement('span');
-            lineEl.style.cssText = 'display:block;width:100%;height:1.3px;background:#0f172a;margin:1px 0;';
+            lineEl.style.cssText = 'display:block;width:100%;height:1.25px;background:#0f172a;margin:1px 0;';
             const botEl = document.createElement('span');
-            botEl.style.cssText = 'display:block;padding:2px 3px 0 3px;';
+            botEl.style.cssText = 'display:block;padding:1px 3px 0 3px;line-height:1.08;';
             botEl.innerHTML = denContent.innerHTML;
             box.appendChild(topEl);
             box.appendChild(lineEl);
             box.appendChild(botEl);
             mf.replaceWith(box);
+          } catch (_) {}
+        });
+
+        // 3) Normalize KaTeX .op-limits (lim_{x->a}) so subscript sits tightly beneath "lim" without clipping
+        host.querySelectorAll('.katex .op-limits').forEach((ol) => {
+          try {
+            const vlist = ol.querySelector('.vlist-t > .vlist-r > .vlist');
+            if (!vlist) return;
+            const spans = Array.from(vlist.children).filter((el) => el.tagName === 'SPAN');
+            if (spans.length < 2) return;
+            const subSpan = spans[0].lastElementChild || spans[0];
+            const opSpan = spans[1].lastElementChild || spans[1];
+            const box = document.createElement('span');
+            box.style.cssText = 'display:inline-flex;flex-direction:column;align-items:center;vertical-align:-0.42em;margin:0 3px 0 1px;line-height:1.0;';
+            const topEl = document.createElement('span');
+            topEl.style.cssText = 'display:block;line-height:1.05;';
+            topEl.innerHTML = opSpan.innerHTML;
+            const botEl = document.createElement('span');
+            botEl.style.cssText = 'display:block;font-size:0.70em;line-height:1.0;margin-top:1px;';
+            botEl.innerHTML = subSpan.innerHTML;
+            box.appendChild(topEl);
+            box.appendChild(botEl);
+            ol.replaceWith(box);
           } catch (_) {}
         });
         // Ensure all embedded images are decoded
@@ -15858,8 +16443,10 @@
       let msg = isSplit
         ? `Đã nạp file Word "${name}" và tách thành ${newPages.length} khung câu hỏi chuẩn KaTeX kèm khoảng trắng!`
         : `Đã nạp ${newPages.length} trang Word "${name}" chuẩn công thức Toán KaTeX, bảng & hình vẽ!`;
-      if (legacyMetafileCount > 0) {
-        msg += ` (Lưu ý: có ${legacyMetafileCount} ảnh công thức MathType .wmf/.emf cũ; lưu sang PDF nếu cần giữ nguyên 100%.)`;
+      if (decodedOleCount > 0) {
+        msg += ` (Đã giải mã ${decodedOleCount} công thức MathType!)`;
+      } else if (legacyMetafileCount > 0) {
+        msg += ` (Lưu ý: có ${legacyMetafileCount} ảnh công thức MathType cũ — nhấn ⌘P → Lưu PDF rồi thả vào app để giữ nguyên 100%.)`;
       }
       finalizeFn(newPages, name, msg);
     } finally {
