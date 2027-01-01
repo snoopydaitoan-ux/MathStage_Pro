@@ -16549,8 +16549,11 @@
         const hdrHtml = (groupObj.header && groupObj.header.length)
           ? formatExamHeaderHtml(groupObj.header)
           : '';
-        const bodyHtml = alignedBlocks.map((b) => b.html).join('');
-        host.style.paddingBottom = '36px';
+        const rawBodyHtml = alignedBlocks.map((b) => b.html).join('');
+        const bodyHtml = isSingleQuestion
+          ? `<div class="ms-q-frame" style="background:#ffffff;border:2px solid #0284c7;border-radius:12px;padding:14px 20px 14px 20px;box-shadow:0 2px 6px rgba(2,132,199,0.08);">${rawBodyHtml}</div>`
+          : rawBodyHtml;
+        host.style.paddingBottom = '26px';
         host.innerHTML = `<style>.katex{font-size:1.06em !important;color:#000000 !important;}.katex svg{overflow:visible !important;}sub{font-size:0.74em;vertical-align:-0.22em;line-height:0;}sup{font-size:0.74em;vertical-align:0.35em;line-height:0;}p:has(.ms-math-tall){line-height:1.72 !important;padding-bottom:10px !important;}</style>` + hdrHtml + bodyHtml;
         // Also add clean bottom breathing room for any paragraph with tall shifted SVGs (for older browsers without :has)
         host.querySelectorAll('p').forEach((pEl) => {
@@ -16661,15 +16664,7 @@
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, out.width, out.height);
           ctx.drawImage(canvas, 0, 0);
-          if (blankH > 0) {
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-            ctx.setLineDash([10, 7]);
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(44, canvas.height + 12);
-            ctx.lineTo(out.width - 44, canvas.height + 12);
-            ctx.stroke();
-          }
+          // Crisp rounded question frame above cleanly separates the question from the writing space below
           const im = new Image();
           im.src = out.toDataURL('image/png');
           await new Promise((r) => { im.onload = r; });
@@ -16701,8 +16696,9 @@
         const hdrHtml = (groupObj.header && groupObj.header.length)
           ? formatExamHeaderHtml(groupObj.header)
           : '';
-        const bodyHtml = alignedBlocks.map((b) => b.html).join('');
-        host.style.paddingBottom = '34px';
+        const rawBodyHtml = alignedBlocks.map((b) => b.html).join('');
+        const bodyHtml = `<div class="ms-q-frame" style="background:#ffffff;border:2px solid #0284c7;border-radius:12px;padding:14px 20px 14px 20px;box-shadow:0 2px 6px rgba(2,132,199,0.08);">${rawBodyHtml}</div>`;
+        host.style.paddingBottom = '18px';
         host.innerHTML = `<style>.katex{font-size:1.06em !important;color:#000000 !important;}.katex svg{overflow:visible !important;}sub{font-size:0.74em;vertical-align:-0.22em;line-height:0;}sup{font-size:0.74em;vertical-align:0.35em;line-height:0;}p:has(.ms-math-tall){line-height:1.72 !important;padding-bottom:10px !important;}</style>` + hdrHtml + bodyHtml;
         host.querySelectorAll('p').forEach((pEl) => {
           const talls = pEl.querySelectorAll('.ms-math-tall');
@@ -16965,20 +16961,21 @@
           }
           curY = padTop + hdrTotalH + hdrGap;
         }
+        const qStartY = curY;
         for (const qb of bands) {
           ctx.drawImage(qb.canvas, 0, qb.srcY, qb.canvas.width, qb.srcH, 0, curY, qb.canvas.width, qb.srcH);
           curY += qb.srcH + bandGap;
         }
-
-        if (blankH > 0) {
-          ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
-          ctx.setLineDash([10, 7]);
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(44, contentH + 14);
-          ctx.lineTo(pw - 44, contentH + 14);
-          ctx.stroke();
-        }
+        // Draw crisp rounded academic frame around the cropped PDF question block
+        const fx = 34, fy = Math.max(8, qStartY - 14), fw = pw - 68, fh = Math.max(40, (curY - bandGap) - qStartY + 28);
+        ctx.save();
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(fx, fy, fw, fh, 18);
+        else ctx.rect(fx, fy, fw, fh);
+        ctx.stroke();
+        ctx.restore();
 
         const img = new Image();
         img.src = c.toDataURL('image/png');
