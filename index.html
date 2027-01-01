@@ -16244,8 +16244,10 @@
     if (!hasContent && !innerHtml.trim()) {
       return { html: '<div style="height:6px;"></div>', text: '' };
     }
-    // Preserve exact Word <w:tabs> tab-stop positions (e.g., 2-column exam headers, SBD / Mã đề lines)
-    if (pPr && innerHtml.includes('data-ms-tab="1"')) {
+    // Preserve exact Word <w:tabs> tab-stop positions ONLY for non-MCQ lines (e.g., exam headers, SBD / Mã đề).
+    // MCQ answer lines (A. ... B. ... C. ... D. ...) MUST stay as <p> so alignAnswerChoicesInBlocks aligns them into a crisp equal grid!
+    const isMcqChoiceLine = /^\s*[A-D]\s*\./.test(plainText.trim());
+    if (pPr && !isMcqChoiceLine && innerHtml.includes('data-ms-tab="1"')) {
       const tabsEl = xmlFirst(pPr, 'tabs');
       const tabDefs = tabsEl
         ? xmlKids(tabsEl, 'tab')
