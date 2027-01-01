@@ -1113,6 +1113,79 @@
       font-size: 13px !important;
       font-weight: 500 !important;
     }
+
+    /* ==================== ZERO-CLIPPING SINGLE-ROW RESPONSIVE FIT (BAR 1 & BAR 2) ==================== */
+    header {
+      overflow: visible !important;
+    }
+    header .tab-btn {
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
+    #btn-open-soundboard {
+      background: #f5f3ff !important;
+      border-color: #c4b5fd !important;
+      color: #6d28d9 !important;
+    }
+    #btn-toggle-autoshape.active {
+      background: linear-gradient(135deg, #6366f1, #7c3aed) !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(99, 102, 241, 0.35) !important;
+    }
+    #board-toolbar {
+      padding: 4px 6px !important;
+      overflow: visible !important;
+    }
+    #board-toolbar > div {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 4px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow: visible !important;
+    }
+    #board-toolbar > div > div {
+      gap: 2px !important;
+      padding: 2.5px 4px !important;
+      flex-shrink: 1 !important;
+      min-width: 0 !important;
+    }
+    @media (max-width: 1480px) {
+      #board-toolbar > div { gap: 3px !important; }
+      #board-toolbar > div > div { gap: 1.5px !important; padding: 2px 3px !important; }
+      #board-toolbar .tool-btn { min-width: 25px !important; min-height: 27px !important; padding: 2px 2.5px !important; }
+      #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { width: 15.5px !important; height: 15.5px !important; }
+      #board-toolbar .color-dot { width: 15.5px !important; height: 15.5px !important; }
+      #board-toolbar .size-preset { width: 19px !important; height: 19px !important; }
+      #board-toolbar input[type="range"] { width: 38px !important; }
+      #board-size-label { width: 16px !important; font-size: 10.5px !important; }
+      header .tab-btn { padding-left: 7px !important; padding-right: 7px !important; font-size: 11.5px !important; }
+    }
+    @media (max-width: 1320px) {
+      #board-toolbar { padding: 3px 4px !important; }
+      #board-toolbar > div { gap: 2.5px !important; }
+      #board-toolbar > div > div { gap: 1px !important; padding: 2px 2.5px !important; border-radius: 10px !important; }
+      #board-toolbar .tool-btn { min-width: 22px !important; min-height: 25px !important; padding: 1.5px 2px !important; border-radius: 7px !important; }
+      #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { width: 14.5px !important; height: 14.5px !important; }
+      #board-toolbar .color-dot { width: 14px !important; height: 14px !important; }
+      #board-toolbar .size-preset { width: 17px !important; height: 17px !important; }
+      #board-toolbar input[type="range"] { width: 30px !important; }
+      #btn-vertex-label { padding-left: 3px !important; padding-right: 3px !important; }
+      #btn-vertex-menu { padding-left: 2px !important; padding-right: 2px !important; }
+      header { padding-left: 6px !important; padding-right: 6px !important; gap: 4px !important; }
+      header .tab-btn { padding: 4px 6px !important; font-size: 11px !important; gap: 3px !important; }
+      #header-board-tools { gap: 3px !important; }
+      #header-board-tools .tool-btn { min-width: 25px !important; min-height: 26px !important; padding: 2px 4px !important; }
+    }
+    @media (max-width: 1180px) {
+      #board-toolbar .tool-btn { min-width: 20px !important; min-height: 24px !important; padding: 1px 1.5px !important; }
+      #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { width: 13.5px !important; height: 13.5px !important; }
+      #board-toolbar .color-dot { width: 12.5px !important; height: 12.5px !important; }
+      #board-toolbar input[type="range"] { width: 22px !important; }
+      #board-toolbar #btn-save-color-slot, #board-toolbar #btn-reset-palette { width: 18px !important; height: 18px !important; }
+    }
 </style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden">
@@ -1344,7 +1417,7 @@
             <button class="tool-btn board-tool" data-tool="rect" title="Hình chữ nhật"><i data-lucide="square" class="w-[18px] h-[18px]"></i></button>
             <button class="tool-btn board-tool" data-tool="circle" title="Đường tròn"><i data-lucide="circle" class="w-[18px] h-[18px]"></i></button>
             <div class="relative">
-              <button id="btn-more-shapes" type="button" class="tool-btn text-amber-300" title="Thêm 63 hình vẽ 2D & 3D (Tam giác, Elip, Parabol, Chóp, Lăng trụ, Nón, Trụ, Cầu...)">
+              <button id="btn-more-shapes" type="button" class="tool-btn text-amber-300" title="Thư viện 70 hình vẽ Toán 2D & 3D (Parabol, Lôgarit, Đường tròn lượng giác, Góc nhị diện, Chóp, Lăng trụ, Nón, Trụ, Cầu...)">
                 <i data-lucide="shapes" class="w-[18px] h-[18px]"></i>
               </button>
               <div id="more-shapes-menu" class="hidden absolute left-0 top-11 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2.5 shadow-2xl z-50 w-[356px] max-h-[72vh] overflow-y-auto custom-scroll space-y-2">
@@ -1417,7 +1490,7 @@
               </div>
 
               <!-- Group 2: 7 Math Curves, Axes & Notation -->
-              <div class="text-[10px] font-bold uppercase tracking-wider text-violet-300/90 px-1 pt-1.5 border-t border-slate-800">Đồ thị, Trục số & Ký hiệu (7)</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-violet-300/90 px-1 pt-1.5 border-t border-slate-800">Đồ thị, Trục số & Ký hiệu (14)</div>
               <div class="grid grid-cols-7 gap-1.5">
                 <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-violet-300" data-tool="quartic-w" title="Đồ thị hàm bậc 4 trùng phương (chữ W)">
                   <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 4C5 21 8 21 12 10C16 21 19 21 21 4"/></svg>
@@ -1439,6 +1512,27 @@
                 </button>
                 <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-violet-300" data-tool="curly-brace" title="Dấu ngoặc nhọn { (Hệ phương trình / Chú thích)">
                   <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 3c-3 0-4 1.5-4 4v3c0 1.2-1 2-3 2 2 0 3 .8 3 2v3c0 2.5 1 4 4 4"/></svg>
+                </button>
+                <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-cyan-300" data-tool="parabola-down" title="Parabol bề lõm hướng xuống (a < 0)">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19Q12 -3 20 19"/></svg>
+                </button>
+                <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-violet-300" data-tool="log-curve" title="Đồ thị hàm Lôgarit y = log_a(x)">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 16h18M7 21V3" opacity="0.5"/><path d="M8.2 21C8.6 13 11 9.5 20 6"/></svg>
+                </button>
+                <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-rose-300" data-tool="unit-circle-trig" title="Đường tròn lượng giác (trục cos, sin & góc α)">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><path d="M2 12h20M12 22V2" opacity="0.65"/><path d="M12 12l5.6-5.6"/></svg>
+                </button>
+                <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-emerald-300" data-tool="tangent-circle" title="Đường tròn & tiếp tuyến vuông góc bán kính">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="12" r="6.5"/><line x1="16.5" y1="3" x2="16.5" y2="21"/><line x1="10" y1="12" x2="16.5" y2="12" stroke-dasharray="2 2"/><path d="M14 12v-2.5h2.5"/></svg>
+                </button>
+                <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-sky-300" data-tool="cyclic-quad" title="Tứ giác nội tiếp đường tròn">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><polygon points="8,4.6 18.5,6.8 19.2,16.5 6.2,18"/></svg>
+                </button>
+                <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-amber-300" data-tool="vector-sum" title="Quy tắc hình bình hành cộng 2 vectơ">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18L10 6M4 18h13M4 18L20 6"/><path d="M10 6h10l-3 12" stroke-dasharray="2.2 2.2"/></svg>
+                </button>
+                <button type="button" class="shape-pick-btn p-1.5 rounded-xl bg-slate-800/80 hover:bg-violet-500/25 border border-slate-700 flex items-center justify-center text-teal-300" data-tool="dihedral-angle" title="Góc nhị diện [P, d, Q] (Toán 11)">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="4,17 16,17 20,12 8,12"/><polygon points="4,17 8,12 11,4 7,9"/><path d="M10 14.5a3.5 3.5 0 0 0-1.6-2.8"/></svg>
                 </button>
               </div>
 
@@ -1590,25 +1684,110 @@
               <button id="btn-math-stamps" type="button" class="tool-btn text-sky-300" title="Chèn nhanh hình Toán học (Oxy, Oxyz, Chóp, Lăng trụ, Lượng giác, BBT)">
                 <i data-lucide="axis-3d" class="w-[18px] h-[18px]"></i>
               </button>
-              <div id="math-stamps-menu" class="hidden absolute left-0 top-11 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2 shadow-2xl grid grid-cols-3 gap-1.5 z-50 w-44">
-              <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex items-center justify-center text-sky-300" data-stamp="oxy" title="Hệ trục Oxy">
-                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 14h22M14 25V3M22 11l3 3-3 3M11 6l3-3 3 3"/></svg>
-              </button>
-              <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex items-center justify-center text-teal-300" data-stamp="oxyz" title="Hệ trục Oxyz">
-                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V3M12 16h13M12 16L4 24M9 6l3-3 3 3M22 13l3 3-3 3"/></svg>
-              </button>
-              <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex items-center justify-center text-amber-300" data-stamp="pyramid" title="Hình chóp S.ABCD">
-                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3L4 22h16l4-7L14 3zm0 0l6 19"/><path d="M14 3L8 15m-4 7l4-7h16" stroke-dasharray="2.5 2.5"/></svg>
-              </button>
-              <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex items-center justify-center text-emerald-300" data-stamp="prism" title="Lăng trụ tam giác">
-                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 8l8-4 8 4-8 4-8-4zm0 0v12l8 4 8-4V8M14 12v12"/></svg>
-              </button>
-              <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex items-center justify-center text-rose-300" data-stamp="unitcircle" title="Đường tròn lượng giác">
-                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14" cy="14" r="9"/><path d="M2 14h24M14 2v24"/></svg>
-              </button>
-              <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex items-center justify-center text-indigo-300" data-stamp="bbt" title="Khung Bảng biến thiên">
-                <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="22" height="18" rx="1.5"/><path d="M9 5v18M3 11h22M3 16h22"/></svg>
-              </button>
+              <div id="math-stamps-menu" class="hidden absolute left-0 top-11 bg-slate-900/98 backdrop-blur-xl border border-slate-700 rounded-2xl p-2.5 shadow-2xl z-50 w-[308px] max-h-[72vh] overflow-y-auto custom-scroll space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300 px-1">Hình không gian 3D có sẵn đỉnh (12)</div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-amber-300" data-stamp="pyramid" title="Hình chóp tứ giác S.ABCD">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3L4 22h16l4-7L14 3zm0 0l6 19"/><path d="M14 3L8 15m-4 7l4-7h16" stroke-dasharray="2.5 2.5"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">S.ABCD</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-rose-300" data-stamp="pyramid_sa" title="Hình chóp S.ABCD có SA ⊥ (ABCD)">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3L4 22h16l4-7L8 3zm0 0l12 19"/><path d="M8 3v12m-4 7l4-7h16" stroke-dasharray="2.5 2.5"/><path d="M8 12.2h3V15"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">SA⊥đáy</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-amber-300" data-stamp="pyramid_reg" title="Hình chóp đều S.ABCD (kèm tâm O & SO ⊥ đáy)">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 3L4 22h16l4-7L14 3zm0 0l6 19"/><path d="M14 3v15.5M4 22l20-7M8 15l12 7M8 15h16M4 22l4-7" stroke-dasharray="2 2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Chóp đều</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-orange-300" data-stamp="tetra" title="Tứ diện / Chóp tam giác S.ABC">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 3L4 20l9 5 11-7L14 3zm0 0l-1 22"/><path d="M4 20l20-2" stroke-dasharray="2.5 2.5"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">S.ABC</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-rose-300" data-stamp="tetra_sa" title="Chóp tam giác S.ABC có SA ⊥ (ABC)">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3v17l8 5 10-7L6 3zm0 0l8 22"/><path d="M6 20l18-2" stroke-dasharray="2.5 2.5"/><path d="M6 17h3v3"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">SA⊥ABC</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-emerald-300" data-stamp="prism" title="Lăng trụ đứng tam giác ABC.A'B'C'">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="6,7 22,7 13,12"/><path d="M6 7v13l7 5 9-5V7M13 12v13"/><path d="M6 20h16" stroke-dasharray="2.2 2.2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Lăng trụ</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-emerald-300" data-stamp="prism_oblique" title="Lăng trụ xiên tam giác ABC.A'B'C'">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="9,5 24,5 16,10"/><path d="M9 5L4 20l7 5 8-5 5-15M16 10l-5 15"/><path d="M4 20h15" stroke-dasharray="2.2 2.2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">LT xiên</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-sky-300" data-stamp="cube" title="Hình lập phương / Hình hộp ABCD.A'B'C'D'">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="9" width="13" height="13"/><path d="M4 9l6-5h13v13l-6 5M17 9l6-5"/><path d="M10 4v13l-6 5M10 17h13" stroke-dasharray="2.2 2.2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Hình hộp</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-amber-300" data-stamp="frustum" title="Hình chóp cụt tứ giác ABCD.A'B'C'D'">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="10,5 19,5 17,9 8,9"/><path d="M8 9L4 22h16l4-7-5-10M17 9l3 13"/><path d="M10 5l-2 10-4 7m4-7h16" stroke-dasharray="2 2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Chóp cụt</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-cyan-300" data-stamp="cylinder" title="Hình trụ đứng (tâm O, O', bán kính R, đường cao h)">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="14" cy="7" rx="8" ry="3"/><path d="M6 7v14c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M6 21c0-1.7 3.6-3 8-3s8 1.3 8 3M14 7v14" stroke-dasharray="2.2 2.2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Hình trụ</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-cyan-300" data-stamp="cone" title="Hình nón đỉnh S, tâm O, bán kính R, đường sinh l">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 4L6 21c0 1.7 3.6 3 8 3s8-1.3 8-3L14 4z"/><path d="M6 21c0-1.7 3.6-3 8-3s8 1.3 8 3M14 4v17h8" stroke-dasharray="2.2 2.2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Hình nón</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-cyan-300" data-stamp="sphere" title="Mặt cầu tâm O, bán kính R">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14" cy="14" r="9.5"/><path d="M4.5 14c0 2.5 4.2 4 9.5 4s9.5-1.5 9.5-4"/><path d="M4.5 14c0-2.5 4.2-4 9.5-4s9.5 1.5 9.5 4" stroke-dasharray="2.2 2.2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Mặt cầu</span>
+                </button>
+              </div>
+
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300 px-1 pt-1.5 border-t border-slate-800">Hệ trục, Hình phẳng & Bảng chuẩn (12)</div>
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-sky-300" data-stamp="oxy" title="Hệ trục tọa độ Oxy có vạch chia">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 14h22M14 25V3M22 11l3 3-3 3M11 6l3-3 3 3"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Oxy</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-teal-300" data-stamp="oxyz" title="Hệ trục tọa độ không gian Oxyz">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V3M12 16h13M12 16L4 24M9 6l3-3 3 3M22 13l3 3-3 3"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Oxyz</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-teal-300" data-stamp="oxyz_point" title="Hệ trục Oxyz kèm điểm M(x;y;z) & hình hộp tọa độ">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M11 17V3M11 17h14M11 17L4 24"/><path d="M19 17l-4 4H8V10h11v7z" stroke-dasharray="2 2"/><circle cx="19" cy="10" r="1.8" fill="currentColor"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Oxyz+M</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-rose-300" data-stamp="unitcircle" title="Đường tròn lượng giác (trục cos, sin)">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="14" cy="14" r="9"/><path d="M2 14h24M14 2v24"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Lượng giác</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-indigo-300" data-stamp="bbt" title="Khung Bảng biến thiên x | y' | y">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="22" height="18" rx="1.5"/><path d="M9 5v18M3 11h22M3 16h22"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">BBT</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-indigo-300" data-stamp="freq_table" title="Khung Bảng tần số ghép nhóm (Thống kê 11–12)">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="6" width="22" height="16" rx="1.5"/><path d="M3 12h22M9 6v16M15 6v16M20 6v16"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Tần số</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-violet-300" data-stamp="numline" title="Trục số xét dấu (-∞ ... +∞)">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 14h22m-4-3.5L25 14l-4 3.5M9 11v6M15 11v6M20 11v6"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Trục số</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-emerald-300" data-stamp="two_planes" title="Hai mặt phẳng (P), (Q) cắt nhau theo giao tuyến d">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="3,15 17,15 24,22 10,22"/><polygon points="10,22 17,15 17,5 10,12"/><line x1="10" y1="22" x2="17" y2="15" stroke-width="2.2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">(P)∩(Q)</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-emerald-300" data-stamp="dihedral" title="Góc nhị diện [P, d, Q] kèm góc phẳng φ">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="4,20 18,20 23,14 9,14"/><polygon points="4,20 9,14 13,4 8,10"/><path d="M12 17a4 4 0 0 0-2-3.2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Nhị diện</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-sky-300" data-stamp="tri_abc" title="Tam giác ABC kèm đường cao AH ⊥ BC">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="13,4 4,22 24,22"/><line x1="13" y1="4" x2="13" y2="22" stroke-dasharray="2.5 2"/><path d="M13 19h3v3"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">△ABC+AH</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-sky-300" data-stamp="tri_right" title="Tam giác vuông ABC tại A kèm đường cao AH">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><polygon points="5,5 5,22 23,22"/><path d="M5 19h3v3"/><line x1="5" y1="22" x2="13.2" y2="12.8" stroke-dasharray="2.2 2"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">△ vuông</span>
+                </button>
+                <button type="button" class="stamp-icon-btn p-2 rounded-xl bg-slate-800/80 hover:bg-sky-500/25 border border-slate-700 flex flex-col items-center justify-center gap-0.5 text-rose-300" data-stamp="circle_tangent" title="Đường tròn (O; R) & tiếp tuyến d vuông góc OA">
+                  <svg class="w-7 h-7" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="14" r="7.5"/><line x1="19.5" y1="3" x2="19.5" y2="25"/><line x1="12" y1="14" x2="19.5" y2="14" stroke-dasharray="2.2 2"/><path d="M16.5 14v-3h3"/></svg>
+                  <span class="text-[9.5px] font-bold leading-none">Tiếp tuyến</span>
+                </button>
+              </div>
             </div>
             </div>
           </div>
@@ -4271,6 +4450,107 @@
       ctx.beginPath(); ctx.moveTo(...L1); ctx.lineTo(...L2); ctx.stroke(); ctx.restore();
       ctx.fillStyle = s.color; ctx.font = 'italic 600 12px Inter, sans-serif';
       ctx.fillText('(P)', x + w * 0.78, y + h - 8); ctx.fillText('(Q)', x + w * 0.2, y + 20); ctx.fillText('d', (L1[0] + L2[0]) / 2 + 8, (L1[1] + L2[1]) / 2 + 4);
+    } else if (s.tool === 'parabola-down') {
+      const x = Math.min(s.x1, s.x2), y = Math.min(s.y1, s.y2);
+      const w = Math.abs(s.x2 - s.x1), h = Math.abs(s.y2 - s.y1);
+      ctx.beginPath();
+      ctx.moveTo(x, y + h);
+      ctx.quadraticCurveTo(x + w / 2, y - h, x + w, y + h);
+      ctx.stroke();
+    } else if (s.tool === 'log-curve') {
+      const x = Math.min(s.x1, s.x2), y = Math.min(s.y1, s.y2);
+      const w = Math.abs(s.x2 - s.x1), h = Math.abs(s.y2 - s.y1);
+      const ox = x + w * 0.22, oy = y + h * 0.7;
+      ctx.save(); ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(1.2, s.size * 0.7);
+      ctx.beginPath(); ctx.moveTo(x, oy); ctx.lineTo(x + w, oy); ctx.moveTo(ox, y + h); ctx.lineTo(ox, y); ctx.stroke();
+      ctx.restore();
+      ctx.beginPath();
+      const steps = 48;
+      for (let i = 0; i <= steps; i++) {
+        const t = 0.06 + (i / steps) * 3.8;
+        const px = ox + (t / 3.9) * (w * 0.76);
+        const py = oy - Math.log(t) * (h * 0.24);
+        if (py < y || py > y + h) continue;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    } else if (s.tool === 'unit-circle-trig') {
+      const x = Math.min(s.x1, s.x2), y = Math.min(s.y1, s.y2);
+      const w = Math.abs(s.x2 - s.x1), h = Math.abs(s.y2 - s.y1);
+      const cx = x + w / 2, cy = y + h / 2, r = Math.max(12, Math.min(w, h) * 0.4);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - r * 1.25, cy); ctx.lineTo(cx + r * 1.28, cy);
+      ctx.moveTo(cx, cy + r * 1.25); ctx.lineTo(cx, cy - r * 1.28);
+      ctx.stroke();
+      const ang = -Math.PI / 4;
+      const mx = cx + r * Math.cos(ang), my = cy + r * Math.sin(ang);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mx, my); ctx.stroke();
+      ctx.save(); ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx, cy); ctx.moveTo(mx, my); ctx.lineTo(cx, my); ctx.stroke();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(cx, cy, Math.max(10, r * 0.26), ang, 0); ctx.stroke();
+      ctx.fillStyle = s.color; ctx.font = 'italic 600 12px Inter, sans-serif';
+      ctx.fillText('cos', cx + r * 1.05, cy + 14); ctx.fillText('sin', cx + 6, cy - r * 1.12); ctx.fillText('O', cx - 14, cy + 14);
+    } else if (s.tool === 'tangent-circle') {
+      const x = Math.min(s.x1, s.x2), y = Math.min(s.y1, s.y2);
+      const w = Math.abs(s.x2 - s.x1), h = Math.abs(s.y2 - s.y1);
+      const r = Math.max(14, Math.min(w * 0.34, h * 0.42));
+      const cx = x + w * 0.42, cy = y + h * 0.5, tx = cx + r;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx, y + h * 0.06); ctx.lineTo(tx, y + h * 0.94); ctx.stroke();
+      ctx.save(); ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, cy); ctx.stroke();
+      ctx.restore();
+      const sq = Math.max(8, r * 0.2);
+      ctx.beginPath(); ctx.moveTo(tx - sq, cy); ctx.lineTo(tx - sq, cy - sq); ctx.lineTo(tx, cy - sq); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, 2.8, 0, Math.PI * 2); ctx.fillStyle = s.color; ctx.fill();
+    } else if (s.tool === 'cyclic-quad') {
+      const x = Math.min(s.x1, s.x2), y = Math.min(s.y1, s.y2);
+      const w = Math.abs(s.x2 - s.x1), h = Math.abs(s.y2 - s.y1);
+      const cx = x + w / 2, cy = y + h / 2, r = Math.max(14, Math.min(w, h) * 0.46);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      const angs = [-2.25, -0.55, 0.65, 2.35];
+      ctx.beginPath();
+      angs.forEach((a, i) => {
+        const px = cx + r * Math.cos(a), py = cy + r * Math.sin(a);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      });
+      ctx.closePath(); ctx.stroke();
+    } else if (s.tool === 'vector-sum') {
+      const x = Math.min(s.x1, s.x2), y = Math.min(s.y1, s.y2);
+      const w = Math.abs(s.x2 - s.x1), h = Math.abs(s.y2 - s.y1);
+      const O = [x + w * 0.08, y + h * 0.9], A = [x + w * 0.34, y + h * 0.14], B = [x + w * 0.72, y + h * 0.9];
+      const C = [A[0] + (B[0] - O[0]), A[1] + (B[1] - O[1])];
+      const drawVec = (p1, p2) => {
+        ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.stroke();
+        const a = Math.atan2(p2[1] - p1[1], p2[0] - p1[0]), al = 11;
+        ctx.beginPath();
+        ctx.moveTo(p2[0] - al * Math.cos(a - 0.42), p2[1] - al * Math.sin(a - 0.42));
+        ctx.lineTo(p2[0], p2[1]);
+        ctx.lineTo(p2[0] - al * Math.cos(a + 0.42), p2[1] - al * Math.sin(a + 0.42));
+        ctx.stroke();
+      };
+      drawVec(O, A); drawVec(O, B); drawVec(O, C);
+      ctx.save(); ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...C); ctx.lineTo(...B); ctx.stroke();
+      ctx.restore();
+    } else if (s.tool === 'dihedral-angle') {
+      const x = Math.min(s.x1, s.x2), y = Math.min(s.y1, s.y2);
+      const w = Math.abs(s.x2 - s.x1), h = Math.abs(s.y2 - s.y1);
+      const D1 = [x + w * 0.14, y + h * 0.88], D2 = [x + w * 0.42, y + h * 0.56];
+      ctx.beginPath();
+      ctx.moveTo(...D1); ctx.lineTo(x + w * 0.82, y + h * 0.88); ctx.lineTo(x + w * 0.96, y + h * 0.56); ctx.lineTo(...D2); ctx.closePath();
+      ctx.moveTo(...D1); ctx.lineTo(x + w * 0.34, y + h * 0.12); ctx.lineTo(x + w * 0.62, y + h * 0.04); ctx.lineTo(...D2);
+      ctx.stroke();
+      const M = [(D1[0] + D2[0]) / 2, (D1[1] + D2[1]) / 2];
+      const P1 = [M[0] + w * 0.34, M[1]], P2 = [M[0] + w * 0.11, M[1] - h * 0.42];
+      ctx.save(); ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(...M); ctx.lineTo(...P1); ctx.moveTo(...M); ctx.lineTo(...P2); ctx.stroke();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(M[0], M[1], Math.max(12, Math.min(w, h) * 0.16), -1.32, 0); ctx.stroke();
+      ctx.fillStyle = s.color; ctx.font = 'italic 600 12px Inter, sans-serif';
+      ctx.fillText('φ', M[0] + 18, M[1] - 10);
     } else if (s.tool === 'text') {
       ctx.fillStyle = s.color;
       const fs = s.fontSize || Math.max(15, s.size * 5);
@@ -4443,6 +4723,167 @@
       ctx.fillText('y', x0 + 24, y0 + 112);
       ctx.fillText('-∞', x0 + 72, y0 + 23);
       ctx.fillText('+∞', x0 + w - 34, y0 + 23);
+    } else if (type === 'pyramid_sa') {
+      const A = [cx - 88, cy + 28], B = [cx - 125, cy + 88], C = [cx + 80, cy + 88], D = [cx + 115, cy + 28];
+      const S = [A[0], A[1] - 150];
+      seg(...A, ...D, true); seg(...A, ...B, true); seg(...S, ...A, true);
+      seg(...B, ...C); seg(...C, ...D); seg(...S, ...B); seg(...S, ...C); seg(...S, ...D);
+      // Right-angle mark at A
+      seg(A[0], A[1] - 14, A[0] + 14, A[1] - 14); seg(A[0] + 14, A[1] - 14, A[0] + 14, A[1]);
+      [['S', S, -6, -10], ['A', A, -18, 4], ['B', B, -16, 14], ['C', C, 6, 14], ['D', D, 8, 4]].forEach(([l, p, dx, dy]) => ctx.fillText(l, p[0] + dx, p[1] + dy));
+    } else if (type === 'pyramid_reg') {
+      const A = [cx - 95, cy + 22], B = [cx - 130, cy + 88], C = [cx + 75, cy + 88], D = [cx + 110, cy + 22];
+      const O = [(A[0] + C[0]) / 2, (A[1] + C[1]) / 2];
+      const S = [O[0], O[1] - 175];
+      seg(...A, ...D, true); seg(...A, ...B, true); seg(...S, ...A, true);
+      seg(...A, ...C, true); seg(...B, ...D, true); seg(...S, ...O, true);
+      seg(...B, ...C); seg(...C, ...D); seg(...S, ...B); seg(...S, ...C); seg(...S, ...D);
+      seg(O[0], O[1] - 12, O[0] + 12, O[1] - 12); seg(O[0] + 12, O[1] - 12, O[0] + 12, O[1]);
+      [['S', S, -5, -10], ['A', A, -18, 4], ['B', B, -16, 14], ['C', C, 6, 14], ['D', D, 8, 4], ['O', O, 6, 16]].forEach(([l, p, dx, dy]) => ctx.fillText(l, p[0] + dx, p[1] + dy));
+    } else if (type === 'tetra') {
+      const S = [cx - 18, cy - 120], A = [cx - 115, cy + 55], B = [cx - 12, cy + 102], C = [cx + 115, cy + 40];
+      seg(...A, ...C, true);
+      seg(...A, ...B); seg(...B, ...C); seg(...S, ...A); seg(...S, ...B); seg(...S, ...C);
+      [['S', S, -5, -10], ['A', A, -18, 6], ['B', B, -5, 18], ['C', C, 8, 6]].forEach(([l, p, dx, dy]) => ctx.fillText(l, p[0] + dx, p[1] + dy));
+    } else if (type === 'tetra_sa') {
+      const A = [cx - 105, cy + 52], B = [cx - 10, cy + 102], C = [cx + 110, cy + 36];
+      const S = [A[0], A[1] - 165];
+      seg(...A, ...C, true);
+      seg(...A, ...B); seg(...B, ...C); seg(...S, ...A); seg(...S, ...B); seg(...S, ...C);
+      seg(A[0], A[1] - 14, A[0] + 14, A[1] - 14); seg(A[0] + 14, A[1] - 14, A[0] + 14, A[1]);
+      [['S', S, -6, -10], ['A', A, -18, 6], ['B', B, -5, 18], ['C', C, 8, 6]].forEach(([l, p, dx, dy]) => ctx.fillText(l, p[0] + dx, p[1] + dy));
+    } else if (type === 'prism_oblique') {
+      const A = [cx - 110, cy + 78], B = [cx - 5, cy + 108], C = [cx + 75, cy + 68];
+      const dx = 42, dy = -148;
+      const A1 = [A[0] + dx, A[1] + dy], B1 = [B[0] + dx, B[1] + dy], C1 = [C[0] + dx, C[1] + dy];
+      seg(...A, ...C, true); seg(...A, ...B); seg(...B, ...C);
+      seg(...A1, ...B1); seg(...B1, ...C1); seg(...C1, ...A1);
+      seg(...A, ...A1); seg(...B, ...B1); seg(...C, ...C1);
+      ctx.fillText('A', A[0] - 16, A[1] + 8); ctx.fillText('B', B[0] - 4, B[1] + 18); ctx.fillText('C', C[0] + 6, C[1] + 8);
+      ctx.fillText("A'", A1[0] - 20, A1[1] - 6); ctx.fillText("B'", B1[0] - 4, B1[1] - 8); ctx.fillText("C'", C1[0] + 6, C1[1] - 6);
+    } else if (type === 'cube') {
+      const w = 135, h = 125, ox = 52, oy = -42;
+      const B = [cx - 95, cy + 88], C = [B[0] + w, B[1]], A = [B[0] + ox, B[1] + oy], D = [C[0] + ox, C[1] + oy];
+      const B1 = [B[0], B[1] - h], C1 = [C[0], C[1] - h], A1 = [A[0], A[1] - h], D1 = [D[0], D[1] - h];
+      seg(...A, ...B, true); seg(...A, ...D, true); seg(...A, ...A1, true);
+      seg(...B, ...C); seg(...C, ...D); seg(...B, ...B1); seg(...C, ...C1); seg(...D, ...D1);
+      seg(...A1, ...B1); seg(...B1, ...C1); seg(...C1, ...D1); seg(...D1, ...A1);
+      [['A', A, -16, 4], ['B', B, -16, 14], ['C', C, 6, 14], ['D', D, 8, 4],
+       ["A'", A1, -18, -6], ["B'", B1, -20, -4], ["C'", C1, 6, -4], ["D'", D1, 8, -6]
+      ].forEach(([l, p, dx, dy]) => ctx.fillText(l, p[0] + dx, p[1] + dy));
+    } else if (type === 'frustum') {
+      const A = [cx - 95, cy + 28], B = [cx - 130, cy + 92], C = [cx + 75, cy + 92], D = [cx + 110, cy + 28];
+      const A1 = [cx - 55, cy - 82], B1 = [cx - 75, cy - 44], C1 = [cx + 45, cy - 44], D1 = [cx + 65, cy - 82];
+      seg(...A, ...B, true); seg(...A, ...D, true); seg(...A, ...A1, true);
+      seg(...B, ...C); seg(...C, ...D); seg(...B, ...B1); seg(...C, ...C1); seg(...D, ...D1);
+      seg(...A1, ...B1); seg(...B1, ...C1); seg(...C1, ...D1); seg(...D1, ...A1);
+      [['A', A, -16, 4], ['B', B, -16, 14], ['C', C, 6, 14], ['D', D, 8, 4],
+       ["A'", A1, -18, -6], ["B'", B1, -20, -2], ["C'", C1, 6, -2], ["D'", D1, 8, -6]
+      ].forEach(([l, p, dx, dy]) => ctx.fillText(l, p[0] + dx, p[1] + dy));
+    } else if (type === 'cylinder') {
+      const rx = 86, ry = 26, topY = cy - 78, botY = cy + 78;
+      ctx.beginPath(); ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+      seg(cx - rx, topY, cx - rx, botY); seg(cx + rx, topY, cx + rx, botY);
+      ctx.beginPath(); ctx.ellipse(cx, botY, rx, ry, 0, 0, Math.PI); ctx.stroke();
+      ctx.save(); ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.ellipse(cx, botY, rx, ry, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      seg(cx, topY, cx, botY, true); seg(cx, botY, cx + rx, botY, true);
+      ctx.fillText("O'", cx - 18, topY + 4); ctx.fillText('O', cx - 16, botY + 14);
+      ctx.fillText('h', cx - 14, cy + 4); ctx.fillText('R', cx + rx * 0.45, botY - 6);
+    } else if (type === 'cone') {
+      const rx = 92, ry = 28, S = [cx, cy - 108], botY = cy + 78;
+      seg(S[0], S[1], cx - rx, botY); seg(S[0], S[1], cx + rx, botY);
+      ctx.beginPath(); ctx.ellipse(cx, botY, rx, ry, 0, 0, Math.PI); ctx.stroke();
+      ctx.save(); ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.ellipse(cx, botY, rx, ry, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      seg(S[0], S[1], cx, botY, true); seg(cx, botY, cx + rx, botY, true);
+      seg(cx, botY - 12, cx + 12, botY - 12); seg(cx + 12, botY - 12, cx + 12, botY);
+      ctx.fillText('S', S[0] - 5, S[1] - 10); ctx.fillText('O', cx - 16, botY + 14);
+      ctx.fillText('h', cx - 14, cy - 4); ctx.fillText('R', cx + rx * 0.48, botY - 6); ctx.fillText('l', cx + rx * 0.56, cy - 22);
+    } else if (type === 'sphere') {
+      const r = 100;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.32, 0, 0, Math.PI); ctx.stroke();
+      ctx.save(); ctx.setLineDash([6, 5]);
+      ctx.beginPath(); ctx.ellipse(cx, cy, r, r * 0.32, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      seg(cx, cy, cx + r * 0.72, cy - r * 0.68, true);
+      ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText('O', cx - 16, cy + 6); ctx.fillText('R', cx + r * 0.34, cy - r * 0.38);
+    } else if (type === 'oxyz_point') {
+      const O = [cx - 30, cy + 32];
+      arrow(O[0], O[1], O[0] + 170, O[1]);
+      arrow(O[0], O[1], O[0], O[1] - 145);
+      arrow(O[0], O[1], O[0] - 105, O[1] + 95);
+      const px = -46, py = 42, yLen = 105, zLen = -92;
+      const X = [O[0] + px, O[1] + py], Y = [O[0] + yLen, O[1]], Z = [O[0], O[1] + zLen];
+      const XY = [X[0] + yLen, X[1]], XZ = [X[0], X[1] + zLen], YZ = [Y[0], Y[1] + zLen];
+      const M = [XY[0], XY[1] + zLen];
+      seg(...X, ...XY, true); seg(...Y, ...XY, true); seg(...XY, ...M, true);
+      seg(...Z, ...XZ, true); seg(...Z, ...YZ, true); seg(...X, ...XZ, true); seg(...Y, ...YZ, true);
+      seg(...XZ, ...M, true); seg(...YZ, ...M, true);
+      ctx.beginPath(); ctx.arc(M[0], M[1], 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText('O', O[0] - 18, O[1] - 4); ctx.fillText('x', O[0] - 115, O[1] + 108);
+      ctx.fillText('y', O[0] + 162, O[1] + 18); ctx.fillText('z', O[0] + 10, O[1] - 135);
+      ctx.fillText('M(x; y; z)', M[0] + 8, M[1] - 6);
+    } else if (type === 'two_planes') {
+      const L1 = [cx - 45, cy + 85], L2 = [cx + 40, cy - 5];
+      seg(...L1, cx + 150, cy + 85); seg(cx + 150, cy + 85, cx + 150, cy - 5); seg(cx + 150, cy - 5, ...L2);
+      seg(...L1, cx - 140, cy - 18); seg(cx - 140, cy - 18, cx - 55, cy - 108); seg(cx - 55, cy - 108, ...L2);
+      ctx.save(); ctx.lineWidth = 3.2; seg(...L1, ...L2); ctx.restore();
+      ctx.fillText('(P)', cx + 105, cy + 72); ctx.fillText('(Q)', cx - 105, cy - 35);
+      ctx.fillText('d', (L1[0] + L2[0]) / 2 + 10, (L1[1] + L2[1]) / 2 + 8);
+    } else if (type === 'dihedral') {
+      const D1 = [cx - 105, cy + 78], D2 = [cx - 15, cy - 12];
+      seg(...D1, cx + 110, cy + 78); seg(cx + 110, cy + 78, cx + 155, cy - 12); seg(cx + 155, cy - 12, ...D2); seg(...D2, ...D1);
+      seg(...D1, cx - 52, cy - 88); seg(cx - 52, cy - 88, cx + 38, cy - 108); seg(cx + 38, cy - 108, ...D2);
+      const M = [(D1[0] + D2[0]) / 2, (D1[1] + D2[1]) / 2];
+      seg(...M, M[0] + 105, M[1], true); seg(...M, M[0] + 35, M[1] - 96, true);
+      ctx.beginPath(); ctx.arc(M[0], M[1], 32, -1.24, 0); ctx.stroke();
+      ctx.fillText('d', D1[0] - 18, D1[1] + 6); ctx.fillText('(P)', cx + 95, cy + 62);
+      ctx.fillText('(Q)', cx - 35, cy - 68); ctx.fillText('φ', M[0] + 34, M[1] - 16);
+    } else if (type === 'tri_abc') {
+      const A = [cx - 18, cy - 95], B = [cx - 130, cy + 82], C = [cx + 130, cy + 82], H = [A[0], B[1]];
+      seg(...A, ...B); seg(...B, ...C); seg(...C, ...A); seg(...A, ...H, true);
+      seg(H[0], H[1] - 14, H[0] + 14, H[1] - 14); seg(H[0] + 14, H[1] - 14, H[0] + 14, H[1]);
+      ctx.fillText('A', A[0] - 5, A[1] - 10); ctx.fillText('B', B[0] - 16, B[1] + 12);
+      ctx.fillText('C', C[0] + 8, C[1] + 12); ctx.fillText('H', H[0] - 5, H[1] + 18);
+    } else if (type === 'tri_right') {
+      const A = [cx - 115, cy + 78], B = [cx - 115, cy - 92], C = [cx + 125, cy + 78];
+      seg(...A, ...B); seg(...B, ...C); seg(...C, ...A);
+      seg(A[0], A[1] - 16, A[0] + 16, A[1] - 16); seg(A[0] + 16, A[1] - 16, A[0] + 16, A[1]);
+      // Foot of altitude H from A to BC
+      const vx = C[0] - B[0], vy = C[1] - B[1];
+      const t = ((A[0] - B[0]) * vx + (A[1] - B[1]) * vy) / (vx * vx + vy * vy);
+      const H = [B[0] + t * vx, B[1] + t * vy];
+      seg(...A, ...H, true);
+      ctx.fillText('A', A[0] - 18, A[1] + 12); ctx.fillText('B', B[0] - 16, B[1] - 6);
+      ctx.fillText('C', C[0] + 8, C[1] + 12); ctx.fillText('H', H[0] + 6, H[1] - 8);
+    } else if (type === 'circle_tangent') {
+      const r = 82, ox = cx - 28, oy = cy, ax = ox + r;
+      ctx.beginPath(); ctx.arc(ox, oy, r, 0, Math.PI * 2); ctx.stroke();
+      seg(ax, oy - 112, ax, oy + 112);
+      seg(ox, oy, ax, oy, true);
+      seg(ax - 14, oy, ax - 14, oy - 14); seg(ax - 14, oy - 14, ax, oy - 14);
+      ctx.beginPath(); ctx.arc(ox, oy, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText('O', ox - 16, oy + 6); ctx.fillText('R', ox + r * 0.45, oy - 8);
+      ctx.fillText('A', ax + 8, oy + 5); ctx.fillText('d', ax + 8, oy - 96);
+    } else if (type === 'numline') {
+      arrow(cx - 210, cy, cx + 210, cy);
+      [-120, -40, 40, 120].forEach((dx) => seg(cx + dx, cy - 8, cx + dx, cy + 8));
+      ctx.fillText('-∞', cx - 215, cy - 14); ctx.fillText('+∞', cx + 188, cy - 14);
+    } else if (type === 'freq_table') {
+      const x0 = cx - 240, y0 = cy - 55, w = 480, h = 110;
+      ctx.strokeRect(x0, y0, w, h);
+      seg(x0, y0 + 38, x0 + w, y0 + 38);
+      seg(x0, y0 + 74, x0 + w, y0 + 74);
+      [115, 190, 265, 340, 410].forEach((dx) => seg(x0 + dx, y0, x0 + dx, y0 + h));
+      ctx.font = 'bold 12px Inter, sans-serif';
+      ctx.fillText('Nhóm', x0 + 12, y0 + 24);
+      ctx.fillText('Giá trị ĐD', x0 + 12, y0 + 60);
+      ctx.fillText('Tần số (n)', x0 + 12, y0 + 96);
     }
     ctx.restore();
   }
@@ -14833,7 +15274,7 @@
         });
         return displayMode
           ? `<div class="ms-docx-math-block" style="text-align:center;margin:6px 0;">${out}</div>`
-          : `<span class="ms-docx-math-inline" style="display:inline-block;vertical-align:middle;margin:0 1px;">${out}</span>`;
+          : `<span class="ms-docx-math-inline" style="display:inline;vertical-align:baseline;margin:0 1px;">${out}</span>`;
       } catch (_) {}
     }
     return `<span>${latex}</span>`;
@@ -15173,6 +15614,35 @@
     try {
       const renderChunkToPages = async (htmlBlocks, isSingleQuestion) => {
         host.innerHTML = htmlBlocks.map((b) => b.html).join('');
+        // Fix html2canvas KaTeX fraction-bar upward shift bug: convert .mfrac to rock-solid inline-flex column
+        host.querySelectorAll('.katex .mfrac').forEach((mf) => {
+          try {
+            const vlist = mf.querySelector('.vlist-t > .vlist-r > .vlist');
+            if (!vlist) return;
+            const spans = Array.from(vlist.children).filter((el) => el.tagName === 'SPAN');
+            if (spans.length < 3) return;
+            const barIdx = spans.findIndex((sp) => sp.querySelector('.frac-line'));
+            if (barIdx <= 0 || barIdx >= spans.length - 1) return;
+            const denSpan = spans[barIdx - 1];
+            const numSpan = spans[barIdx + 1];
+            const denContent = denSpan.lastElementChild || denSpan;
+            const numContent = numSpan.lastElementChild || numSpan;
+            const box = document.createElement('span');
+            box.style.cssText = 'display:inline-flex;flex-direction:column;align-items:center;justify-content:center;vertical-align:-0.42em;margin:0 2px;line-height:1.15;text-align:center;';
+            const topEl = document.createElement('span');
+            topEl.style.cssText = 'display:block;padding:0 3px 2px 3px;';
+            topEl.innerHTML = numContent.innerHTML;
+            const lineEl = document.createElement('span');
+            lineEl.style.cssText = 'display:block;width:100%;height:1.3px;background:#0f172a;margin:1px 0;';
+            const botEl = document.createElement('span');
+            botEl.style.cssText = 'display:block;padding:2px 3px 0 3px;';
+            botEl.innerHTML = denContent.innerHTML;
+            box.appendChild(topEl);
+            box.appendChild(lineEl);
+            box.appendChild(botEl);
+            mf.replaceWith(box);
+          } catch (_) {}
+        });
         // Ensure all embedded images are decoded
         const imgs = Array.from(host.querySelectorAll('img'));
         await Promise.all(imgs.map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; })));
