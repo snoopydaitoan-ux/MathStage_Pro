@@ -15403,16 +15403,23 @@
           svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
           svgEl.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
           const styleAttr = svgEl.getAttribute('style') || '';
-          const vaMatch = styleAttr.match(/vertical-align:\s*([^;]+)/i);
-          const vaCss = vaMatch ? vaMatch[1].trim() : '-0.18ex';
-          const wEx = svgEl.getAttribute('width') || '';
-          const hEx = svgEl.getAttribute('height') || '';
+          const vaMatch = styleAttr.match(/vertical-align:\s*(-?[0-9.]+)ex/i);
+          const vaEx = vaMatch ? parseFloat(vaMatch[1]) : -0.15;
+          const wExMatch = (svgEl.getAttribute('width') || '').match(/([0-9.]+)ex/i);
+          const hExMatch = (svgEl.getAttribute('height') || '').match(/([0-9.]+)ex/i);
+          // 1ex in Times New Roman 17.3px is ~8.35px; convert to exact px so html2canvas renders 100% flush on the text baseline!
+          const EX_PX = 8.35;
+          const wPx = wExMatch ? (parseFloat(wExMatch[1]) * EX_PX).toFixed(1) : '';
+          const hPx = hExMatch ? (parseFloat(hExMatch[1]) * EX_PX).toFixed(1) : '';
+          // MathJax negative vertical-align = depth below baseline. With vertical-align:baseline, position:relative; top:+depthPx drops the SVG so its math axis aligns 100% flush with text & A. B. C. D.!
+          const shiftDownPx = (-vaEx * EX_PX).toFixed(1);
+          const isTall = Math.abs(vaEx) > 0.65 || (hExMatch && parseFloat(hExMatch[1]) > 3.2);
           // Force pure textbook black ink (#000000) instead of currentColor for standalone data URI rendering
           let svgStr = new XMLSerializer().serializeToString(svgEl);
           svgStr = svgStr.replace(/currentColor/g, '#000000');
           const dataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-          const sizeStyle = `${hEx ? `height:${hEx};` : ''}${wEx ? `width:${wEx};` : ''}vertical-align:${vaCss};display:inline-block;max-width:100%;`;
-          const imgHtml = `<img class="ms-math-svg" src="${dataUri}" style="${sizeStyle}" alt="" />`;
+          const sizeStyle = `${hPx ? `height:${hPx}px;` : ''}${wPx ? `width:${wPx}px;` : ''}vertical-align:baseline;position:relative;top:${shiftDownPx}px;display:inline-block;max-width:100%;`;
+          const imgHtml = `<img class="ms-math-svg${isTall ? ' ms-math-tall' : ''}" data-shift="${shiftDownPx}" src="${dataUri}" style="${sizeStyle}" alt="" />`;
           return displayMode
             ? `<div class="ms-docx-math-block" style="text-align:center;margin:6px 0;">${imgHtml}</div>`
             : `<span class="ms-docx-math-inline" style="display:inline;margin:0 1px;">${imgHtml}</span>`;
@@ -15911,20 +15918,22 @@
       if (maxW > 56) cols = 1;
       else if (maxW > 20) cols = 2;
 
+      const hasTallChoice = choices.some((c) => /ms-math-tall/i.test(c.html));
       const colCss = cols === 4
-        ? 'grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 14px;'
+        ? 'grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;'
         : (cols === 2
-          ? 'grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px;'
-          : 'grid-template-columns:1fr;gap:6px;');
+          ? 'grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;'
+          : 'grid-template-columns:1fr;gap:8px;');
 
       const cells = choices.map((c) =>
-        `<div style="display:grid;grid-template-columns:25px minmax(0,1fr);align-items:baseline;column-gap:4px;line-height:1.45;">` +
+        `<div style="display:grid;grid-template-columns:22px minmax(0,1fr);align-items:baseline;column-gap:3px;line-height:1.55;">` +
         `<span style="font-weight:700;color:#000000;white-space:nowrap;">${c.letter}.</span>` +
         `<div style="min-width:0;word-break:break-word;color:#000000;">${c.html}</div>` +
         `</div>`
       ).join('');
+      const padBot = hasTallChoice ? '14px' : '4px';
       return {
-        html: `<div class="ms-mcq-grid" style="display:grid;${colCss}margin:8px 0 6px 0;padding-left:4px;">${cells}</div>`,
+        html: `<div class="ms-mcq-grid" style="display:grid;${colCss}margin:14px 0 6px 0;padding:2px 0 ${padBot} 2px;">${cells}</div>`,
         text: choices.map((c) => `${c.letter}. ${stripTags(c.html)}`).join(' '),
       };
     };
@@ -16307,15 +16316,20 @@
     const body = xmlDoc.getElementsByTagNameNS('*', 'body')[0];
     if (!body) throw new Error('Không tìm thấy nội dung tài liệu Word.');
 
-    // Parse top-level blocks (paragraphs & tables)
+    // Parse all body blocks (paragraphs, tables, and <w:sdt>/<w:sdtContent> wrappers so zero questions/answers are ever skipped)
     const blocks = [];
-    xmlKids(body).forEach((el) => {
-      if (el.localName === 'p') {
-        blocks.push(renderWordParagraph(el, relsMap, mediaMap, oleMathMap));
-      } else if (el.localName === 'tbl') {
-        blocks.push(renderWordTable(el, relsMap, mediaMap, oleMathMap));
-      }
-    });
+    const collectBodyBlocks = (container) => {
+      xmlKids(container).forEach((el) => {
+        if (el.localName === 'p') {
+          blocks.push(renderWordParagraph(el, relsMap, mediaMap, oleMathMap));
+        } else if (el.localName === 'tbl') {
+          blocks.push(renderWordTable(el, relsMap, mediaMap, oleMathMap));
+        } else if (el.localName === 'sdt' || el.localName === 'sdtContent') {
+          collectBodyBlocks(el);
+        }
+      });
+    };
+    collectBodyBlocks(body);
 
     if (!blocks.length) throw new Error('Tệp Word trống.');
 
@@ -16325,12 +16339,11 @@
     const partRegex = /^PHẦN\s+(I|II|III|IV|V|VI|1|2|3|4|5|A|B|C)\b/i;
     const footerRegex = /^Trang\s+\d+\s*([\/–\-]|$)/i;
 
-    // Follow teacher's exact universal blueprint for ANY Word exam:
-    // - Frame 1: Original Header (Tiêu đề) + clean gap + PHẦN I + Câu 1 + generous blank space
-    // - Frame 2+: Câu 2 + generous blank space, ..., keeping PHẦN II/III/IV glued on TOP of its Câu 1!
+    // Always parse the whole exam into intact question units (Header + PHẦN I + Câu 1 + ALL answers, Câu 2 + ALL answers, ...)
+    // so whether in "Tách từng câu" or "Chụp nguyên đề" mode, EVERY question stays 100% intact with ALL its answer choices!
+    const cleanBlocks = blocks.filter((b) => !footerRegex.test((b.text || '').trim()));
     let groups = [];
-    if (splitOn) {
-      const cleanBlocks = blocks.filter((b) => !footerRegex.test((b.text || '').trim()));
+    {
       let headerBlocks = [];
       let cur = [];
       let seenFirstQ = false;
@@ -16368,7 +16381,7 @@
           cur.push(b);
           continue;
         }
-        // Regular continuation block (options A/B/C/D, sub-items a/b/c/d, tables, diagrams)
+        // Keep ALL answer choices (A/B/C/D, a/b/c/d), tables, and diagrams glued to their question!
         if (pendingPartBlocks.length && !cur.length) {
           pendingPartBlocks.push(b);
         } else {
@@ -16383,8 +16396,6 @@
       } else {
         groups = [{ header: null, blocks: cleanBlocks }];
       }
-    } else {
-      groups = [{ header: null, blocks }];
     }
 
     // Wait for KaTeX fonts to be ready before rasterizing
@@ -16404,7 +16415,18 @@
           ? `<div style="padding-bottom:14px;margin-bottom:18px;border-bottom:1.5px solid #e2e8f0;">${groupObj.header.map((b) => b.html).join('')}</div>`
           : '';
         const bodyHtml = alignedBlocks.map((b) => b.html).join('');
-        host.innerHTML = `<style>.katex{font-size:1.06em !important;color:#0f172a !important;}.katex svg{overflow:visible !important;}sub{font-size:0.74em;vertical-align:-0.22em;line-height:0;}sup{font-size:0.74em;vertical-align:0.35em;line-height:0;}</style>` + hdrHtml + bodyHtml;
+        host.style.paddingBottom = '36px';
+        host.innerHTML = `<style>.katex{font-size:1.06em !important;color:#000000 !important;}.katex svg{overflow:visible !important;}sub{font-size:0.74em;vertical-align:-0.22em;line-height:0;}sup{font-size:0.74em;vertical-align:0.35em;line-height:0;}p:has(.ms-math-tall){line-height:1.72 !important;padding-bottom:10px !important;}</style>` + hdrHtml + bodyHtml;
+        // Also add clean bottom breathing room for any paragraph with tall shifted SVGs (for older browsers without :has)
+        host.querySelectorAll('p').forEach((pEl) => {
+          const talls = pEl.querySelectorAll('.ms-math-tall');
+          if (talls.length) {
+            let maxShift = 0;
+            talls.forEach((im) => { maxShift = Math.max(maxShift, parseFloat(im.dataset.shift || '0') || 0); });
+            pEl.style.lineHeight = '1.68';
+            pEl.style.paddingBottom = `${Math.min(24, Math.ceil(maxShift * 0.85))}px`;
+          }
+        });
 
         // 1) Normalize KaTeX .sqrt (square & n-th roots) so html2canvas NEVER clips or shifts the radical bar
         host.querySelectorAll('.katex .sqrt').forEach((sq) => {
@@ -16544,14 +16566,88 @@
         }
       };
 
-      const isSplit = groups.length > 1;
-      for (let g = 0; g < Math.min(groups.length, 60); g++) {
-        await renderChunkToPages(groups[g], isSplit);
+      const renderGroupToCanvas = async (groupObj) => {
+        const alignedBlocks = alignAnswerChoicesInBlocks(groupObj.blocks || []);
+        const hdrHtml = (groupObj.header && groupObj.header.length)
+          ? `<div style="padding-bottom:14px;margin-bottom:18px;border-bottom:1.5px solid #e2e8f0;">${groupObj.header.map((b) => b.html).join('')}</div>`
+          : '';
+        const bodyHtml = alignedBlocks.map((b) => b.html).join('');
+        host.style.paddingBottom = '34px';
+        host.innerHTML = `<style>.katex{font-size:1.06em !important;color:#000000 !important;}.katex svg{overflow:visible !important;}sub{font-size:0.74em;vertical-align:-0.22em;line-height:0;}sup{font-size:0.74em;vertical-align:0.35em;line-height:0;}p:has(.ms-math-tall){line-height:1.72 !important;padding-bottom:10px !important;}</style>` + hdrHtml + bodyHtml;
+        host.querySelectorAll('p').forEach((pEl) => {
+          const talls = pEl.querySelectorAll('.ms-math-tall');
+          if (talls.length) {
+            let maxShift = 0;
+            talls.forEach((im) => { maxShift = Math.max(maxShift, parseFloat(im.dataset.shift || '0') || 0); });
+            pEl.style.lineHeight = '1.68';
+            pEl.style.paddingBottom = `${Math.min(24, Math.ceil(maxShift * 0.85))}px`;
+          }
+        });
+        const imgs = Array.from(host.querySelectorAll('img'));
+        await Promise.all(imgs.map((im) => (im.complete && im.naturalWidth > 0) ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; setTimeout(r, 1500); })));
+        return await window.html2canvas(host, {
+          scale: 2.4,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false,
+        });
+      };
+
+      const isSplit = splitOn && groups.length > 1;
+      if (isSplit) {
+        for (let g = 0; g < Math.min(groups.length, 100); g++) {
+          await renderChunkToPages(groups[g], true);
+        }
+      } else if (groups.length > 1) {
+        // Full-exam capture mode ("Chụp nguyên đề"): render every intact question (stem + ALL answers)
+        // and pack WHOLE questions onto crisp A4 pages with ZERO mid-question or mid-answer page cuts!
+        const qCanvases = [];
+        for (let g = 0; g < Math.min(groups.length, 100); g++) {
+          qCanvases.push(await renderGroupToCanvas(groups[g]));
+        }
+        const pageW = qCanvases[0].width;
+        const targetA4H = Math.round(pageW * 1.414);
+        const padY = 24;
+        const qGap = extraRatio > 0 ? Math.round(320 * Math.max(0.55, extraRatio / 0.55)) : 18;
+        let curPageItems = [];
+        let curY = padY;
+
+        const flushA4Page = async () => {
+          if (!curPageItems.length) return;
+          const finalH = Math.max(targetA4H, curY + padY);
+          const out = document.createElement('canvas');
+          out.width = pageW;
+          out.height = finalH;
+          const ctx = out.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, out.width, out.height);
+          for (const item of curPageItems) {
+            ctx.drawImage(item.cv, 0, item.y);
+          }
+          const im = new Image();
+          im.src = out.toDataURL('image/png');
+          await new Promise((r) => { im.onload = r; });
+          newPages.push({ strokes: [], redo: [], pdfImage: im, images: [] });
+          curPageItems = [];
+          curY = padY;
+        };
+
+        for (const cv of qCanvases) {
+          const neededH = cv.height + qGap;
+          if (curPageItems.length > 0 && curY + cv.height + padY > targetA4H) {
+            await flushA4Page();
+          }
+          curPageItems.push({ cv, y: curY });
+          curY += neededH;
+        }
+        await flushA4Page();
+      } else {
+        await renderChunkToPages(groups[0], false);
       }
 
       let msg = isSplit
-        ? `Đã nạp file Word "${name}" và tách thành ${newPages.length} khung câu hỏi chuẩn KaTeX kèm khoảng trắng!`
-        : `Đã nạp ${newPages.length} trang Word "${name}" chuẩn công thức Toán KaTeX, bảng & hình vẽ!`;
+        ? `Đã chụp nguyên đề "${name}" thành ${newPages.length} khung câu hỏi + đáp án chuẩn Bộ GD&ĐT kèm khoảng trắng giải bài!`
+        : `Đã chụp nguyên đề "${name}" thành ${newPages.length} trang A4 trọn vẹn câu hỏi & đáp án (không cắt đôi câu)!`;
       if (decodedOleCount > 0) {
         msg += ` (Đã giải mã ${decodedOleCount} công thức MathType!)`;
       } else if (legacyMetafileCount > 0) {
