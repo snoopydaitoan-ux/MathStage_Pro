@@ -15775,21 +15775,22 @@
     }
   };
 
-  // Auto-slice a rendered high-DPI PDF page by "Câu 1", "Câu 2", "Bài 1"... headings
-  // Crops exact 100%-faithful pixels from the PDF and appends blank white writing space under each question!
+  // Auto-slice a rendered high-DPI PDF page following teacher's exact blueprint:
+  // 1) Keep Page Header intact (SỞ GD&ĐT ... Họ tên / SBD / Lớp / Mã đề)
+  // 2) Keep PHẦN I/II/III/IV heading attached right above its Câu 1
+  // 3) Crop each Câu 1, Câu 2... at 100% original PDF pixels + generous multi-line blank space underneath!
   window.slicePdfPageByQuestions = async (pageCanvas, textContent, viewport, extraRatio) => {
     try {
       const items = (textContent && textContent.items) || [];
       if (!items.length) return null;
 
-      // Group text items into visual lines by Y coordinate (PDF coords -> viewport px coords)
       const lines = [];
       for (const it of items) {
         const str = (it.str || '').trim();
         if (!str) continue;
         const tx = window.pdfjsLib.Util.transform(viewport.transform, it.transform);
         const x = tx[4];
-        const y = tx[5]; // baseline in canvas px
+        const y = tx[5];
         const h = Math.max(10, Math.hypot(tx[2], tx[3]) || 16);
         let line = lines.find((ln) => Math.abs(ln.y - y) < Math.max(10, h * 0.55));
         if (!line) {
@@ -15804,77 +15805,143 @@
 
       lines.sort((a, b) => a.y - b.y);
       const qRegex = /^(Câu|Bài)\s*\d+\s*[\.:\)\-–—]?/i;
-      const maxLeftX = pageCanvas.width * 0.24; // Only treat left-margin headings as new questions
-      const cutYs = [];
+      const partRegex = /^PHẦN\s+(I|II|III|IV|V|1|2|3|4)\b/i;
+      const footerRegex = /^Trang\s+\d+\b/i;
+      const maxLeftX = pageCanvas.width * 0.26;
 
-      for (const ln of lines) {
+      // Identify cut points:
+      // - If a "PHẦN ..." heading appears directly before a "Câu 1", start that slice at the "PHẦN ..." heading!
+      // - Everything above the first "PHẦN ..." or first "Câu ..." (e.g. Exam Header on Page 1) becomes its own crisp Header slice (no huge blank space needed).
+      const markers = [];
+      for (let idx = 0; idx < lines.length; idx++) {
+        const ln = lines[idx];
         ln.parts.sort((a, b) => a.x - b.x);
         const joined = ln.parts.map((p) => p.str).join(' ').replace(/\s+/g, ' ').trim();
-        if (qRegex.test(joined) && ln.minX < maxLeftX) {
-          const cutTop = Math.max(0, Math.floor(ln.top - 14));
-          if (!cutYs.length || cutTop - cutYs[cutYs.length - 1] > 55) {
-            cutYs.push(cutTop);
+        if (footerRegex.test(joined) && ln.y > pageCanvas.height * 0.90) continue;
+        if (partRegex.test(joined) && ln.minX < maxLeftX) {
+          markers.push({ kind: 'part', y: Math.max(0, Math.floor(ln.top - 14)), idx });
+        } else if (qRegex.test(joined) && ln.minX < maxLeftX) {
+          markers.push({ kind: 'q', y: Math.max(0, Math.floor(ln.top - 14)), idx });
+        }
+      }
+
+      // Merge any 'part' marker with the immediately following 'q' marker (so PHẦN I + Câu 1 stay together!)
+      const qCuts = [];
+      for (let i = 0; i < markers.length; i++) {
+        const m = markers[i];
+        if (m.kind === 'part') {
+          if (i + 1 < markers.length && markers[i + 1].kind === 'q' && markers[i + 1].y - m.y < pageCanvas.height * 0.28) {
+            qCuts.push({ y: m.y, isHeader: false });
+            i++; // consume the attached Câu 1
+          } else {
+            qCuts.push({ y: m.y, isHeader: false });
+          }
+        } else {
+          if (!qCuts.length || m.y - qCuts[qCuts.length - 1].y > 50) {
+            qCuts.push({ y: m.y, isHeader: false });
           }
         }
       }
 
-      // Need at least 2 question markers on the page (otherwise keep full page as-is)
-      if (cutYs.length < 2) return null;
+      if (qCuts.length < 1) return null;
 
-      // Trim bottom pure-white margin of page so blank space under last question isn't doubled
       const ctxP = pageCanvas.getContext('2d');
       const pw = pageCanvas.width;
-      const ph = pageCanvas.height;
-
-      const sliceRanges = [];
-      for (let i = 0; i < cutYs.length; i++) {
-        const y0 = cutYs[i];
-        const y1 = i + 1 < cutYs.length ? cutYs[i + 1] : ph;
-        if (y1 - y0 >= 40) sliceRanges.push([y0, y1]);
+      // Exclude bottom page-number footer strip (~5.5% of page height) if present
+      let ph = pageCanvas.height;
+      const lastLine = lines[lines.length - 1];
+      if (lastLine) {
+        const lastTxt = lastLine.parts.map((p) => p.str).join(' ').trim();
+        if (footerRegex.test(lastTxt) && lastLine.top > ph * 0.88) {
+          ph = Math.max(100, Math.floor(lastLine.top - 10));
+        }
       }
 
-      const ratio = Math.max(0.35, Number(extraRatio) || 0.55);
-      const outImages = [];
+      const slices = [];
+      // If there is substantial content above the first question/part (e.g., Page 1 exam header), preserve it as a crisp Header block!
+      if (qCuts[0].y > 90) {
+        slices.push({ y0: 0, y1: qCuts[0].y, isHeader: true });
+      }
+      for (let i = 0; i < qCuts.length; i++) {
+        const y0 = qCuts[i].y;
+        const y1 = i + 1 < qCuts.length ? qCuts[i + 1].y : ph;
+        if (y1 - y0 >= 36) slices.push({ y0, y1, isHeader: false });
+      }
 
-      for (const [y0, y1] of sliceRanges) {
-        let cropH = y1 - y0;
-        // Gently trim trailing empty white rows at the bottom of each sliced question
+      if (slices.length < 2 && !slices.some((s) => s.isHeader)) return null;
+
+      const ratio = Math.max(0.45, Number(extraRatio) || 0.55);
+      const trimBlankRows = (y0, rawH) => {
         try {
-          const stripW = Math.min(pw, 1600);
-          const scan = ctxP.getImageData(0, y0, pw, cropH).data;
-          let lastInkRow = cropH - 1;
-          for (let r = cropH - 1; r >= 0; r -= 2) {
+          const scan = ctxP.getImageData(0, y0, pw, rawH).data;
+          let firstInk = 0;
+          for (let r = 0; r < rawH; r += 2) {
             let hasInk = false;
             const rowBase = r * pw * 4;
             for (let c = 0; c < pw; c += 6) {
               const k = rowBase + c * 4;
-              if (scan[k + 3] > 20 && (scan[k] < 245 || scan[k + 1] < 245 || scan[k + 2] < 245)) {
-                hasInk = true;
-                break;
-              }
+              if (scan[k + 3] > 20 && (scan[k] < 245 || scan[k + 1] < 245 || scan[k + 2] < 245)) { hasInk = true; break; }
             }
-            if (hasInk) { lastInkRow = r; break; }
+            if (hasInk) { firstInk = Math.max(0, r - 10); break; }
           }
-          cropH = Math.min(cropH, Math.max(54, lastInkRow + 24));
-        } catch (_) {}
+          let lastInk = rawH - 1;
+          for (let r = rawH - 1; r >= firstInk; r -= 2) {
+            let hasInk = false;
+            const rowBase = r * pw * 4;
+            for (let c = 0; c < pw; c += 6) {
+              const k = rowBase + c * 4;
+              if (scan[k + 3] > 20 && (scan[k] < 245 || scan[k + 1] < 245 || scan[k + 2] < 245)) { hasInk = true; break; }
+            }
+            if (hasInk) { lastInk = Math.min(rawH - 1, r + 14); break; }
+          }
+          return { topOff: firstInk, h: Math.max(40, lastInk - firstInk + 1) };
+        } catch (_) {
+          return { topOff: 0, h: rawH };
+        }
+      };
 
-        const blankH = Math.max(260, Math.round(cropH * ratio * 1.15));
-        const padTop = 20;
+      // If Page 1 has Header + Question 1, combine Header cleanly on top of Question 1's sheet (matching teacher's exact blueprint!)
+      const outImages = [];
+      let pendingHeader = null;
+
+      for (const sl of slices) {
+        const trimmed = trimBlankRows(sl.y0, sl.y1 - sl.y0);
+        const srcY = sl.y0 + trimmed.topOff;
+        const srcH = trimmed.h;
+        if (sl.isHeader) {
+          pendingHeader = { srcY, srcH };
+          continue;
+        }
+
+        const padTop = 24;
+        const hdrGap = pendingHeader ? 26 : 0;
+        const hdrH = pendingHeader ? pendingHeader.srcH : 0;
+        const contentH = padTop + hdrH + hdrGap + srcH;
+        // Generous multi-line blank space under every single question for teacher's handwritten solution
+        const blankH = Math.max(360, Math.round(srcH * ratio * 1.35));
+
         const c = document.createElement('canvas');
         c.width = pw;
-        c.height = padTop + cropH + blankH;
+        c.height = contentH + blankH;
         const ctx = c.getContext('2d');
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, c.width, c.height);
-        ctx.drawImage(pageCanvas, 0, y0, pw, cropH, 0, padTop, pw, cropH);
 
-        // Subtle dashed separator below each exact cropped question screenshot
+        let curY = padTop;
+        if (pendingHeader) {
+          ctx.drawImage(pageCanvas, 0, pendingHeader.srcY, pw, pendingHeader.srcH, 0, curY, pw, pendingHeader.srcH);
+          curY += pendingHeader.srcH + hdrGap;
+          pendingHeader = null;
+        }
+        ctx.drawImage(pageCanvas, 0, srcY, pw, srcH, 0, curY, pw, srcH);
+
+        // Subtle dashed separator line at top of the writing space
         ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
         ctx.setLineDash([10, 7]);
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(40, padTop + cropH + 14);
-        ctx.lineTo(pw - 40, padTop + cropH + 14);
+        ctx.moveTo(44, contentH + 14);
+        ctx.lineTo(pw - 44, contentH + 14);
         ctx.stroke();
 
         const img = new Image();
@@ -15882,6 +15949,7 @@
         await new Promise((res) => { img.onload = res; });
         outImages.push(img);
       }
+
       return outImages.length ? outImages : null;
     } catch (err) {
       console.warn('slicePdfPageByQuestions fallback:', err);
