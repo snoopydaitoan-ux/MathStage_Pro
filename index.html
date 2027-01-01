@@ -380,6 +380,325 @@
       border: 1px solid #c2410c !important;
       box-shadow: 0 2px 8px rgba(234, 88, 12, 0.30) !important;
     }
+    #board-stage-wrapper > div.bottom-3 #btn-freeze-top {
+      background: linear-gradient(135deg, #4f46e5, #6366f1) !important;
+      color: #ffffff !important;
+      border: 1px solid #4338ca !important;
+      box-shadow: 0 2px 8px rgba(79, 70, 229, 0.28) !important;
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-freeze-top.is-pinned {
+      background: linear-gradient(135deg, #d97706, #f59e0b) !important;
+      color: #ffffff !important;
+      border: 1px solid #b45309 !important;
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.34) !important;
+    }
+    /* PDF Faint Guide Lines (Kẻ hàng nét mờ trên PDF) */
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-group {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-group.is-on {
+      border-color: #0284c7;
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-toggle,
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-menu {
+      background: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      color: #334155 !important;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      line-height: 1.25;
+      transition: background 0.12s ease;
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-menu {
+      padding: 4px 5px;
+      border-left: 1px solid rgba(100, 116, 139, 0.28) !important;
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-group.is-on #btn-pdf-lines-toggle,
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-group.is-on #btn-pdf-lines-menu {
+      color: #ffffff !important;
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-group.is-on #btn-pdf-lines-menu {
+      border-left-color: rgba(255, 255, 255, 0.35) !important;
+    }
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-toggle:hover,
+    #board-stage-wrapper > div.bottom-3 #btn-pdf-lines-menu:hover {
+      background: rgba(15, 23, 42, 0.08) !important;
+    }
+    #pdf-lines-popover {
+      position: fixed;
+      z-index: 9998;
+      width: 268px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      box-shadow: 0 16px 38px rgba(15, 23, 42, 0.22);
+      padding: 12px;
+      color: #0f172a;
+      font-size: 12px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #pdf-lines-popover.hidden { display: none !important; }
+    .pl-style-btn {
+      flex: 1;
+      padding: 5px 6px;
+      border-radius: 9px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .pl-style-btn.active {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+    .pl-color-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid #e2e8f0;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .pl-color-dot.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2.5px #ffffff, 0 0 0 4.5px #0284c7;
+    }
+    /* Freeze Top Dock (Pinned Problem Bar) */
+    #freeze-top-dock {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 28;
+      background: #ffffff;
+      border-bottom: 2px solid #6366f1;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.18);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #freeze-top-dock.hidden { display: none !important; }
+    #freeze-top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 12px;
+      min-height: 32px;
+      background: linear-gradient(90deg, #eef2ff 0%, #f8fafc 55%, #eef2ff 100%);
+      border-bottom: 1px solid #c7d2fe;
+      color: #1e293b;
+      font-size: 12px;
+    }
+    #freeze-top-header .ft-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      line-height: 1.25;
+    }
+    #freeze-top-header .ft-btn:hover {
+      background: #e0e7ff;
+      border-color: #818cf8;
+      color: #312e81;
+    }
+    #freeze-top-header .ft-btn-danger {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+    #freeze-top-header .ft-btn-danger:hover {
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #991b1b;
+    }
+    #freeze-top-body {
+      overflow: auto;
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 6px 12px;
+      transition: max-height 0.16s ease;
+    }
+    #freeze-top-dock.is-collapsed #freeze-top-body,
+    #freeze-top-dock.is-collapsed #freeze-resize-handle {
+      display: none !important;
+    }
+    #freeze-top-img {
+      display: block;
+      max-width: none;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+      pointer-events: none;
+    }
+    #freeze-resize-handle {
+      height: 12px;
+      background: #f1f5f9;
+      border-top: 1px solid #e2e8f0;
+      cursor: ns-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    #freeze-resize-handle:hover {
+      background: #e0e7ff;
+    }
+    #freeze-resize-handle::after {
+      content: '';
+      width: 54px;
+      height: 4px;
+      border-radius: 999px;
+      background: #818cf8;
+    }
+    /* Freeze Top Crop Selection Overlay */
+    #freeze-crop-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 36;
+      cursor: crosshair;
+      touch-action: none;
+      background: rgba(15, 23, 42, 0.32);
+      overflow: hidden;
+    }
+    #freeze-crop-overlay.hidden { display: none !important; }
+    #freeze-crop-box {
+      position: absolute;
+      border: 2.5px dashed #38bdf8;
+      background: transparent;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.45);
+      pointer-events: none;
+      display: none;
+      border-radius: 4px;
+    }
+    #freeze-crop-bar {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 38;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid #6366f1;
+      border-radius: 999px;
+      padding: 6px 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: auto;
+    }
+    /* Classroom Soundboard */
+    #btn-open-soundboard.is-open {
+      background: linear-gradient(135deg, #ede9fe, #e0e7ff) !important;
+      border-color: #8b5cf6 !important;
+      color: #6d28d9 !important;
+    }
+    #soundboard-popover {
+      position: fixed;
+      top: 54px;
+      right: 16px;
+      width: 316px;
+      max-width: calc(100vw - 24px);
+      z-index: 9998;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
+      padding: 12px;
+      color: #0f172a;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #soundboard-popover.hidden { display: none !important; }
+    .sb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .sb-pad {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.1s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      font-weight: 700;
+      font-size: 12.5px;
+      line-height: 1.2;
+      position: relative;
+    }
+    .sb-pad:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.12);
+    }
+    .sb-pad:active, .sb-pad.is-playing {
+      transform: scale(0.95);
+      filter: brightness(0.96);
+    }
+    .sb-pad.is-playing {
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+    }
+    .sb-pad .sb-emoji { font-size: 20px; line-height: 1; shrink: 0; }
+    .sb-pad .sb-key {
+      margin-left: auto;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      opacity: 0.65;
+      background: rgba(255,255,255,0.65);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .sb-pad-amber { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .sb-pad-emerald { background: #d1fae5; border-color: #6ee7b7; color: #065f46; }
+    .sb-pad-rose { background: #ffe4e6; border-color: #fda4af; color: #9f1239; }
+    .sb-pad-indigo { background: #e0e7ff; border-color: #a5b4fc; color: #3730a3; }
+    .sb-pad-sky { background: #e0f2fe; border-color: #7dd3fc; color: #075985; }
+    .sb-pad-orange { background: #ffedd5; border-color: #fdba74; color: #9a3412; }
+    .sb-pad-violet { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+    .sb-pad-teal { background: #ccfbf1; border-color: #5eead4; color: #115e59; }
     #board-stage-wrapper > div.bottom-3 .bg-slate-700 { background: #cbd5e1 !important; }
 
     /* Bright Modern Surfaces for Other Views (PDF Drop, Kho lớp, Lab 2D/3D, Sửa bài, Modals) */
@@ -526,52 +845,261 @@
     .cw-mode-pill.active { background: #0f172a !important; color: #dbe6d7 !important; }
 
   
-    /* === SINGLE-ROW FULL-VISIBILITY TOOLBAR CALIBRATION === */
-    #board-toolbar { padding: 3px 6px !important; }
-    #board-toolbar > div {
-      gap: 4px !important;
-      flex-wrap: nowrap !important;
-      justify-content: space-between !important;
-      align-items: center !important;
-      overflow: visible !important;
-      width: 100% !important;
+    /* ==================== KHO LỚP (VAULT) — HIGH-CONTRAST NEAT REDESIGN ==================== */
+    #view-vault {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
     }
-    #board-toolbar > div > div {
-      gap: 2.5px !important;
-      padding: 2.5px 4px !important;
-      min-width: 0;
+    #view-vault > aside {
+      background: #ffffff !important;
+      border-color: #dbe3ee !important;
+      box-shadow: 2px 0 12px rgba(15, 23, 42, 0.04);
+      padding: 14px !important;
+      gap: 10px !important;
     }
-    #board-toolbar .tool-btn {
-      min-width: 26px !important;
-      min-height: 28px !important;
-      padding: 0.18rem 0.22rem !important;
+    @media (min-width: 1024px) {
+      #view-vault > aside { width: 252px !important; }
+    }
+    #view-vault .text-emerald-200, #view-vault .text-emerald-300, #view-vault .text-emerald-400 { color: #047857 !important; }
+    #view-vault .text-sky-200, #view-vault .text-sky-300, #view-vault .text-sky-400 { color: #0369a1 !important; }
+    #view-vault .text-teal-200, #view-vault .text-teal-300, #view-vault .text-teal-400 { color: #0f766e !important; }
+    #view-vault .text-indigo-200, #view-vault .text-indigo-300 { color: #3730a3 !important; }
+    #view-vault .text-amber-200, #view-vault .text-amber-300, #view-vault .text-amber-400 { color: #b45309 !important; }
+    #view-vault .text-rose-200, #view-vault .text-rose-300, #view-vault .text-rose-400 { color: #b91c1c !important; }
+    #view-vault .text-slate-200, #view-vault .text-slate-300 { color: #1e293b !important; }
+    #view-vault .text-slate-400 { color: #475569 !important; }
+    #view-vault .text-slate-500 { color: #64748b !important; }
+
+    /* Inputs & Selects inside Vault */
+    #view-vault input[type="text"],
+    #view-vault select {
+      background: #f8fafc !important;
+      border: 1.5px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+      border-radius: 10px !important;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    }
+    #view-vault input[type="text"]::placeholder {
+      color: #94a3b8 !important;
+      font-weight: 400 !important;
+    }
+    #view-vault input[type="text"]:focus,
+    #view-vault select:focus {
+      background: #ffffff !important;
+      border-color: #0284c7 !important;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16) !important;
+      outline: none !important;
+    }
+
+    /* Storage badge */
+    #vault-storage-badge {
+      background: #e2e8f0 !important;
+      color: #0f172a !important;
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      padding: 2px 8px !important;
+      border-radius: 999px !important;
+    }
+
+    /* Class sidebar items */
+    #vault-add-class-btn {
+      background: #059669 !important;
+      color: #ffffff !important;
+      font-size: 14px !important;
+      border-radius: 10px !important;
+      padding: 6px 12px !important;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+    #vault-add-class-btn:hover { background: #047857 !important; }
+    #vault-classes-list > button,
+    #vault-classes-list > div {
+      font-size: 13px !important;
+      font-weight: 600 !important;
+      padding: 8px 10px !important;
+      border-radius: 10px !important;
+      color: #1e293b !important;
+    }
+    #vault-classes-list > button:hover,
+    #vault-classes-list > div:hover {
+      background: #f1f5f9 !important;
+    }
+    #vault-classes-list .bg-emerald-500\/20 {
+      background: #d1fae5 !important;
+      border-color: #10b981 !important;
+      color: #064e3b !important;
+      box-shadow: 0 1px 4px rgba(16, 185, 129, 0.15);
+    }
+    #vault-classes-list .bg-slate-950\/70 {
+      background: #e2e8f0 !important;
+      color: #1e293b !important;
+      font-weight: 700 !important;
+      font-size: 11px !important;
+      padding: 1px 7px !important;
+      border-radius: 999px !important;
+    }
+
+    /* Cloud Sync & Backup Footer */
+    #vault-cloud-sync-btn {
+      background: #eef2ff !important;
+      border: 1.5px solid #a5b4fc !important;
+      color: #3730a3 !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+      padding: 8px 10px !important;
+      border-radius: 10px !important;
+    }
+    #vault-cloud-sync-btn:hover { background: #e0e7ff !important; }
+    #vault-export-all-btn,
+    #view-vault label:has(#vault-import-input) {
+      background: #f8fafc !important;
+      border: 1.5px solid #cbd5e1 !important;
+      color: #1e293b !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      padding: 7px 8px !important;
+      border-radius: 10px !important;
+    }
+    #vault-export-all-btn:hover,
+    #view-vault label:has(#vault-import-input):hover {
+      background: #e2e8f0 !important;
+    }
+
+    /* Save Bar (Chỗ lưu bài) — Prominent, Neat, High-Contrast */
+    #vault-save-card {
+      background: #ffffff !important;
+      border: 1.5px solid #bae6fd !important;
+      border-left: 4px solid #0284c7 !important;
+      border-radius: 14px !important;
+      padding: 12px 14px !important;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.08) !important;
+    }
+    #vault-save-primary-btn {
+      background: linear-gradient(135deg, #0284c7, #0369a1) !important;
+      color: #ffffff !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      padding: 8px 16px !important;
+      border-radius: 10px !important;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+    }
+    #vault-save-primary-btn:hover { filter: brightness(1.06); }
+    #vault-save-as-btn {
+      background: #ccfbf1 !important;
+      border: 1.5px solid #14b8a6 !important;
+      color: #0f766e !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      padding: 7.5px 13px !important;
+      border-radius: 10px !important;
+    }
+    #vault-save-as-btn:hover { background: #99f6e4 !important; }
+    #vault-active-badge {
+      background: #e0f2fe !important;
+      border: 1px solid #7dd3fc !important;
+      color: #0369a1 !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      padding: 5px 10px !important;
+      border-radius: 9px !important;
+      margin-top: 8px !important;
+    }
+
+    /* Lessons Header & View Switcher */
+    #vault-list-heading {
+      font-size: 14.5px !important;
+      font-weight: 800 !important;
+      color: #0f172a !important;
+    }
+    #vault-view-list.bg-sky-500\/25,
+    #vault-view-grid.bg-sky-500\/25 {
+      background: #0284c7 !important;
+      color: #ffffff !important;
       border-radius: 8px !important;
     }
-    #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg {
-      width: 16.5px !important;
-      height: 16.5px !important;
-    }
-    #board-toolbar .color-dot { width: 16px !important; height: 16px !important; }
-    #stroke-size-popover .size-preset { width: 32px !important; height: 32px !important; border-radius: 10px !important; }
-    #stroke-size-popover input[type="range"] { width: 100% !important; }
 
-    @media (max-width: 1380px) {
-      #board-toolbar { padding: 3px 4px !important; }
-      #board-toolbar > div { gap: 3px !important; }
-      #board-toolbar > div > div { gap: 2px !important; padding: 2px 3px !important; }
-      #board-toolbar .tool-btn { min-width: 24px !important; min-height: 26px !important; padding: 0.14rem 0.16rem !important; }
-      #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { width: 15px !important; height: 15px !important; }
-      #board-toolbar .color-dot { width: 15px !important; height: 15px !important; }
+    /* Saved Lesson Cards / Rows */
+    #vault-lessons-list > div {
+      background: #ffffff !important;
+      border: 1.5px solid #dbe3ee !important;
+      border-radius: 13px !important;
+      padding: 11px 14px !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.1s ease;
     }
-    @media (max-width: 1220px) {
-      #board-toolbar > div { gap: 2px !important; }
-      #board-toolbar > div > div { gap: 1.5px !important; padding: 1.5px 2.5px !important; }
-      #board-toolbar .tool-btn { min-width: 22px !important; min-height: 25px !important; padding: 0.1rem 0.12rem !important; }
-      #board-toolbar .tool-btn i, #board-toolbar .tool-btn svg { width: 14px !important; height: 14px !important; }
-      #board-toolbar .color-dot { width: 14px !important; height: 14px !important; }
+    #vault-lessons-list > div:hover {
+      border-color: #38bdf8 !important;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.11);
+      transform: translateY(-1px);
+    }
+    #vault-lessons-list .text-xs { font-size: 13px !important; }
+    #vault-lessons-list .text-sm { font-size: 14.5px !important; }
+    #vault-lessons-list .text-\[11px\] { font-size: 12px !important; }
+    #vault-lessons-list .text-\[10px\] { font-size: 11.5px !important; }
+    #vault-lessons-list .bg-emerald-500\/15,
+    #vault-lessons-list .bg-emerald-500\/20 {
+      background: #d1fae5 !important;
+      border-color: #6ee7b7 !important;
+      color: #065f46 !important;
+      font-weight: 700 !important;
+    }
+    #vault-lessons-list .bg-sky-500\/15,
+    #vault-lessons-list .bg-sky-500\/20,
+    #vault-lessons-list .bg-sky-500\/25 {
+      background: #e0f2fe !important;
+      border-color: #7dd3fc !important;
+      color: #0369a1 !important;
+      font-weight: 700 !important;
+    }
+    #vault-lessons-list .bg-amber-500\/15,
+    #vault-lessons-list .bg-amber-500\/20 {
+      background: #fef3c7 !important;
+      border-color: #fcd34d !important;
+      color: #92400e !important;
+      font-weight: 700 !important;
+    }
+    #vault-lessons-list .bg-rose-500\/15,
+    #vault-lessons-list .bg-rose-500\/20 {
+      background: #fee2e2 !important;
+      border-color: #fca5a5 !important;
+      color: #b91c1c !important;
+      font-weight: 700 !important;
+    }
+    #vault-lessons-list .bg-slate-800,
+    #vault-lessons-list .bg-slate-800\/80,
+    #vault-lessons-list .bg-slate-950\/60 {
+      background: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #1e293b !important;
+      font-weight: 600 !important;
+    }
+    #vault-lessons-list .bg-sky-500,
+    #vault-lessons-list .bg-emerald-500 {
+      color: #ffffff !important;
+      font-weight: 700 !important;
     }
 
-  </style>
+    /* Save As Modal High-Contrast Light Support */
+    #saveas-confirm-vault {
+      background: linear-gradient(135deg, #059669, #0d9488) !important;
+      color: #ffffff !important;
+      font-size: 13px !important;
+    }
+    #saveas-confirm-disk {
+      background: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      color: #92400e !important;
+      font-size: 13px !important;
+    }
+    #saveas-class-select, #saveas-new-class, #saveas-title-input {
+      background: #f8fafc !important;
+      border: 1.5px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      font-size: 13px !important;
+      font-weight: 500 !important;
+    }
+</style>
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden">
 
@@ -614,7 +1142,7 @@
     <div id="header-board-tools" class="flex items-center gap-1.5 ml-auto shrink-0">
           <!-- Image / Undo / Redo / Clear / File Menu -->
           <div class="flex items-center gap-1 bg-slate-100/95 p-1 rounded-xl border border-slate-200/90 shrink-0">
-            <input id="pdf-upload-input" type="file" accept=".pdf,application/pdf" class="hidden" />
+            <input id="pdf-upload-input" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" />
             <label id="btn-insert-img-lbl" class="tool-btn text-teal-600 cursor-pointer" title="Chèn ảnh đề bài">
               <i data-lucide="image-plus" class="w-[18px] h-[18px]"></i>
               <input id="img-upload-input" type="file" accept="image/*" class="hidden" />
@@ -715,6 +1243,9 @@
           </div>
         </div>
       </div>
+      <button id="btn-open-soundboard" type="button" class="tool-btn bg-slate-800/80 text-violet-300 border-slate-700" title="Hiệu ứng âm thanh lớp học (Soundboard)">
+        <i data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
       <button id="btn-open-timer" class="tool-btn bg-slate-800/80 text-amber-300 border-slate-700" title="Đồng hồ đếm ngược">
         <i data-lucide="timer" class="w-4 h-4"></i>
         <span id="header-timer-badge" class="hidden md:inline text-xs font-mono">03:00</span>
@@ -1086,33 +1617,12 @@
             </button>
             <button id="btn-reset-palette" type="button" class="w-6 h-6 rounded-md hover:bg-slate-200 text-slate-500 flex items-center justify-center cursor-pointer transition shrink-0 text-xs font-bold" title="Khôi phục 8 màu mặc định">↺</button>
             <div class="w-px h-5 bg-slate-300/60 mx-0.5"></div>
-            <div class="relative shrink-0" id="stroke-size-wrap">
-              <button id="btn-stroke-size-toggle" type="button" class="h-7 px-1.5 rounded-lg bg-white hover:bg-sky-50 border border-slate-300/90 flex items-center gap-1 cursor-pointer transition shadow-xs" title="Chọn cỡ nét vẽ (1–28px)">
-                <span class="w-4 h-4 flex items-center justify-center shrink-0">
-                  <span id="stroke-size-pill-dot" class="rounded-full bg-slate-800 block transition-all" style="width:7px;height:7px;"></span>
-                </span>
-                <span id="stroke-size-pill-num" class="text-[11px] font-mono font-bold text-slate-700 leading-none">4</span>
-                <span class="text-[9px] text-slate-400 leading-none">▾</span>
-              </button>
-              <div id="stroke-size-popover" class="hidden absolute right-0 top-9 bg-white/98 backdrop-blur-xl border border-slate-300 rounded-2xl p-3 shadow-2xl z-[999] w-[225px] space-y-2.5">
-                <div class="flex items-center justify-between text-[11px] font-bold text-slate-700">
-                  <span>Cỡ nét vẽ (px)</span>
-                  <span id="board-size-label" class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 font-mono font-extrabold">4</span>
-                </div>
-                <div class="flex items-center justify-between gap-1.5">
-                  <button class="size-preset" data-size="2" title="2px"><span class="w-1.5 h-1.5 rounded-full bg-slate-700"></span></button>
-                  <button class="size-preset active" data-size="4" title="4px"><span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span></button>
-                  <button class="size-preset" data-size="8" title="8px"><span class="w-3.5 h-3.5 rounded-full bg-slate-700"></span></button>
-                  <button class="size-preset" data-size="14" title="14px"><span class="w-4 h-4 rounded-full bg-slate-700"></span></button>
-                  <button class="size-preset" data-size="22" title="22px"><span class="w-4 h-4 rounded-full bg-slate-900 ring-2 ring-slate-300"></span></button>
-                </div>
-                <div class="flex items-center gap-2 pt-0.5">
-                  <span class="text-[10px] font-mono text-slate-400">1</span>
-                  <input id="board-size" type="range" min="1" max="28" value="4" class="flex-1 accent-sky-500 cursor-pointer" title="Cỡ nét (1–28px)" />
-                  <span class="text-[10px] font-mono text-slate-400">28</span>
-                </div>
-              </div>
-            </div>
+            <button class="size-preset" data-size="2" title="2px"><span class="w-1.5 h-1.5 rounded-full bg-slate-200"></span></button>
+            <button class="size-preset active" data-size="4" title="4px"><span class="w-2.5 h-2.5 rounded-full bg-slate-200"></span></button>
+            <button class="size-preset" data-size="8" title="8px"><span class="w-3.5 h-3.5 rounded-full bg-slate-200"></span></button>
+            <button class="size-preset" data-size="14" title="14px"><span class="w-4 h-4 rounded-full bg-slate-200"></span></button>
+            <input id="board-size" type="range" min="1" max="28" value="4" class="w-11 accent-sky-500 cursor-pointer" title="Cỡ nét (1–28px)" />
+            <span id="board-size-label" class="text-[11px] font-mono font-semibold text-slate-600 w-5 text-right">4</span>
           </div>
 
           <!-- Direct 1-Tap Geometry Instruments -->
@@ -1214,7 +1724,37 @@
         <!-- Main Ink Layer -->
         <canvas id="board-ink-canvas" class="absolute inset-0 w-full h-full cursor-hand-pen"></canvas>
         <!-- Preview / Laser Layer -->
-        <canvas id="board-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+        <canvas id="board-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <!-- Freeze Top Pinned Problem Dock -->
+        <div id="freeze-top-dock" class="hidden">
+          <div id="freeze-top-header">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="inline-flex items-center gap-1 font-bold text-indigo-700">📌 Đề bài đang ghim</span>
+              <span id="freeze-top-meta" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold text-[11px]">Trang 1</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="freeze-zoom-out" type="button" class="ft-btn" title="Thu nhỏ ảnh đề">🔍−</button>
+              <button id="freeze-zoom-val" type="button" class="ft-btn font-mono" title="Đặt lại tỉ lệ 100%">100%</button>
+              <button id="freeze-zoom-in" type="button" class="ft-btn" title="Phóng to ảnh đề cho học sinh cuối lớp đọc rõ">🔍+</button>
+              <button id="freeze-recrop" type="button" class="ft-btn" title="Kéo chọn lại vùng đề bài khác">✂️ Chọn lại</button>
+              <button id="freeze-collapse" type="button" class="ft-btn" title="Thu gọn / Mở rộng khung đề bài">⬆️ Thu gọn</button>
+              <button id="freeze-close" type="button" class="ft-btn ft-btn-danger" title="Bỏ ghim đề bài">✕ Bỏ ghim</button>
+            </div>
+          </div>
+          <div id="freeze-top-body">
+            <img id="freeze-top-img" alt="Đề bài đang ghim" />
+          </div>
+          <div id="freeze-resize-handle" title="Kéo lên/xuống để thay đổi chiều cao khung đề bài"></div>
+        </div>
+        <!-- Freeze Top Interactive Crop Overlay -->
+        <div id="freeze-crop-overlay" class="hidden">
+          <div id="freeze-crop-box"></div>
+          <div id="freeze-crop-bar">
+            <span>✂️ Kéo khung quanh đề bài cần ghim cố định ở mép trên</span>
+            <button id="freeze-quick-top" type="button" class="px-2.5 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold cursor-pointer transition">📐 Ghim nhanh 1/3 trên</button>
+            <button id="freeze-crop-cancel" type="button" class="px-2.5 py-1 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold cursor-pointer transition">✕ Hủy</button>
+          </div>
+        </div>
         <!-- Vertical Scrollbar Track for Continuous Multi-Page Mode -->
         <!-- Floating Touch-Friendly Scroll Up / Down Buttons (No Mouse Drag Needed) -->
         <div id="board-scroll-btns" class="absolute right-5 top-1/2 -translate-y-1/2 flex flex-col gap-2 z-25 pointer-events-auto">
@@ -1435,6 +1975,13 @@
           <button id="btn-switch-new-board" type="button" class="tool-btn text-xs font-bold py-1 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500 shadow-sm cursor-pointer transition" title="Mở nhanh trang bảng trắng mới tách biệt (bấm lần nữa để quay lại đúng vị trí trang PDF đang viết)">
             <span id="btn-switch-new-board-lbl">📋 Bảng mới</span>
           </button>
+          <button id="btn-freeze-top" type="button" class="tool-btn text-xs font-bold py-1 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500 shadow-sm cursor-pointer transition" title="Khóa cố định đề bài ở mép trên (Freeze Top • Alt+F)">
+            <span id="btn-freeze-top-lbl">📌 Ghim đề</span>
+          </button>
+          <div id="btn-pdf-lines-group" title="Bật/tắt kẻ hàng nét mờ trên trang PDF để viết chữ thẳng hàng">
+            <button id="btn-pdf-lines-toggle" type="button">≡ Kẻ hàng</button>
+            <button id="btn-pdf-lines-menu" type="button" title="Chỉnh khoảng cách dòng, độ mờ và màu nét kẻ">▾</button>
+          </div>
           <button id="board-toggle-img-edit" class="tool-btn text-xs py-1 px-2 text-slate-300" title="Bật/tắt di chuyển ảnh đã dán">
             <i data-lucide="move" class="w-3.5 h-3.5"></i> <span class="hidden md:inline">Sửa ảnh</span>
           </button>
@@ -1470,7 +2017,7 @@
     <section id="view-doc" class="w-full h-full hidden flex-col items-center justify-start overflow-y-auto custom-scroll p-5 sm:p-8 bg-slate-950">
       <div class="w-full max-w-4xl space-y-6 my-auto">
         <div class="text-center space-y-1.5">
-          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Chèn tài liệu PDF & Ảnh đề bài</h1>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Chèn tài liệu PDF, Word (.docx) & Ảnh đề bài</h1>
           <p class="text-xs sm:text-sm text-slate-400">Kéo-thả tệp giảng dạy vào khung bên dưới — hệ thống tự động tách từng trang A4 sắc nét và chuyển ngay sang bảng viết trực tiếp.</p>
         </div>
 
@@ -1481,15 +2028,34 @@
               <i data-lucide="upload-cloud" class="w-8 h-8"></i>
             </div>
             <div>
-              <div class="text-base font-bold text-white">Kéo-thả file PDF vào đây</div>
+              <div class="text-base font-bold text-white">Kéo-thả file PDF hoặc Word (.docx) vào đây</div>
               <div class="text-xs text-slate-400 mt-1">Hiển thị full màn hình liên tiếp, giữ chuẩn 100% công thức & bố cục gốc</div>
             </div>
             <button id="doc-browse-btn" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:opacity-95 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-sky-500/20">
-              <i data-lucide="folder-open" class="w-4 h-4"></i> Chọn file PDF từ máy
+              <i data-lucide="folder-open" class="w-4 h-4"></i> Chọn file PDF / Word (.docx)
             </button>
-            <div class="flex items-center gap-2 text-[11px]">
-              <span class="px-2.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300 font-semibold">.PDF (tối đa 40 trang)</span>
-              <span class="px-2.5 py-0.5 rounded-md bg-sky-500/15 text-sky-300 font-semibold">Cuộn liên tiếp</span>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-[11px]">
+              <span class="px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-700 font-bold">.PDF (tối đa 40 trang)</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-700 font-bold">.DOCX (Word)</span>
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-100 text-sky-700 font-bold">Cuộn liên tiếp</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-[12px] text-slate-700" onclick="event.stopPropagation()">
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-emerald-800 font-bold cursor-pointer select-none" title="Tự nhận diện Câu 1, Câu 2, Bài 1... trong PDF rồi chụp nguyên bản 100% và chừa khoảng trắng ngay dưới từng câu">
+                <input id="doc-split-questions" type="checkbox" checked class="w-4 h-4 accent-emerald-600 cursor-pointer" />
+                <span>✂️ Tách từng câu & chừa chỗ giải</span>
+              </label>
+              <div class="inline-flex items-center gap-1.5">
+                <label for="doc-extra-space" class="font-bold text-slate-700">Khoảng trắng:</label>
+                <select id="doc-extra-space" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-[12px] font-bold text-slate-900 cursor-pointer outline-none focus:border-sky-500">
+                  <option value="0">Không chừa (0%)</option>
+                  <option value="0.35">Vừa (+35%)</option>
+                  <option value="0.55" selected>Rộng (+55%)</option>
+                  <option value="0.80">Rất rộng (+80%)</option>
+                </select>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-600 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 max-w-lg leading-snug">
+              <b>Mẹo giữ chuẩn 100% công thức MathType/OMML:</b> trên Word nhấn <kbd class="font-mono font-bold text-amber-800">⌘P → Save as PDF</kbd> rồi kéo PDF vào đây, hoặc chụp ảnh từng câu ở thẻ bên phải để tự chừa khoảng trắng giải bài.
             </div>
           </div>
 
@@ -1502,8 +2068,12 @@
               <div class="text-sm font-bold text-white">Chèn hoặc Dán ảnh đề</div>
               <div class="text-xs text-slate-400 mt-1">Chụp màn hình câu hỏi rồi nhấn <kbd class="text-teal-300 font-semibold">⌘V / Ctrl+V</kbd> ngay tại đây</div>
             </div>
-            <button id="doc-img-browse-btn" type="button" class="w-full py-2 px-3 rounded-xl bg-teal-500/20 hover:bg-teal-500/30 text-teal-200 border border-teal-500/30 font-semibold text-xs transition cursor-pointer">
-              Chọn file ảnh từ máy
+            <button id="doc-img-browse-btn" type="button" class="w-full py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs transition cursor-pointer shadow-sm">
+              Chọn 1 ảnh chèn nhanh
+            </button>
+            <input id="doc-multi-img-input" type="file" accept="image/*" multiple class="hidden" />
+            <button id="doc-multi-img-btn" type="button" class="w-full py-2 px-3 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-300 font-bold text-xs transition cursor-pointer" title="Chọn nhiều ảnh chụp đề để tạo từng trang giải có khoảng trắng ở dưới">
+              📸 Chụp/Chọn nhiều ảnh đề (tự chừa chỗ giải)
             </button>
           </div>
         </div>
@@ -1562,34 +2132,36 @@
 
       <!-- Right Column: Slim 1-Row Save Strip + Scannable Lessons List/Grid -->
       <div class="flex-1 flex flex-col min-h-0 overflow-y-auto custom-scroll p-3 sm:p-4 space-y-3">
-        <!-- Ultra-Compact 1-Row Save Bar -->
-        <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 shadow-sm">
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="flex items-center gap-1.5 text-xs font-bold text-sky-300 shrink-0">
-              <i data-lucide="save" class="w-3.5 h-3.5"></i>
-              <span class="hidden sm:inline">Lưu bài:</span>
+        <!-- Crisp Spacious Save Bar -->
+        <div id="vault-save-card" class="bg-white border border-sky-200 rounded-xl px-3.5 py-3 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-1.5 text-[13px] font-extrabold text-sky-700">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              <span>Lưu bài giảng hiện tại</span>
             </div>
-            <select id="vault-save-class" class="w-28 sm:w-32 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white outline-none"></select>
-            <input id="vault-save-title" type="text" placeholder="Nhập tên bài giảng..." class="flex-1 min-w-[160px] bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
-            <button id="vault-save-primary-btn" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs flex items-center gap-1 cursor-pointer whitespace-nowrap">
-              <i data-lucide="save" class="w-3.5 h-3.5"></i> <span id="vault-save-primary-label">Lưu</span>
-            </button>
-            <button id="vault-save-as-btn" type="button" class="px-2.5 py-1.5 rounded-lg bg-teal-500/20 hover:bg-teal-500/35 border border-teal-400/40 text-teal-200 font-semibold text-xs flex items-center gap-1 cursor-pointer whitespace-nowrap" title="Lưu thành bài mới hoặc tạo lớp mới">
-              <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i> Save As
-            </button>
-            <label class="flex items-center gap-1 text-[11px] text-slate-400 cursor-pointer pl-1 ml-auto sm:ml-0" title="Tự động lưu cập nhật khi thầy viết tiếp trên bài đã lưu">
-              <input id="vault-autosave-toggle" type="checkbox" checked class="accent-emerald-400 cursor-pointer" />
-              <span>Tự lưu</span>
+            <label class="flex items-center gap-1.5 text-[12px] font-semibold text-slate-600 cursor-pointer select-none" title="Tự động lưu cập nhật khi thầy viết tiếp trên bài đã lưu">
+              <input id="vault-autosave-toggle" type="checkbox" checked class="w-4 h-4 accent-emerald-600 cursor-pointer" />
+              <span>Tự động lưu</span>
             </label>
           </div>
-          <div id="vault-active-badge" class="hidden mt-1.5 text-[11px] text-sky-300/90 flex items-center gap-1.5 truncate"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="vault-save-class" class="w-36 sm:w-40 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-slate-900 outline-none" title="Chọn lớp lưu bài"></select>
+            <input id="vault-save-title" type="text" placeholder="Nhập tên bài giảng (VD: Toán 11 - Ôn tập HK1)..." class="flex-1 min-w-[200px] bg-slate-50 border border-slate-300 focus:border-sky-500 rounded-lg px-3 py-2 text-[13px] text-slate-900 outline-none" />
+            <button id="vault-save-primary-btn" type="button" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-[13px] flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+              <i data-lucide="save" class="w-4 h-4"></i> <span id="vault-save-primary-label">Lưu</span>
+            </button>
+            <button id="vault-save-as-btn" type="button" class="px-3.5 py-2 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-400 text-teal-800 font-bold text-[13px] flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="Lưu thành bài mới hoặc tạo lớp mới">
+              <i data-lucide="file-plus-2" class="w-4 h-4"></i> Lưu thành bài mới
+            </button>
+          </div>
+          <div id="vault-active-badge" class="hidden mt-2 text-[12px] text-sky-800 flex items-center gap-1.5 truncate"></div>
         </div>
 
         <!-- Clean Lessons Header: Count + Search + List/Grid Toggle -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div id="vault-list-heading" class="text-xs font-bold text-slate-200">Bài đã lưu</div>
           <div class="flex items-center gap-1.5">
-            <input id="vault-search-input" type="text" placeholder="Tìm nhanh tên bài..." class="w-40 sm:w-52 bg-slate-900 border border-slate-700 focus:border-sky-400 rounded-lg px-2.5 py-1 text-xs text-white outline-none" />
+            <input id="vault-search-input" type="text" placeholder="Tìm nhanh tên bài..." class="w-48 sm:w-64 bg-white border border-slate-300 focus:border-sky-500 rounded-lg px-3 py-1.5 text-[13px] text-slate-900 outline-none" />
             <div class="inline-flex rounded-lg bg-slate-900 border border-slate-800 p-0.5">
               <button id="vault-view-list" type="button" class="px-2 py-1 rounded-md bg-sky-500/25 text-sky-200 text-[11px] font-semibold flex items-center gap-1 cursor-pointer" title="Xem dạng danh sách gọn">
                 <i data-lucide="list" class="w-3.5 h-3.5"></i>
@@ -2754,6 +3326,7 @@
     ctx.restore();
   }
 
+  window.mathStageRedrawBg = () => { try { drawBoardBg(); } catch (_) {} };
   function drawBoardBg() {
     const w = bgCanvas.clientWidth, h = bgCanvas.clientHeight;
     bgCtx.clearRect(0, 0, w, h);
@@ -2784,6 +3357,7 @@
           bgCtx.imageSmoothingEnabled = true;
           bgCtx.imageSmoothingQuality = 'high';
           bgCtx.drawImage(p.pdfImage, r.x, r.y, r.w, r.h);
+          if (typeof drawPdfGuideLines === "function") drawPdfGuideLines(bgCtx, r.x, r.y, r.w, r.h);
         } else {
           bgCtx.fillStyle = boardState.bgColor;
           bgCtx.fillRect(r.x, r.y, r.w, r.h);
@@ -2821,6 +3395,7 @@
         bgCtx.shadowColor = 'rgba(0,0,0,0.35)';
         bgCtx.shadowBlur = 16;
         bgCtx.drawImage(img, dx, dy, dw, dh);
+        if (typeof drawPdfGuideLines === "function") drawPdfGuideLines(bgCtx, dx, dy, dw, dh);
         bgCtx.restore();
       }
       const track = $('board-vscroll-track');
@@ -4009,7 +4584,7 @@
   // Ink-to-Shape Recognizer (Scrble Ink style)
   function recognizeHandShape(stroke) {
     const pts = stroke.points;
-    if (!pts || pts.length < 6) return null;
+    if (!pts || pts.length < 5) return null;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, pathLen = 0;
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
@@ -4018,36 +4593,56 @@
       if (i > 0) pathLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
     }
     const w = maxX - minX, h = maxY - minY, diag = Math.hypot(w, h);
-    if (diag < 22) return null;
+    if (diag < 20) return null;
     const p0 = pts[0], p1 = pts[pts.length - 1];
     const endDist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
 
-    // 1. Straight Line Detection
-    if (endDist > 22 && pathLen / endDist < 1.12) {
+    // 1. Straight Line Detection (with 7° horizontal/vertical snap)
+    if (endDist > 20 && pathLen / endDist < 1.15) {
       let maxDev = 0;
       for (const p of pts) {
         const dev = Math.abs((p1.y - p0.y) * p.x - (p1.x - p0.x) * p.y + p1.x * p0.y - p1.y * p0.x) / endDist;
         if (dev > maxDev) maxDev = dev;
       }
-      if (maxDev < Math.max(10, endDist * 0.065)) {
+      if (maxDev < Math.max(10, endDist * 0.072)) {
         let x2 = p1.x, y2 = p1.y;
         const ang = Math.abs(Math.atan2(y2 - p0.y, x2 - p0.x) * 180 / Math.PI);
-        if (ang < 6 || ang > 174) y2 = p0.y;
-        else if (Math.abs(ang - 90) < 6) x2 = p0.x;
-        return { tool: 'line', color: stroke.color, size: stroke.size, x1: p0.x, y1: p0.y, x2, y2 };
+        if (ang < 7 || ang > 173) y2 = p0.y;
+        else if (Math.abs(ang - 90) < 7) x2 = p0.x;
+        return { tool: 'line', color: stroke.color, size: stroke.size, x1: p0.x, y1: p0.y, x2, y2, _snapLabel: 'Đường thẳng' };
       }
     }
 
-    // 2. Closed Shape Detection (Circle, Triangle, Rectangle)
-    if (endDist < Math.max(32, diag * 0.36) && pathLen > diag * 1.8) {
+    // 2. Closed Shape Detection (Circle, Ellipse, Triangle, Square, Rectangle)
+    if (endDist < Math.max(36, diag * 0.38) && pathLen > diag * 1.65) {
       const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const rx = w / 2, ry = h / 2;
+
+      // 2a. Circle
       const dists = pts.map((p) => Math.hypot(p.x - cx, p.y - cy));
       const meanR = dists.reduce((a, b) => a + b, 0) / dists.length;
       const stdR = Math.sqrt(dists.reduce((a, b) => a + (b - meanR) ** 2, 0) / dists.length);
-      if (meanR > 14 && stdR / meanR < 0.21 && Math.abs(w - h) / Math.max(w, h) < 0.28) {
-        return { tool: 'circle', color: stroke.color, size: stroke.size, x1: cx, y1: cy, x2: cx + meanR, y2: cy };
+      if (meanR > 12 && stdR / meanR < 0.21 && Math.abs(w - h) / Math.max(w, h) < 0.26) {
+        return { tool: 'circle', color: stroke.color, size: stroke.size, x1: cx, y1: cy, x2: cx + meanR, y2: cy, _snapLabel: 'Hình tròn' };
       }
-      // Simplify with Ramer-Douglas-Peucker to detect Triangle or Rectangle
+
+      // 2b. Ellipse (rendered smoothly as 64-vertex closed polygon)
+      if (rx > 12 && ry > 12) {
+        const eVals = pts.map((p) => Math.hypot((p.x - cx) / rx, (p.y - cy) / ry));
+        const meanE = eVals.reduce((a, b) => a + b, 0) / eVals.length;
+        const stdE = Math.sqrt(eVals.reduce((a, b) => a + (b - meanE) ** 2, 0) / eVals.length);
+        if (Math.abs(meanE - 1) < 0.14 && stdE < 0.16 && Math.abs(w - h) / Math.max(w, h) >= 0.26) {
+          const ePts = [];
+          const N = 64;
+          for (let k = 0; k < N; k++) {
+            const a = (k / N) * Math.PI * 2;
+            ePts.push({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
+          }
+          return { tool: 'poly', color: stroke.color, size: stroke.size, pts: ePts, closed: true, _snapLabel: 'Hình elip' };
+        }
+      }
+
+      // 2c. Simplify with Ramer-Douglas-Peucker to detect Triangle / Square / Rectangle
       function rdp(list, eps) {
         if (list.length < 3) return list;
         let maxD = 0, idx = 0;
@@ -4064,17 +4659,96 @@
         }
         return [a, b];
       }
-      const simp = rdp(pts, diag * 0.085);
+      const simp = rdp(pts, diag * 0.08);
       const verts = simp.slice(0, -1);
       if (verts.length === 3) {
-        return { tool: 'poly', color: stroke.color, size: stroke.size, pts: verts, closed: true };
+        return { tool: 'poly', color: stroke.color, size: stroke.size, pts: verts, closed: true, _snapLabel: 'Tam giác' };
       }
       if (verts.length === 4) {
-        return { tool: 'rect', color: stroke.color, size: stroke.size, x1: minX, y1: minY, x2: maxX, y2: maxY };
+        const aspectDiff = Math.abs(w - h) / Math.max(w, h);
+        if (aspectDiff < 0.14) {
+          const side = (w + h) / 2;
+          return {
+            tool: 'rect', color: stroke.color, size: stroke.size,
+            x1: cx - side / 2, y1: cy - side / 2, x2: cx + side / 2, y2: cy + side / 2,
+            _snapLabel: 'Hình vuông'
+          };
+        }
+        return { tool: 'rect', color: stroke.color, size: stroke.size, x1: minX, y1: minY, x2: maxX, y2: maxY, _snapLabel: 'Hình chữ nhật' };
       }
     }
     return null;
   }
+
+  // Live Hold-to-Snap state (keeps normal handwriting 100% raw & untouched)
+  const snapHold = {
+    timer: null,
+    snapped: null,
+    anchorPt: null,
+    labelTimer: null,
+  };
+  const clearSnapHoldTimer = () => {
+    if (snapHold.timer) { clearTimeout(snapHold.timer); snapHold.timer = null; }
+  };
+  const clearSnapBadge = () => {
+    if (snapHold.labelTimer) { clearTimeout(snapHold.labelTimer); snapHold.labelTimer = null; }
+    fxCtx.clearRect(0, 0, fxCanvas.clientWidth, fxCanvas.clientHeight);
+  };
+  const drawSnapBadge = (label, sx, sy) => {
+    if (!label) return;
+    fxCtx.save();
+    fxCtx.font = 'bold 12px Inter, system-ui, sans-serif';
+    const txt = '✨ ' + label;
+    const tw = fxCtx.measureText(txt).width;
+    const bx = Math.max(8, Math.min(fxCanvas.clientWidth - tw - 22, sx + 12));
+    const by = Math.max(28, sy - 16);
+    fxCtx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+    fxCtx.strokeStyle = '#38bdf8';
+    fxCtx.lineWidth = 1.4;
+    fxCtx.beginPath();
+    if (fxCtx.roundRect) fxCtx.roundRect(bx, by - 17, tw + 14, 24, 999);
+    else fxCtx.rect(bx, by - 17, tw + 14, 24);
+    fxCtx.fill();
+    fxCtx.stroke();
+    fxCtx.fillStyle = '#e0f2fe';
+    fxCtx.fillText(txt, bx + 7, by - 1);
+    fxCtx.restore();
+  };
+  const scheduleHoldSnap = (spt, oy) => {
+    clearSnapHoldTimer();
+    const cs = boardState.currentStroke;
+    if (!cs || !['pen', 'brush', 'fountain', 'chalk', 'pencil'].includes(cs.tool)) return;
+    if (!cs.points || cs.points.length < 5) return;
+    snapHold.anchorPt = { x: spt.x, y: spt.y };
+    snapHold.timer = setTimeout(() => {
+      if (!boardState.currentStroke || snapHold.snapped) return;
+      const rec = recognizeHandShape(boardState.currentStroke);
+      if (!rec) return;
+      snapHold.snapped = rec;
+      // Redraw main ink with the crisp snapped shape immediately!
+      redrawBoardInk();
+      inkCtx.save();
+      inkCtx.translate(boardState.panX, boardState.panY);
+      inkCtx.scale(boardState.zoom, boardState.zoom);
+      inkCtx.translate(0, oy);
+      drawStroke(inkCtx, rec);
+      inkCtx.restore();
+      // Subtle cyan pulse ring + floating shape label on fxCanvas
+      clearSnapBadge();
+      fxCtx.save();
+      fxCtx.strokeStyle = '#0ea5e9';
+      fxCtx.lineWidth = 2.5;
+      fxCtx.beginPath();
+      fxCtx.arc(spt.x, spt.y, 16, 0, Math.PI * 2);
+      fxCtx.stroke();
+      fxCtx.restore();
+      drawSnapBadge(rec._snapLabel, spt.x, spt.y);
+      snapHold.labelTimer = setTimeout(() => {
+        if (!snapHold.snapped) clearSnapBadge();
+        else clearSnapBadge();
+      }, 900);
+    }, 480);
+  };
 
   inkCanvas.addEventListener('pointerdown', (e) => {
     if (boardState.imgEditMode) return;
@@ -4124,7 +4798,6 @@
     }
     inkCanvas.setPointerCapture(e.pointerId);
     boardState.isDrawing = true;
-    boardState.currentStroke = null;
     const _snapTools = new Set(['line', 'dashed', 'arrow', 'dbl-arrow']);
     if (_snapTools.has(boardState.tool)) {
       const sp = snapToPageEndpoint(boardState.pages[target.idx] || getCurPage(), lpt);
@@ -4280,6 +4953,26 @@
       return;
     }
     if (boardState.currentStroke) {
+      if (snapHold.snapped) {
+        // After snapping to a straight line, allow dragging endpoint smoothly
+        if (snapHold.snapped.tool === 'line') {
+          let x2 = lpt.x, y2 = lpt.y;
+          const x1 = snapHold.snapped.x1, y1 = snapHold.snapped.y1;
+          const ang = Math.abs(Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI);
+          if (ang < 7 || ang > 173) y2 = y1;
+          else if (Math.abs(ang - 90) < 7) x2 = x1;
+          snapHold.snapped.x2 = x2;
+          snapHold.snapped.y2 = y2;
+          redrawBoardInk();
+          inkCtx.save();
+          inkCtx.translate(boardState.panX, boardState.panY);
+          inkCtx.scale(boardState.zoom, boardState.zoom);
+          inkCtx.translate(0, oy);
+          drawStroke(inkCtx, snapHold.snapped);
+          inkCtx.restore();
+        }
+        return;
+      }
       boardState.currentStroke.points.push({ x: lpt.x, y: lpt.y, p: e.pressure || 0.5, pt: e.pointerType || 'mouse', t: performance.now() });
       redrawBoardInk();
       inkCtx.save();
@@ -4288,12 +4981,13 @@
       inkCtx.translate(0, oy);
       drawStroke(inkCtx, boardState.currentStroke);
       inkCtx.restore();
+      // Reset hold timer if pen moved > 7px from anchor
+      if (!snapHold.anchorPt || Math.hypot(spt.x - snapHold.anchorPt.x, spt.y - snapHold.anchorPt.y) > 7) {
+        scheduleHoldSnap(spt, oy);
+      }
     } else if (boardState.startPt) {
-      const _dpr = Math.min(window.devicePixelRatio || 1, 2);
-      fxCtx.setTransform(_dpr, 0, 0, _dpr, 0, 0);
       fxCtx.clearRect(0, 0, fxCanvas.clientWidth, fxCanvas.clientHeight);
       fxCtx.save();
-      try {
       fxCtx.translate(boardState.panX, boardState.panY);
       fxCtx.scale(boardState.zoom, boardState.zoom);
       fxCtx.translate(0, oy);
@@ -4310,6 +5004,7 @@
               else { st.x2 = px; st.y2 = py; }
               const b = getStrokeBounds(st);
               if (b) boardState.selBox = b;
+              fxCtx.restore();
               redrawBoardInk();
               renderSelectionOverlay();
               return;
@@ -4320,6 +5015,7 @@
           boardState.selBox.minX += dx; boardState.selBox.maxX += dx;
           boardState.selBox.minY += dy; boardState.selBox.maxY += dy;
           boardState.selDragLast = lpt;
+          fxCtx.restore();
           redrawBoardInk();
           renderSelectionOverlay();
           return;
@@ -4355,11 +5051,10 @@
         fxCtx.strokeRect(rx, ry, rw, rh);
       } else {
         const _snapTools = new Set(['line', 'dashed', 'arrow', 'dbl-arrow']);
-        const activePage = boardState.pages[boardState.activeStrokePage] || getCurPage();
         let endPt = lpt;
         if (_snapTools.has(boardState.tool)) {
           if (e.shiftKey || boardState.angleLock) endPt = applyAngleLock(boardState.startPt, lpt);
-          const ep = snapToPageEndpoint(activePage, endPt);
+          const ep = snapToPageEndpoint(page, endPt);
           endPt = { x: ep.x, y: ep.y };
           if (boardState.startPt.snapped) drawSnapRing(fxCtx, boardState.startPt.x, boardState.startPt.y, boardState.startPt.type || 'end');
           if (ep.snapped) drawSnapRing(fxCtx, ep.x, ep.y, ep.type);
@@ -4370,9 +5065,7 @@
           x1: boardState.startPt.x, y1: boardState.startPt.y, x2: endPt.x, y2: endPt.y
         });
       }
-      } finally {
-        fxCtx.restore();
-      }
+      fxCtx.restore();
     }
   });
 
@@ -4434,14 +5127,22 @@
       return;
     }
     if (boardState.currentStroke) {
-      if (boardState.smoothPen && boardState.currentStroke.points && boardState.currentStroke.points.length >= 3 && !['eraser', 'area-eraser', 'stroke-eraser'].includes(boardState.currentStroke.tool)) {
-        // Post-stroke smoothing disabled per user preference
-      }
-      if (boardState.currentStroke.points.length > 1) {
+      clearSnapHoldTimer();
+      snapHold.anchorPt = null;
+      if (snapHold.snapped) {
+        const cleanShape = Object.assign({}, snapHold.snapped);
+        delete cleanShape._snapLabel;
+        page.strokes.push(cleanShape);
+        page.redo = [];
+        snapHold.snapped = null;
+      } else if (boardState.currentStroke.points.length > 1) {
         let finalStroke = boardState.currentStroke;
-        if (boardState.autoShape && ['pen', 'brush', 'fountain', 'chalk'].includes(finalStroke.tool)) {
+        if (boardState.autoShape && ['pen', 'brush', 'fountain', 'chalk', 'pencil'].includes(finalStroke.tool)) {
           const rec = recognizeHandShape(finalStroke);
-          if (rec) finalStroke = rec;
+          if (rec) {
+            delete rec._snapLabel;
+            finalStroke = rec;
+          }
         }
         page.strokes.push(finalStroke);
         page.redo = [];
@@ -4463,7 +5164,6 @@
         });
         page.redo = [];
       }
-      boardState.startPt = null;
     }
     redrawBoardInk();
     if (typeof scheduleVaultAutoSave === 'function') scheduleVaultAutoSave();
@@ -4605,14 +5305,6 @@
     boardState.size = Number(val);
     $('board-size').value = val;
     $('board-size-label').textContent = val;
-      const pillNum = $('stroke-size-pill-num');
-      if (pillNum) pillNum.textContent = val;
-      const pillDot = $('stroke-size-pill-dot');
-      if (pillDot) {
-        const px = Math.max(4, Math.min(14, Math.round(3 + Number(val) * 0.45)));
-        pillDot.style.width = px + 'px';
-        pillDot.style.height = px + 'px';
-      }
     document.querySelectorAll('.size-preset').forEach((b) => {
       b.classList.toggle('active', Number(b.dataset.size) === Number(val));
     });
@@ -4933,7 +5625,7 @@
   $('btn-toggle-autoshape').addEventListener('click', () => {
     boardState.autoShape = !boardState.autoShape;
     $('btn-toggle-autoshape').classList.toggle('active', boardState.autoShape);
-    showToast(boardState.autoShape ? 'Đã bật Nhận diện hình vẽ tay (đoạn thẳng, tròn, tam giác, chữ nhật)' : 'Đã tắt Nhận diện hình vẽ tay');
+    showToast(boardState.autoShape ? 'Đã bật Nhận diện hình vẽ tay (tự động nắn khi giữ bút 0,5s — bật nút này để nắn ngay khi nhấc bút)' : 'Đã tắt Nhận diện hình vẽ tay');
   });
 
   // Selection Floating Bar Actions (Duplicate / Delete / Clear)
@@ -5145,6 +5837,339 @@
       btn.title = 'Mở nhanh trang bảng trắng mới tách biệt (bấm lần nữa để quay lại đúng trang PDF)';
     }
   };
+
+  // ==================== FREEZE TOP (KHÓA CỐ ĐỊNH ĐỀ BÀI Ở MÉP TRÊN) ====================
+  (() => {
+    const btnFreeze = $('btn-freeze-top');
+    const lblFreeze = $('btn-freeze-top-lbl');
+    const dock = $('freeze-top-dock');
+    const bodyEl = $('freeze-top-body');
+    const imgEl = $('freeze-top-img');
+    const metaEl = $('freeze-top-meta');
+    const resizeHandle = $('freeze-resize-handle');
+    const overlay = $('freeze-crop-overlay');
+    const cropBox = $('freeze-crop-box');
+    const stageWrap = $('board-stage-wrapper');
+    if (!btnFreeze || !dock || !overlay || !stageWrap) return;
+
+    const freezeState = {
+      active: false,
+      collapsed: false,
+      zoom: 1,
+      baseWidth: 600,
+      baseHeight: 160,
+      bodyHeight: 170,
+      isSelecting: false,
+      startX: 0,
+      startY: 0,
+      curX: 0,
+      curY: 0,
+      isResizing: false,
+      resizeStartY: 0,
+      resizeStartH: 170,
+    };
+
+    const updateFreezeBtnUI = () => {
+      if (freezeState.active) {
+        btnFreeze.classList.add('is-pinned');
+        if (lblFreeze) lblFreeze.textContent = '📌 Đang ghim';
+      } else {
+        btnFreeze.classList.remove('is-pinned');
+        if (lblFreeze) lblFreeze.textContent = '📌 Ghim đề';
+      }
+    };
+
+    const applyFreezeZoom = () => {
+      const pct = Math.round(freezeState.zoom * 100);
+      const zBtn = $('freeze-zoom-val');
+      if (zBtn) zBtn.textContent = pct + '%';
+      imgEl.style.width = Math.round(freezeState.baseWidth * freezeState.zoom) + 'px';
+    };
+
+    const applyBodyHeight = (h) => {
+      const maxH = Math.max(120, Math.round(stageWrap.clientHeight * 0.62));
+      freezeState.bodyHeight = Math.max(64, Math.min(maxH, Math.round(h)));
+      bodyEl.style.height = freezeState.bodyHeight + 'px';
+    };
+
+    const closeCropOverlay = () => {
+      freezeState.isSelecting = false;
+      overlay.classList.add('hidden');
+      overlay.style.background = 'rgba(15, 23, 42, 0.32)';
+      cropBox.style.display = 'none';
+    };
+
+    const openCropOverlay = () => {
+      // Temporarily hide dock while selecting so user can see full top of PDF/board
+      if (freezeState.active) dock.classList.add('hidden');
+      freezeState.isSelecting = false;
+      cropBox.style.display = 'none';
+      overlay.style.background = 'rgba(15, 23, 42, 0.32)';
+      overlay.classList.remove('hidden');
+    };
+
+    const captureRegionToFreeze = (x, y, w, h) => {
+      const stageRect = stageWrap.getBoundingClientRect();
+      const bgCanvas = $('board-bg-canvas');
+      const inkCanvas = $('board-ink-canvas');
+      if (!bgCanvas || !inkCanvas || stageRect.width < 10 || stageRect.height < 10) return;
+
+      const rx = Math.max(0, Math.min(x, stageRect.width - 10));
+      const ry = Math.max(0, Math.min(y, stageRect.height - 10));
+      const rw = Math.max(24, Math.min(w, stageRect.width - rx));
+      const rh = Math.max(20, Math.min(h, stageRect.height - ry));
+
+      const bgScaleX = bgCanvas.width / stageRect.width;
+      const bgScaleY = bgCanvas.height / stageRect.height;
+      const inkScaleX = inkCanvas.width / stageRect.width;
+      const inkScaleY = inkCanvas.height / stageRect.height;
+      const outScale = Math.max(window.devicePixelRatio || 1, bgScaleX, 1.5);
+
+      const off = document.createElement('canvas');
+      off.width = Math.max(1, Math.round(rw * outScale));
+      off.height = Math.max(1, Math.round(rh * outScale));
+      const ctx = off.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, off.width, off.height);
+
+      // 1. Background / PDF layer
+      try {
+        ctx.drawImage(
+          bgCanvas,
+          rx * bgScaleX, ry * bgScaleY, rw * bgScaleX, rh * bgScaleY,
+          0, 0, off.width, off.height
+        );
+      } catch (err) {}
+
+      // 2. Pasted floating images layer (if any overlap the crop)
+      const imgLayer = $('board-images-layer');
+      if (imgLayer) {
+        const imgs = imgLayer.querySelectorAll('img');
+        imgs.forEach((im) => {
+          try {
+            const ir = im.getBoundingClientRect();
+            const relL = ir.left - stageRect.left;
+            const relT = ir.top - stageRect.top;
+            if (relL + ir.width > rx && relL < rx + rw && relT + ir.height > ry && relT < ry + rh) {
+              ctx.drawImage(
+                im,
+                (relL - rx) * outScale,
+                (relT - ry) * outScale,
+                ir.width * outScale,
+                ir.height * outScale
+              );
+            }
+          } catch (err) {}
+        });
+      }
+
+      // 3. Ink / annotation layer
+      try {
+        ctx.drawImage(
+          inkCanvas,
+          rx * inkScaleX, ry * inkScaleY, rw * inkScaleX, rh * inkScaleY,
+          0, 0, off.width, off.height
+        );
+      } catch (err) {}
+
+      const dataUrl = off.toDataURL('image/png');
+      imgEl.src = dataUrl;
+      freezeState.baseWidth = Math.min(rw, Math.max(260, stageRect.width - 36));
+      freezeState.baseHeight = rh;
+      freezeState.zoom = 1;
+      freezeState.active = true;
+      freezeState.collapsed = false;
+
+      if (metaEl) {
+        const pgNum = (typeof boardState !== 'undefined' && boardState.pages)
+          ? `Trang ${(boardState.currentPage || 0) + 1} / ${boardState.pages.length}`
+          : 'Đề đang ghim';
+        metaEl.textContent = pgNum;
+      }
+
+      dock.classList.remove('is-collapsed');
+      const colBtn = $('freeze-collapse');
+      if (colBtn) colBtn.textContent = '⬆️ Thu gọn';
+
+      applyFreezeZoom();
+      const autoH = Math.min(Math.round(stageWrap.clientHeight * 0.36), Math.max(88, Math.round(rh + 16)));
+      applyBodyHeight(autoH);
+
+      closeCropOverlay();
+      dock.classList.remove('hidden');
+      updateFreezeBtnUI();
+    };
+
+    // Trigger button
+    btnFreeze.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openCropOverlay();
+    });
+
+    // Quick pin top 1/3 button
+    if ($('freeze-quick-top')) {
+      $('freeze-quick-top').addEventListener('pointerdown', (e) => e.stopPropagation());
+      $('freeze-quick-top').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const w = stageWrap.clientWidth;
+        const h = stageWrap.clientHeight;
+        const padX = Math.min(36, Math.round(w * 0.03));
+        captureRegionToFreeze(padX, 8, w - padX * 2, Math.max(120, Math.round(h * 0.30)));
+      });
+    }
+
+    // Cancel crop button
+    if ($('freeze-crop-cancel')) {
+      $('freeze-crop-cancel').addEventListener('pointerdown', (e) => e.stopPropagation());
+      $('freeze-crop-cancel').addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeCropOverlay();
+        if (freezeState.active) dock.classList.remove('hidden');
+      });
+    }
+
+    // Prevent clicks on floating bar from starting crop drag
+    if ($('freeze-crop-bar')) {
+      $('freeze-crop-bar').addEventListener('pointerdown', (e) => e.stopPropagation());
+    }
+
+    // Crop overlay pointer drag
+    overlay.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = stageWrap.getBoundingClientRect();
+      freezeState.isSelecting = true;
+      freezeState.startX = e.clientX - rect.left;
+      freezeState.startY = e.clientY - rect.top;
+      freezeState.curX = freezeState.startX;
+      freezeState.curY = freezeState.startY;
+      overlay.style.background = 'transparent';
+      cropBox.style.display = 'block';
+      cropBox.style.left = freezeState.startX + 'px';
+      cropBox.style.top = freezeState.startY + 'px';
+      cropBox.style.width = '0px';
+      cropBox.style.height = '0px';
+      try { overlay.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    overlay.addEventListener('pointermove', (e) => {
+      if (!freezeState.isSelecting) return;
+      e.preventDefault();
+      const rect = stageWrap.getBoundingClientRect();
+      freezeState.curX = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      freezeState.curY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+      const lx = Math.min(freezeState.startX, freezeState.curX);
+      const ty = Math.min(freezeState.startY, freezeState.curY);
+      const bw = Math.abs(freezeState.curX - freezeState.startX);
+      const bh = Math.abs(freezeState.curY - freezeState.startY);
+      cropBox.style.left = lx + 'px';
+      cropBox.style.top = ty + 'px';
+      cropBox.style.width = bw + 'px';
+      cropBox.style.height = bh + 'px';
+    });
+
+    const finishCrop = (e) => {
+      if (!freezeState.isSelecting) return;
+      freezeState.isSelecting = false;
+      try { overlay.releasePointerCapture(e.pointerId); } catch (_) {}
+      const lx = Math.min(freezeState.startX, freezeState.curX);
+      const ty = Math.min(freezeState.startY, freezeState.curY);
+      const bw = Math.abs(freezeState.curX - freezeState.startX);
+      const bh = Math.abs(freezeState.curY - freezeState.startY);
+      if (bw < 24 || bh < 18) {
+        // Too small — reset box and let teacher drag again
+        cropBox.style.display = 'none';
+        overlay.style.background = 'rgba(15, 23, 42, 0.32)';
+        return;
+      }
+      captureRegionToFreeze(lx, ty, bw, bh);
+    };
+    overlay.addEventListener('pointerup', finishCrop);
+    overlay.addEventListener('pointercancel', finishCrop);
+
+    // Isolate dock pointer events from drawing canvas below
+    dock.addEventListener('pointerdown', (e) => e.stopPropagation());
+
+    // Dock controls
+    if ($('freeze-zoom-in')) {
+      $('freeze-zoom-in').addEventListener('click', () => {
+        freezeState.zoom = Math.min(1.9, +(freezeState.zoom + 0.15).toFixed(2));
+        applyFreezeZoom();
+      });
+    }
+    if ($('freeze-zoom-out')) {
+      $('freeze-zoom-out').addEventListener('click', () => {
+        freezeState.zoom = Math.max(0.55, +(freezeState.zoom - 0.15).toFixed(2));
+        applyFreezeZoom();
+      });
+    }
+    if ($('freeze-zoom-val')) {
+      $('freeze-zoom-val').addEventListener('click', () => {
+        freezeState.zoom = 1;
+        applyFreezeZoom();
+      });
+    }
+    if ($('freeze-recrop')) {
+      $('freeze-recrop').addEventListener('click', () => openCropOverlay());
+    }
+    if ($('freeze-collapse')) {
+      $('freeze-collapse').addEventListener('click', () => {
+        freezeState.collapsed = !freezeState.collapsed;
+        dock.classList.toggle('is-collapsed', freezeState.collapsed);
+        $('freeze-collapse').textContent = freezeState.collapsed ? '⬇️ Mở đề' : '⬆️ Thu gọn';
+      });
+    }
+    if ($('freeze-close')) {
+      $('freeze-close').addEventListener('click', () => {
+        freezeState.active = false;
+        freezeState.collapsed = false;
+        dock.classList.add('hidden');
+        dock.classList.remove('is-collapsed');
+        imgEl.removeAttribute('src');
+        updateFreezeBtnUI();
+      });
+    }
+
+    // Bottom drag-resize handle
+    if (resizeHandle) {
+      resizeHandle.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        freezeState.isResizing = true;
+        freezeState.resizeStartY = e.clientY;
+        freezeState.resizeStartH = bodyEl.getBoundingClientRect().height;
+        try { resizeHandle.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      resizeHandle.addEventListener('pointermove', (e) => {
+        if (!freezeState.isResizing) return;
+        e.preventDefault();
+        applyBodyHeight(freezeState.resizeStartH + (e.clientY - freezeState.resizeStartY));
+      });
+      const stopResize = (e) => {
+        if (!freezeState.isResizing) return;
+        freezeState.isResizing = false;
+        try { resizeHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+      };
+      resizeHandle.addEventListener('pointerup', stopResize);
+      resizeHandle.addEventListener('pointercancel', stopResize);
+    }
+
+    // Keyboard shortcuts: Alt+F to pin, Esc to cancel crop overlay
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !overlay.classList.contains('hidden')) {
+        closeCropOverlay();
+        if (freezeState.active) dock.classList.remove('hidden');
+        return;
+      }
+      const tag = (document.activeElement && document.activeElement.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+      if (e.altKey && (e.key === 'f' || e.key === 'F')) {
+        e.preventDefault();
+        openCropOverlay();
+      }
+    });
+  })();
 
   if ($('btn-switch-new-board')) {
     $('btn-switch-new-board').addEventListener('click', () => {
@@ -5398,20 +6423,54 @@
             }
             tctx.putImageData(imgData, 0, 0);
           } catch {}
+          const extraRatio = parseFloat($('doc-extra-space')?.value || '0') || 0;
+          let finalCanvas = tmp;
+          if (extraRatio > 0) {
+            const ext = document.createElement('canvas');
+            ext.width = tmp.width;
+            ext.height = Math.round(tmp.height * (1 + extraRatio));
+            const ectx = ext.getContext('2d');
+            ectx.fillStyle = '#ffffff';
+            ectx.fillRect(0, 0, ext.width, ext.height);
+            ectx.drawImage(tmp, 0, 0);
+            finalCanvas = ext;
+          }
+          const splitOn = !!$('doc-split-questions')?.checked;
+          if (splitOn && typeof window.slicePdfPageByQuestions === 'function') {
+            const tc = await page.getTextContent();
+            const qPages = await window.slicePdfPageByQuestions(tmp, tc, vp, extraRatio);
+            if (qPages && qPages.length > 0) {
+              qPages.forEach((im) => newPages.push({ strokes: [], redo: [], pdfImage: im, images: [] }));
+              continue;
+            }
+          }
           const img = new Image();
-          img.src = tmp.toDataURL('image/png');
+          img.src = finalCanvas.toDataURL('image/png');
           await new Promise((res) => { img.onload = res; });
           newPages.push({ strokes: [], redo: [], pdfImage: img, images: [] });
         }
-        finalizeDocLoad(newPages, name, `Đã nạp ${maxPages} trang PDF! Bạn có thể phóng to & viết trực tiếp.`);
+        const splitUsed = !!$('doc-split-questions')?.checked && newPages.length > maxPages;
+        const doneMsg = splitUsed
+          ? `Đã tách nguyên bản thành ${newPages.length} khung câu hỏi kèm khoảng trắng giải bài! Bật "≡ Kẻ hàng" để viết thẳng hàng.`
+          : `Đã nạp ${maxPages} trang PDF! Bạn có thể phóng to & viết trực tiếp.`;
+        finalizeDocLoad(newPages, name, doneMsg);
       } catch (err) {
         showToast('Không thể đọc file PDF này. Vui lòng kiểm tra lại tệp.');
       }
+    } else if (lower.endsWith('.docx') || file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+      showToast(`Đang nạp file Word "${name}"...`);
+      try {
+        await window.loadWordDocxIntoBoard(file, name, finalizeDocLoad);
+      } catch (err) {
+        console.error(err);
+        showToast('Không thể chuyển file Word trực tiếp. Hãy lưu Word sang PDF (⌘P → Save as PDF) rồi chèn lại để giữ 100% công thức!');
+      }
     } else {
-      showToast('Vui lòng chọn tệp định dạng PDF (.pdf).');
+      showToast('Vui lòng chọn tệp PDF (.pdf) hoặc Word (.docx).');
     }
   }
 
+  window.mathStageFinalizeDocLoad = (np, dn, m) => finalizeDocLoad(np, dn, m);
   function finalizeDocLoad(newPages, docName, msg) {
     boardState.pages = newPages;
     boardState.currentPage = 0;
@@ -12950,27 +14009,988 @@
   })();
 
 })();
+</script>
+  <!-- Classroom Soundboard Popover -->
+  <div id="soundboard-popover" class="hidden" role="dialog" aria-label="Bộ hiệu ứng âm thanh lớp học">
+    <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+      <div class="flex items-center gap-1.5 font-extrabold text-[13px] text-slate-800">
+        <span>🔊</span>
+        <span>Âm thanh lớp học</span>
+      </div>
+      <div class="flex items-center gap-1">
+        <button id="sb-stop-all" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 cursor-pointer transition" title="Dừng tất cả âm thanh đang phát">⏹ Dừng</button>
+        <button id="sb-close-btn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer font-bold text-sm" title="Đóng">×</button>
+      </div>
+    </div>
+    <div class="sb-grid">
+      <button type="button" class="sb-pad sb-pad-amber" data-sfx="applause"><span class="sb-emoji">👏</span><span>Vỗ tay</span><span class="sb-key">1</span></button>
+      <button type="button" class="sb-pad sb-pad-emerald" data-sfx="correct"><span class="sb-emoji">🎉</span><span>Đúng rồi!</span><span class="sb-key">2</span></button>
+      <button type="button" class="sb-pad sb-pad-rose" data-sfx="wrong"><span class="sb-emoji">😅</span><span>Thử lại</span><span class="sb-key">3</span></button>
+      <button type="button" class="sb-pad sb-pad-indigo" data-sfx="drumroll"><span class="sb-emoji">🥁</span><span>Hồi hộp</span><span class="sb-key">4</span></button>
+      <button type="button" class="sb-pad sb-pad-sky" data-sfx="bell"><span class="sb-emoji">🔔</span><span>Chú ý!</span><span class="sb-key">5</span></button>
+      <button type="button" class="sb-pad sb-pad-orange" data-sfx="timeout"><span class="sb-emoji">⏰</span><span>Hết giờ</span><span class="sb-key">6</span></button>
+      <button type="button" class="sb-pad sb-pad-violet" data-sfx="fanfare"><span class="sb-emoji">⭐</span><span>Xuất sắc</span><span class="sb-key">7</span></button>
+      <button type="button" class="sb-pad sb-pad-teal" data-sfx="calm"><span class="sb-emoji">🤫</span><span>Trật tự</span><span class="sb-key">8</span></button>
+    </div>
+    <div class="flex items-center gap-2 mt-3 pt-2 border-t border-slate-200 text-xs text-slate-600">
+      <span class="font-semibold shrink-0">Âm lượng</span>
+      <input id="sb-volume" type="range" min="0" max="100" value="80" class="flex-1 accent-violet-600 cursor-pointer" />
+      <span id="sb-volume-val" class="font-mono font-bold text-slate-700 w-9 text-right">80%</span>
+    </div>
+    <p class="mt-1.5 text-[10.5px] text-slate-400 text-center">Bấm phím 1–8 để phát nhanh • Không cần mạng</p>
+  </div>
+<script>
+(() => {
+  const btn = document.getElementById('btn-open-soundboard');
+  const pop = document.getElementById('soundboard-popover');
+  const closeBtn = document.getElementById('sb-close-btn');
+  const stopBtn = document.getElementById('sb-stop-all');
+  const volSlider = document.getElementById('sb-volume');
+  const volVal = document.getElementById('sb-volume-val');
+  if (!btn || !pop) return;
 
-    // Compact stroke-width popover toggle (single-row toolbar)
-    (function initStrokeSizePopover() {
-      const btn = document.getElementById('btn-stroke-size-toggle');
-      const pop = document.getElementById('stroke-size-popover');
-      const wrap = document.getElementById('stroke-size-wrap');
-      if (!btn || !pop || !wrap) return;
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        pop.classList.toggle('hidden');
+  let sbCtx = null;
+  let sbMaster = null;
+  let activeNodes = [];
+  let activeTimers = [];
+
+  const getVol = () => {
+    try {
+      const saved = localStorage.getItem('mathstage_sb_vol');
+      if (saved !== null) return Math.max(0, Math.min(100, parseInt(saved, 10) || 80));
+    } catch (_) {}
+    return 80;
+  };
+
+  let curVol = getVol();
+  if (volSlider) volSlider.value = String(curVol);
+  if (volVal) volVal.textContent = curVol + '%';
+
+  const ensureCtx = () => {
+    if (!sbCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      sbCtx = new AC();
+      sbMaster = sbCtx.createGain();
+      sbMaster.gain.value = (curVol / 100) * 0.85;
+      sbMaster.connect(sbCtx.destination);
+    }
+    if (sbCtx.state === 'suspended') {
+      sbCtx.resume().catch(() => {});
+    }
+    sbMaster.gain.value = (curVol / 100) * 0.85;
+    return sbCtx;
+  };
+
+  const trackNode = (node) => {
+    activeNodes.push(node);
+    if (node.onended !== undefined) {
+      node.onended = () => {
+        activeNodes = activeNodes.filter((n) => n !== node);
+      };
+    }
+  };
+
+  const stopAll = () => {
+    activeTimers.forEach((t) => clearTimeout(t));
+    activeTimers = [];
+    activeNodes.forEach((n) => {
+      try { if (typeof n.stop === 'function') n.stop(); } catch (_) {}
+      try { n.disconnect(); } catch (_) {}
+    });
+    activeNodes = [];
+    pop.querySelectorAll('.sb-pad.is-playing').forEach((p) => p.classList.remove('is-playing'));
+  };
+
+  const createNoiseBuffer = (ctx, duration) => {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * duration));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  };
+
+  const playTone = (ctx, freq, startOffset, duration, type = 'triangle', peak = 0.25, endFreq = null) => {
+    const t0 = ctx.currentTime + startOffset;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + duration);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(g);
+    g.connect(sbMaster);
+    trackNode(osc);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  };
+
+  const playNoiseBurst = (ctx, startOffset, duration, filterFreq = 1800, q = 1.4, peak = 0.25, type = 'bandpass') => {
+    const t0 = ctx.currentTime + startOffset;
+    const src = ctx.createBufferSource();
+    src.buffer = createNoiseBuffer(ctx, duration);
+    const filt = ctx.createBiquadFilter();
+    filt.type = type;
+    filt.frequency.setValueAtTime(filterFreq, t0);
+    filt.Q.setValueAtTime(q, t0);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(peak, t0 + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    src.connect(filt);
+    filt.connect(g);
+    g.connect(sbMaster);
+    trackNode(src);
+    src.start(t0);
+    src.stop(t0 + duration + 0.02);
+  };
+
+  const sfxLibrary = {
+    applause: (ctx) => {
+      // Rich layered classroom applause (~2.1s)
+      const count = 44;
+      for (let i = 0; i < count; i++) {
+        const t = (i / count) * 1.9 + Math.random() * 0.07;
+        const env = i < 6 ? 0.65 + i * 0.06 : (i > count - 10 ? (count - i) / 10 : 1);
+        const freq = 1100 + Math.random() * 1400;
+        playNoiseBurst(ctx, t, 0.06 + Math.random() * 0.045, freq, 1.3 + Math.random() * 1.2, 0.20 * env);
+      }
+      return 2150;
+    },
+    correct: (ctx) => {
+      // Bright rising ding-ding-ding tada!
+      playTone(ctx, 523.25, 0.00, 0.28, 'triangle', 0.28);
+      playTone(ctx, 659.25, 0.09, 0.30, 'triangle', 0.28);
+      playTone(ctx, 783.99, 0.18, 0.34, 'triangle', 0.30);
+      playTone(ctx, 1046.5, 0.27, 0.65, 'sine', 0.34);
+      playTone(ctx, 1318.5, 0.27, 0.55, 'sine', 0.14);
+      return 950;
+    },
+    wrong: (ctx) => {
+      // Playful gentle "oops" descending slide
+      playTone(ctx, 311.13, 0.00, 0.24, 'sawtooth', 0.11, 290);
+      playTone(ctx, 277.18, 0.22, 0.42, 'sawtooth', 0.11, 185);
+      return 680;
+    },
+    drumroll: (ctx) => {
+      // Building snare drumroll + final cymbal hit
+      let t = 0;
+      let step = 0.095;
+      for (let i = 0; i < 24; i++) {
+        const p = 0.08 + (i / 24) * 0.22;
+        playNoiseBurst(ctx, t, 0.045, 2200 + i * 40, 1.8, p, 'highpass');
+        t += step;
+        step = Math.max(0.036, step * 0.94);
+      }
+      playNoiseBurst(ctx, t + 0.02, 0.48, 3600, 0.7, 0.28, 'highpass');
+      playTone(ctx, 160, t + 0.02, 0.35, 'triangle', 0.25, 70);
+      return Math.round((t + 0.55) * 1000);
+    },
+    bell: (ctx) => {
+      // Crisp resonant desk bell chime
+      [0, 0.22].forEach((off) => {
+        playTone(ctx, 1046.5, off, 0.95, 'sine', 0.28);
+        playTone(ctx, 2093.0, off, 0.65, 'sine', 0.14);
+        playTone(ctx, 3136.0, off, 0.38, 'sine', 0.07);
       });
-      document.addEventListener('click', (e) => {
-        if (!wrap.contains(e.target)) pop.classList.add('hidden');
+      return 1200;
+    },
+    timeout: (ctx) => {
+      // Classic double-ring classroom alarm
+      for (let b = 0; b < 3; b++) {
+        const base = b * 0.34;
+        playTone(ctx, 880, base, 0.12, 'square', 0.11);
+        playTone(ctx, 740, base + 0.13, 0.12, 'square', 0.10);
+      }
+      return 1150;
+    },
+    fanfare: (ctx) => {
+      // Triumphant major fanfare chord
+      const seq = [
+        [523.25, 0.00, 0.14],
+        [523.25, 0.16, 0.14],
+        [523.25, 0.32, 0.14],
+        [659.25, 0.48, 0.55],
+        [783.99, 0.48, 0.55],
+        [1046.5, 0.48, 0.85],
+      ];
+      seq.forEach(([f, o, d]) => {
+        playTone(ctx, f, o, d, 'triangle', 0.22);
+        playTone(ctx, f, o, d * 0.9, 'sawtooth', 0.06);
       });
-      pop.querySelectorAll('.size-preset').forEach((b) => {
-        b.addEventListener('click', () => {
-          setTimeout(() => pop.classList.add('hidden'), 120);
+      return 1350;
+    },
+    calm: (ctx) => {
+      // Gentle descending pentatonic harp chime for quiet attention
+      [880, 783.99, 659.25, 587.33, 523.25].forEach((f, i) => {
+        playTone(ctx, f, i * 0.12, 0.75, 'sine', 0.18);
+      });
+      return 1350;
+    },
+  };
+
+  const triggerSfx = (key, padEl) => {
+    const ctx = ensureCtx();
+    if (!ctx || !sfxLibrary[key]) return;
+    if (padEl) padEl.classList.add('is-playing');
+    const ms = sfxLibrary[key](ctx) || 800;
+    const tid = setTimeout(() => {
+      if (padEl) padEl.classList.remove('is-playing');
+      activeTimers = activeTimers.filter((x) => x !== tid);
+    }, ms);
+    activeTimers.push(tid);
+  };
+
+  const positionPopover = () => {
+    const r = btn.getBoundingClientRect();
+    const popW = pop.offsetWidth || 316;
+    let left = r.right - popW;
+    if (left < 10) left = 10;
+    if (left + popW > window.innerWidth - 10) left = window.innerWidth - popW - 10;
+    pop.style.top = Math.round(r.bottom + 8) + 'px';
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.right = 'auto';
+  };
+
+  const togglePopover = (forceOpen) => {
+    const shouldOpen = forceOpen !== undefined ? forceOpen : pop.classList.contains('hidden');
+    if (shouldOpen) {
+      pop.classList.remove('hidden');
+      btn.classList.add('is-open');
+      positionPopover();
+      ensureCtx();
+    } else {
+      pop.classList.add('hidden');
+      btn.classList.remove('is-open');
+    }
+  };
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    togglePopover();
+  });
+  if (closeBtn) closeBtn.addEventListener('click', () => togglePopover(false));
+  if (stopBtn) stopBtn.addEventListener('click', () => stopAll());
+
+  pop.querySelectorAll('.sb-pad').forEach((pad) => {
+    pad.addEventListener('click', () => triggerSfx(pad.dataset.sfx, pad));
+  });
+
+  if (volSlider) {
+    volSlider.addEventListener('input', () => {
+      curVol = parseInt(volSlider.value, 10) || 0;
+      if (volVal) volVal.textContent = curVol + '%';
+      if (sbMaster) sbMaster.gain.value = (curVol / 100) * 0.85;
+      try { localStorage.setItem('mathstage_sb_vol', String(curVol)); } catch (_) {}
+    });
+  }
+
+  // Close when clicking outside
+  document.addEventListener('pointerdown', (e) => {
+    if (pop.classList.contains('hidden')) return;
+    if (!pop.contains(e.target) && !btn.contains(e.target)) {
+      togglePopover(false);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (!pop.classList.contains('hidden')) positionPopover();
+  });
+
+  // Keyboard shortcuts 1-8 when soundboard is open, Esc to close
+  const keyMap = ['applause', 'correct', 'wrong', 'drumroll', 'bell', 'timeout', 'fanfare', 'calm'];
+  window.addEventListener('keydown', (e) => {
+    if (pop.classList.contains('hidden')) return;
+    if (e.key === 'Escape') {
+      togglePopover(false);
+      return;
+    }
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+    const idx = parseInt(e.key, 10) - 1;
+    if (idx >= 0 && idx < keyMap.length) {
+      e.preventDefault();
+      const sfx = keyMap[idx];
+      const pad = pop.querySelector(`.sb-pad[data-sfx="${sfx}"]`);
+      triggerSfx(sfx, pad);
+    }
+  });
+})();
+</script>
+  <!-- PDF Faint Guide Lines Popover -->
+  <div id="pdf-lines-popover" class="hidden" role="dialog" aria-label="Tùy chỉnh kẻ hàng nét mờ trên PDF">
+    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
+      <span class="font-extrabold text-[12.5px] text-slate-800">≡ Kẻ hàng nét mờ trên PDF</span>
+      <button id="pl-close-btn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 cursor-pointer font-bold text-sm" title="Đóng">×</button>
+    </div>
+    <div class="mb-2.5">
+      <div class="text-[11px] font-bold text-slate-500 mb-1">Kiểu kẻ</div>
+      <div class="flex gap-1.5">
+        <button type="button" class="pl-style-btn active" data-style="lines">Kẻ ngang</button>
+        <button type="button" class="pl-style-btn" data-style="grid">Ô li mờ</button>
+        <button type="button" class="pl-style-btn" data-style="dots">Chấm bi</button>
+      </div>
+    </div>
+    <div class="mb-2.5">
+      <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+        <span>Khoảng cách dòng</span>
+        <span id="pl-spacing-val" class="font-mono text-sky-700">32px</span>
+      </div>
+      <input id="pl-spacing" type="range" min="18" max="56" step="2" value="32" class="w-full accent-sky-600 cursor-pointer" />
+    </div>
+    <div class="mb-2.5">
+      <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+        <span>Độ mờ nét</span>
+        <span id="pl-opacity-val" class="font-mono text-sky-700">22%</span>
+      </div>
+      <input id="pl-opacity" type="range" min="8" max="60" step="2" value="22" class="w-full accent-sky-600 cursor-pointer" />
+    </div>
+    <div>
+      <div class="text-[11px] font-bold text-slate-500 mb-1.5">Màu nét kẻ</div>
+      <div class="flex items-center gap-2.5">
+        <button type="button" class="pl-color-dot active" data-color="#64748b" style="background:#64748b" title="Xám nhạt"></button>
+        <button type="button" class="pl-color-dot" data-color="#2563eb" style="background:#2563eb" title="Xanh dương mờ"></button>
+        <button type="button" class="pl-color-dot" data-color="#059669" style="background:#059669" title="Xanh lá mờ"></button>
+        <button type="button" class="pl-color-dot" data-color="#dc2626" style="background:#dc2626" title="Đỏ mờ"></button>
+      </div>
+    </div>
+  </div>
+<script>
+(() => {
+  const STORAGE_KEY = 'mathstage_pdf_lines_v1';
+  const defaults = { enabled: false, style: 'lines', spacing: 32, opacity: 0.22, color: '#64748b' };
+  let cfg = { ...defaults };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && typeof saved === 'object') cfg = { ...defaults, ...saved };
+  } catch (_) {}
+
+  const saveCfg = () => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch (_) {}
+  };
+
+  window.drawPdfGuideLines = (ctx, x, y, w, h) => {
+    if (!cfg.enabled) return;
+    const step = Math.max(16, Math.min(80, Number(cfg.spacing) || 32));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    ctx.globalAlpha = Math.max(0.06, Math.min(0.7, Number(cfg.opacity) || 0.22));
+    ctx.strokeStyle = cfg.color || '#64748b';
+    ctx.fillStyle = cfg.color || '#64748b';
+    ctx.lineWidth = 1;
+
+    if (cfg.style === 'lines') {
+      ctx.beginPath();
+      for (let yy = y + step; yy < y + h; yy += step) {
+        ctx.moveTo(x, yy);
+        ctx.lineTo(x + w, yy);
+      }
+      ctx.stroke();
+    } else if (cfg.style === 'grid') {
+      ctx.beginPath();
+      for (let yy = y + step; yy < y + h; yy += step) {
+        ctx.moveTo(x, yy);
+        ctx.lineTo(x + w, yy);
+      }
+      for (let xx = x + step; xx < x + w; xx += step) {
+        ctx.moveTo(xx, y);
+        ctx.lineTo(xx, y + h);
+      }
+      ctx.stroke();
+    } else if (cfg.style === 'dots') {
+      const r = 1.25;
+      for (let yy = y + step; yy < y + h; yy += step) {
+        for (let xx = x + step; xx < x + w; xx += step) {
+          ctx.beginPath();
+          ctx.arc(xx, yy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  };
+
+  const grp = document.getElementById('btn-pdf-lines-group');
+  const toggleBtn = document.getElementById('btn-pdf-lines-toggle');
+  const menuBtn = document.getElementById('btn-pdf-lines-menu');
+  const pop = document.getElementById('pdf-lines-popover');
+  const closeBtn = document.getElementById('pl-close-btn');
+  const spacingEl = document.getElementById('pl-spacing');
+  const spacingVal = document.getElementById('pl-spacing-val');
+  const opacityEl = document.getElementById('pl-opacity');
+  const opacityVal = document.getElementById('pl-opacity-val');
+
+  const redrawNow = () => {
+    if (typeof window.mathStageRedrawBg === 'function') window.mathStageRedrawBg();
+  };
+
+  const syncUI = () => {
+    if (grp) grp.classList.toggle('is-on', !!cfg.enabled);
+    if (spacingEl) spacingEl.value = String(cfg.spacing);
+    if (spacingVal) spacingVal.textContent = cfg.spacing + 'px';
+    const pct = Math.round(cfg.opacity * 100);
+    if (opacityEl) opacityEl.value = String(pct);
+    if (opacityVal) opacityVal.textContent = pct + '%';
+    if (pop) {
+      pop.querySelectorAll('.pl-style-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.style === cfg.style);
+      });
+      pop.querySelectorAll('.pl-color-dot').forEach((d) => {
+        d.classList.toggle('active', (d.dataset.color || '').toLowerCase() === (cfg.color || '').toLowerCase());
+      });
+    }
+  };
+
+  const positionPopover = () => {
+    if (!grp || !pop) return;
+    const r = grp.getBoundingClientRect();
+    const popW = pop.offsetWidth || 268;
+    const popH = pop.offsetHeight || 225;
+    let left = r.left + r.width / 2 - popW / 2;
+    left = Math.max(10, Math.min(window.innerWidth - popW - 10, left));
+    let top = r.top - popH - 10;
+    if (top < 10) top = r.bottom + 8;
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+  };
+
+  syncUI();
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cfg.enabled = !cfg.enabled;
+      saveCfg();
+      syncUI();
+      redrawNow();
+    });
+  }
+
+  if (menuBtn && pop) {
+    menuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = pop.classList.contains('hidden');
+      pop.classList.toggle('hidden', !willOpen);
+      if (willOpen) {
+        syncUI();
+        positionPopover();
+      }
+    });
+  }
+
+  if (closeBtn && pop) {
+    closeBtn.addEventListener('click', () => pop.classList.add('hidden'));
+  }
+
+  if (pop) {
+    pop.querySelectorAll('.pl-style-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        cfg.style = b.dataset.style || 'lines';
+        if (!cfg.enabled) cfg.enabled = true;
+        saveCfg();
+        syncUI();
+        redrawNow();
+      });
+    });
+    pop.querySelectorAll('.pl-color-dot').forEach((d) => {
+      d.addEventListener('click', () => {
+        cfg.color = d.dataset.color || '#64748b';
+        if (!cfg.enabled) cfg.enabled = true;
+        saveCfg();
+        syncUI();
+        redrawNow();
+      });
+    });
+  }
+
+  if (spacingEl) {
+    spacingEl.addEventListener('input', () => {
+      cfg.spacing = parseInt(spacingEl.value, 10) || 32;
+      if (!cfg.enabled) cfg.enabled = true;
+      saveCfg();
+      syncUI();
+      redrawNow();
+    });
+  }
+
+  if (opacityEl) {
+    opacityEl.addEventListener('input', () => {
+      const pct = parseInt(opacityEl.value, 10) || 22;
+      cfg.opacity = pct / 100;
+      if (!cfg.enabled) cfg.enabled = true;
+      saveCfg();
+      syncUI();
+      redrawNow();
+    });
+  }
+
+  document.addEventListener('pointerdown', (e) => {
+    if (!pop || pop.classList.contains('hidden')) return;
+    if (!pop.contains(e.target) && (!grp || !grp.contains(e.target))) {
+      pop.classList.add('hidden');
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (pop && !pop.classList.contains('hidden')) positionPopover();
+  });
+})();
+</script>
+<script>
+(() => {
+  const loadScriptOnce = (src) => new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[data-dyn-src="${src}"]`);
+    if (existing) {
+      if (existing.dataset.loaded === '1') return resolve();
+      existing.addEventListener('load', () => resolve());
+      existing.addEventListener('error', () => reject(new Error('Load failed: ' + src)));
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.dataset.dynSrc = src;
+    s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+    s.onerror = () => reject(new Error('Load failed: ' + src));
+    document.head.appendChild(s);
+  });
+
+  // Map common Unicode math symbols to crisp LaTeX for KaTeX rendering
+  const UNI_TO_LATEX = {
+    '≤': '\\le ', '≥': '\\ge ', '≠': '\\ne ', '≈': '\\approx ', '≡': '\\equiv ',
+    '±': '\\pm ', '∓': '\\mp ', '×': '\\times ', '÷': '\\div ', '·': '\\cdot ', '∙': '\\cdot ',
+    '∞': '\\infty ', '∈': '\\in ', '∉': '\\notin ', '⊂': '\\subset ', '⊃': '\\supset ',
+    '⊆': '\\subseteq ', '⊇': '\\supseteq ', '∪': '\\cup ', '∩': '\\cap ', '∅': '\\varnothing ',
+    '∀': '\\forall ', '∃': '\\exists ', '⇒': '\\Rightarrow ', '⇔': '\\Leftrightarrow ',
+    '→': '\\to ', '←': '\\leftarrow ', '↔': '\\leftrightarrow ', '↦': '\\mapsto ',
+    '∫': '\\int ', '∬': '\\iint ', '∑': '\\sum ', '∏': '\\prod ', '∂': '\\partial ',
+    '√': '\\sqrt{}', '∠': '\\angle ', '⊥': '\\perp ', '∥': '\\parallel ', '△': '\\triangle ',
+    '°': '^\\circ ', '′': "'", '″': "''", '−': '-', '–': '-', '—': '-',
+    'α': '\\alpha ', 'β': '\\beta ', 'γ': '\\gamma ', 'δ': '\\delta ', 'ε': '\\varepsilon ',
+    'ϵ': '\\epsilon ', 'θ': '\\theta ', 'λ': '\\lambda ', 'μ': '\\mu ', 'π': '\\pi ',
+    'ρ': '\\rho ', 'σ': '\\sigma ', 'φ': '\\varphi ', 'ϕ': '\\phi ', 'ω': '\\omega ',
+    'Δ': '\\Delta ', 'Γ': '\\Gamma ', 'Λ': '\\Lambda ', 'Σ': '\\Sigma ', 'Φ': '\\Phi ', 'Ω': '\\Omega ',
+    'ℝ': '\\mathbb{R}', 'ℕ': '\\mathbb{N}', 'ℤ': '\\mathbb{Z}', 'ℚ': '\\mathbb{Q}', 'ℂ': '\\mathbb{C}',
+    '…': '\\dots ', '⋯': '\\cdots ', '⋮': '\\vdots ', '⋱': '\\ddots ',
+    '{': '\\{', '}': '\\}', '%': '\\%', '∖': '\\setminus ',
+  };
+
+  const escapeLatexText = (str) => {
+    let out = '';
+    for (const ch of (str || '')) {
+      if (UNI_TO_LATEX[ch]) out += UNI_TO_LATEX[ch];
+      else out += ch;
+    }
+    return out;
+  };
+
+  const mmlChildren = (el) => Array.from(el.children || []);
+
+  const mmlToLatex = (node) => {
+    if (!node) return '';
+    if (node.nodeType === 3) {
+      return escapeLatexText((node.nodeValue || '').replace(/\u00a0/g, ' '));
+    }
+    if (node.nodeType !== 1) return '';
+    const tag = (node.localName || node.tagName || '').toLowerCase();
+    const ch = mmlChildren(node);
+
+    switch (tag) {
+      case 'math':
+      case 'mrow':
+      case 'mstyle':
+      case 'mpadded':
+      case 'semantics':
+        return ch.map(mmlToLatex).join('');
+      case 'mi':
+      case 'mn':
+      case 'mo': {
+        const txt = (node.textContent || '').trim();
+        if (!txt) return '';
+        if (['sin', 'cos', 'tan', 'cot', 'lim', 'log', 'ln', 'exp', 'max', 'min', 'sup', 'inf', 'gcd', 'det'].includes(txt)) {
+          return '\\' + txt + ' ';
+        }
+        return escapeLatexText(txt);
+      }
+      case 'mtext': {
+        const txt = (node.textContent || '').replace(/\\/g, '').replace(/[{}]/g, '');
+        return txt ? `\\text{${txt}}` : '';
+      }
+      case 'mspace':
+        return '\\,';
+      case 'mfrac': {
+        const num = mmlToLatex(ch[0]);
+        const den = mmlToLatex(ch[1]);
+        return `\\frac{${num}}{${den}}`;
+      }
+      case 'msqrt':
+        return `\\sqrt{${ch.map(mmlToLatex).join('')}}`;
+      case 'mroot': {
+        const base = mmlToLatex(ch[0]);
+        const idx = mmlToLatex(ch[1]);
+        return `\\sqrt[${idx}]{${base}}`;
+      }
+      case 'msup': {
+        const base = mmlToLatex(ch[0]);
+        const exp = mmlToLatex(ch[1]);
+        return `{${base}}^{${exp}}`;
+      }
+      case 'msub': {
+        const base = mmlToLatex(ch[0]);
+        const sub = mmlToLatex(ch[1]);
+        return `{${base}}_{${sub}}`;
+      }
+      case 'msubsup': {
+        const base = mmlToLatex(ch[0]);
+        const sub = mmlToLatex(ch[1]);
+        const exp = mmlToLatex(ch[2]);
+        return `{${base}}_{${sub}}^{${exp}}`;
+      }
+      case 'mover': {
+        const base = mmlToLatex(ch[0]);
+        const over = (ch[1]?.textContent || '').trim();
+        if (over === '→' || over === '⃗' || over === '⟶' || over === '⇀') return `\\overrightarrow{${base}}`;
+        if (over === '¯' || over === '‾' || over === '−' || over === '-') return `\\overline{${base}}`;
+        if (over === '^' || over === 'ˆ') return `\\widehat{${base}}`;
+        if (over === '˜' || over === '~') return `\\widetilde{${base}}`;
+        return `\\overset{${mmlToLatex(ch[1])}}{${base}}`;
+      }
+      case 'munder': {
+        const base = mmlToLatex(ch[0]);
+        const under = mmlToLatex(ch[1]);
+        const bTxt = (ch[0]?.textContent || '').trim();
+        if (bTxt === 'lim' || bTxt === '∑' || bTxt === '∏' || bTxt === '∫') {
+          return `${base}_{${under}}`;
+        }
+        return `\\underset{${under}}{${base}}`;
+      }
+      case 'munderover': {
+        const base = mmlToLatex(ch[0]);
+        const under = mmlToLatex(ch[1]);
+        const over = mmlToLatex(ch[2]);
+        return `${base}_{${under}}^{${over}}`;
+      }
+      case 'mfenced': {
+        const open = node.getAttribute('open') ?? '(';
+        const close = node.getAttribute('close') ?? ')';
+        const sep = node.getAttribute('separators') ?? ',';
+        const lo = open === '{' ? '\\{' : (open === '' ? '.' : open);
+        const lc = close === '}' ? '\\}' : (close === '' ? '.' : close);
+        const inner = ch.map(mmlToLatex).join(sep);
+        return `\\left${lo}${inner}\\right${lc}`;
+      }
+      case 'mtable': {
+        const rows = ch.map((tr) => {
+          const cells = mmlChildren(tr).map(mmlToLatex);
+          return cells.join(' & ');
         });
-      });
-    })();
+        return `\\begin{matrix}${rows.join(' \\\\ ')}\\end{matrix}`;
+      }
+      case 'mtr':
+      case 'mtd':
+        return ch.map(mmlToLatex).join('');
+      case 'mmultiscripts':
+        return ch.map(mmlToLatex).join('');
+      default:
+        return ch.map(mmlToLatex).join('');
+    }
+  };
 
-  </script>
+  // Convert all MathML <math> nodes in rendered docx-preview DOM to crisp KaTeX HTML
+  const upgradeMathNodesToKatex = (root) => {
+    if (!window.katex) return 0;
+    const mathNodes = Array.from(root.querySelectorAll('math'));
+    let converted = 0;
+    mathNodes.forEach((m) => {
+      try {
+        const isDisplay = m.getAttribute('display') === 'block';
+        let latex = mmlToLatex(m).trim();
+        if (!latex) return;
+        // Clean common double-brace or empty operator edge cases
+        latex = latex.replace(/\\overrightarrow\{([A-Za-z])\}/g, '\\vec{$1}');
+        const htmlStr = window.katex.renderToString(latex, {
+          throwOnError: false,
+          strict: false,
+          displayMode: isDisplay,
+        });
+        const span = document.createElement(isDisplay ? 'div' : 'span');
+        span.innerHTML = htmlStr;
+        span.style.display = isDisplay ? 'block' : 'inline-block';
+        span.style.verticalAlign = 'middle';
+        span.style.margin = isDisplay ? '4px 0' : '0 1px';
+        m.replaceWith(span);
+        converted++;
+      } catch (_) {}
+    });
+    return converted;
+  };
+
+  window.loadWordDocxIntoBoard = async (file, name, finalizeFn) => {
+    // Load JSZip, docx-preview, and html2canvas on demand
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    await loadScriptOnce('https://unpkg.com/docx-preview@0.3.3/dist/docx-preview.min.js');
+    await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+
+    const buf = await file.arrayBuffer();
+
+    // Quick inspection: detect legacy MathType OLE / WMF / EMF inside the .docx zip
+    let legacyMetafileCount = 0;
+    let oleCount = 0;
+    try {
+      const zip = await window.JSZip.loadAsync(buf);
+      zip.forEach((relPath) => {
+        const lp = relPath.toLowerCase();
+        if (lp.startsWith('word/media/') && (lp.endsWith('.wmf') || lp.endsWith('.emf'))) legacyMetafileCount++;
+        if (lp.startsWith('word/embeddings/') && lp.endsWith('.bin')) oleCount++;
+      });
+    } catch (_) {}
+
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-99999px;top:0;width:860px;background:#ffffff;color:#000000;z-index:-1;padding:0;margin:0;';
+    document.body.appendChild(host);
+
+    try {
+      await window.docx.renderAsync(buf, host, null, {
+        className: 'docx-ms',
+        inWrapper: true,
+        ignoreWidth: false,
+        ignoreHeight: false,
+        breakPages: true,
+        useBase64URL: true,
+      });
+
+      // Upgrade all OMML/MathML equations to crisp KaTeX before html2canvas rasterization!
+      const katexCount = upgradeMathNodesToKatex(host);
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+
+      const sections = Array.from(host.querySelectorAll('section.docx-ms'));
+      const targets = sections.length ? sections : [host];
+      const extraRatio = parseFloat(document.getElementById('doc-extra-space')?.value || '0') || 0;
+      const maxPages = Math.min(targets.length, 30);
+      const newPages = [];
+
+      for (let i = 0; i < maxPages; i++) {
+        const el = targets[i];
+        const canvas = await window.html2canvas(el, {
+          scale: 2.2,
+          backgroundColor: '#ffffff',
+          useCORS: true,
+          logging: false,
+        });
+        let finalCanvas = canvas;
+        if (extraRatio > 0) {
+          const ext = document.createElement('canvas');
+          ext.width = canvas.width;
+          ext.height = Math.round(canvas.height * (1 + extraRatio));
+          const ectx = ext.getContext('2d');
+          ectx.fillStyle = '#ffffff';
+          ectx.fillRect(0, 0, ext.width, ext.height);
+          ectx.drawImage(canvas, 0, 0);
+          finalCanvas = ext;
+        }
+        const img = new Image();
+        img.src = finalCanvas.toDataURL('image/png');
+        await new Promise((res) => { img.onload = res; });
+        newPages.push({ strokes: [], redo: [], pdfImage: img, images: [] });
+      }
+
+      let note = `Đã nạp ${newPages.length} trang Word "${name}"`;
+      if (katexCount > 0) note += ` (đã chuyển ${katexCount} công thức sang KaTeX)`;
+      if (legacyMetafileCount > 0 || oleCount > 0) {
+        note += ` — ⚠️ Phát hiện ${legacyMetafileCount + oleCount} công thức MathType OLE/.wmf/.emf. Hãy lưu nhanh Word sang PDF (⌘P → Save as PDF) rồi chèn lại để chuẩn 100%!`;
+      } else {
+        note += '!';
+      }
+      finalizeFn(newPages, name, note);
+    } finally {
+      host.remove();
+    }
+  };
+
+
+  // Auto-slice a rendered high-DPI PDF page by "Câu 1", "Câu 2", "Bài 1"... headings
+  // Crops exact 100%-faithful pixels from the PDF and appends blank white writing space under each question!
+  window.slicePdfPageByQuestions = async (pageCanvas, textContent, viewport, extraRatio) => {
+    try {
+      const items = (textContent && textContent.items) || [];
+      if (!items.length) return null;
+
+      // Group text items into visual lines by Y coordinate (PDF coords -> viewport px coords)
+      const lines = [];
+      for (const it of items) {
+        const str = (it.str || '').trim();
+        if (!str) continue;
+        const tx = window.pdfjsLib.Util.transform(viewport.transform, it.transform);
+        const x = tx[4];
+        const y = tx[5]; // baseline in canvas px
+        const h = Math.max(10, Math.hypot(tx[2], tx[3]) || 16);
+        let line = lines.find((ln) => Math.abs(ln.y - y) < Math.max(10, h * 0.55));
+        if (!line) {
+          line = { y, minX: x, top: y - h * 1.15, bot: y + h * 0.35, parts: [] };
+          lines.push(line);
+        }
+        line.minX = Math.min(line.minX, x);
+        line.top = Math.min(line.top, y - h * 1.15);
+        line.bot = Math.max(line.bot, y + h * 0.35);
+        line.parts.push({ x, str });
+      }
+
+      lines.sort((a, b) => a.y - b.y);
+      const qRegex = /^(Câu|Bài)\s*\d+\s*[\.:\)\-–—]?/i;
+      const maxLeftX = pageCanvas.width * 0.24; // Only treat left-margin headings as new questions
+      const cutYs = [];
+
+      for (const ln of lines) {
+        ln.parts.sort((a, b) => a.x - b.x);
+        const joined = ln.parts.map((p) => p.str).join(' ').replace(/\s+/g, ' ').trim();
+        if (qRegex.test(joined) && ln.minX < maxLeftX) {
+          const cutTop = Math.max(0, Math.floor(ln.top - 14));
+          if (!cutYs.length || cutTop - cutYs[cutYs.length - 1] > 55) {
+            cutYs.push(cutTop);
+          }
+        }
+      }
+
+      // Need at least 2 question markers on the page (otherwise keep full page as-is)
+      if (cutYs.length < 2) return null;
+
+      // Trim bottom pure-white margin of page so blank space under last question isn't doubled
+      const ctxP = pageCanvas.getContext('2d');
+      const pw = pageCanvas.width;
+      const ph = pageCanvas.height;
+
+      const sliceRanges = [];
+      for (let i = 0; i < cutYs.length; i++) {
+        const y0 = cutYs[i];
+        const y1 = i + 1 < cutYs.length ? cutYs[i + 1] : ph;
+        if (y1 - y0 >= 40) sliceRanges.push([y0, y1]);
+      }
+
+      const ratio = Math.max(0.35, Number(extraRatio) || 0.55);
+      const outImages = [];
+
+      for (const [y0, y1] of sliceRanges) {
+        let cropH = y1 - y0;
+        // Gently trim trailing empty white rows at the bottom of each sliced question
+        try {
+          const stripW = Math.min(pw, 1600);
+          const scan = ctxP.getImageData(0, y0, pw, cropH).data;
+          let lastInkRow = cropH - 1;
+          for (let r = cropH - 1; r >= 0; r -= 2) {
+            let hasInk = false;
+            const rowBase = r * pw * 4;
+            for (let c = 0; c < pw; c += 6) {
+              const k = rowBase + c * 4;
+              if (scan[k + 3] > 20 && (scan[k] < 245 || scan[k + 1] < 245 || scan[k + 2] < 245)) {
+                hasInk = true;
+                break;
+              }
+            }
+            if (hasInk) { lastInkRow = r; break; }
+          }
+          cropH = Math.min(cropH, Math.max(54, lastInkRow + 24));
+        } catch (_) {}
+
+        const blankH = Math.max(260, Math.round(cropH * ratio * 1.15));
+        const padTop = 20;
+        const c = document.createElement('canvas');
+        c.width = pw;
+        c.height = padTop + cropH + blankH;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(pageCanvas, 0, y0, pw, cropH, 0, padTop, pw, cropH);
+
+        // Subtle dashed separator below each exact cropped question screenshot
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.setLineDash([10, 7]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, padTop + cropH + 14);
+        ctx.lineTo(pw - 40, padTop + cropH + 14);
+        ctx.stroke();
+
+        const img = new Image();
+        img.src = c.toDataURL('image/png');
+        await new Promise((res) => { img.onload = res; });
+        outImages.push(img);
+      }
+      return outImages.length ? outImages : null;
+    } catch (err) {
+      console.warn('slicePdfPageByQuestions fallback:', err);
+      return null;
+    }
+  };
+
+  // Multi-image question sheet builder (Screenshot -> Crisp A4 white page + blank space below)
+  const multiBtn = document.getElementById('doc-multi-img-btn');
+  const multiInput = document.getElementById('doc-multi-img-input');
+  if (multiBtn && multiInput) {
+    multiBtn.addEventListener('click', () => multiInput.click());
+    multiInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith('image/'));
+      e.target.value = '';
+      if (!files.length) return;
+      const extraRatio = Math.max(0.35, parseFloat(document.getElementById('doc-extra-space')?.value || '0.55') || 0.55);
+      const newPages = [];
+      for (let i = 0; i < Math.min(files.length, 30); i++) {
+        const f = files[i];
+        const dataUrl = await new Promise((res) => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(f);
+        });
+        const srcImg = new Image();
+        srcImg.src = dataUrl;
+        await new Promise((res) => { srcImg.onload = res; });
+
+        const pageW = 1400;
+        const padX = 48;
+        const padTop = 44;
+        const drawW = pageW - padX * 2;
+        const drawH = Math.round((srcImg.height / Math.max(1, srcImg.width)) * drawW);
+        const blankH = Math.max(360, Math.round(drawH * extraRatio));
+        const pageH = Math.max(Math.round(pageW * 1.1), padTop + drawH + blankH);
+
+        const c = document.createElement('canvas');
+        c.width = pageW;
+        c.height = pageH;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, pageW, pageH);
+        ctx.drawImage(srcImg, padX, padTop, drawW, drawH);
+
+        // Subtle divider line separating question screenshot from writing space
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.setLineDash([8, 6]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padX, padTop + drawH + 18);
+        ctx.lineTo(pageW - padX, padTop + drawH + 18);
+        ctx.stroke();
+
+        const outImg = new Image();
+        outImg.src = c.toDataURL('image/png');
+        await new Promise((res) => { outImg.onload = res; });
+        newPages.push({ strokes: [], redo: [], pdfImage: outImg, images: [] });
+      }
+      if (typeof window.mathStageFinalizeDocLoad === 'function') {
+        const label = files.length === 1 ? files[0].name : `Bộ đề ${files.length} ảnh câu hỏi`;
+        window.mathStageFinalizeDocLoad(
+          newPages,
+          label,
+          `Đã tạo ${newPages.length} trang đề từ ảnh kèm khoảng trắng giải bài! Bấm "≡ Kẻ hàng" để viết thẳng hàng.`
+        );
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>
